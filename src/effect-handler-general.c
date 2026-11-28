@@ -4803,7 +4803,7 @@ void ancient_curse_round(struct player *p, int roll, bool *stop,
 			if (p->depth > 65 && !*stop) {
 				msg("The floor splits and something vast comes through!");
 				if (curse_calls(EF_SUMMON,
-						format("%d", p->depth / 50 + randint1(6)),
+						format("%d", p->depth / 50 + (int) randint1(6)),
 						summon_name_to_idx("HI_DEMON"), 100 - p->depth))
 					*summoned = true;
 				*stop = true;

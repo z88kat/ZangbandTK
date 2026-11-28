@@ -110,6 +110,9 @@ front end reads.
 The Ancient and Foul Curse, case for case — 28 November 2026
 ------------------------------------------------------------
 
+- **3.145.1.** The Nintendo 3DS build of 3.145.0 didn't compile: the count of
+  greater demons was printed as an ``int``, and on the 3DS a random number is a
+  ``long``.
 - **3.145.0.** **The Ancient and Foul Curse is Zangband's now, all of it.** It
   was built from a spoiler that knew 27 of its 34 outcomes, and the seven it
   never saw are the ones that wreck the dungeon: an earthquake; a portal to a
