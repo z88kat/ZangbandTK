@@ -4495,10 +4495,12 @@ description:A Ranger is at home in nature, and good at turning the environment t
 description: good use. Rangers are good fighters, and the best shots in the game:
 description: only a Ranger gets extra shots as it gains levels, about one and a half
 description: more by level 50, with any launcher. A Warrior-Mage aims better from
-description: about level 6, but shoots less often. The ranger learns chiefly spells
-description: of survival and forest craft. A ranger has good stealth, good
-description: perception, good searching, a good saving throw, and is good with
-description: magical devices. Their primary stats are strength, wisdom and dexterity.
+description: about level 6, but shoots less often. A Ranger's missiles ignore the
+description: cover of trees, and from level 10 a Ranger walks through them at full
+description: pace. The ranger learns chiefly spells of survival and forest craft. A
+description: ranger has good stealth, good perception, good searching, a good saving
+description: throw, and is good with magical devices. Their primary stats are
+description: strength, wisdom and dexterity.
 virtues:NATURE | TEMPERANCE
 stats:0:0:2:1:-1
 skill-disarm-phys:40:15
@@ -4524,6 +4526,12 @@ equip:bow:Short Bow:1:1:none
 equip:arrow:Arrow:15:20:none
 equip:scroll:Word of Recall:1:1:birth_no_recall
 player-flags:FAST_SHOT | CHOOSE_SPELLS
+# Zangband gives a Ranger WILD_SHOT from the start and WILD_WALK from level 10
+# (files.c:1288): missiles that ignore the cover of trees, and a walk through
+# them at full pace.  DEC-171.
+obj-flags:WILD_SHOT
+gain-at:10
+gain-obj-flags:WILD_WALK
 title:Runner
 title:Strider
 title:Scout

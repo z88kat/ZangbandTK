@@ -1130,3 +1130,26 @@ code:CANT_EAT
 power:-8
 desc:Leaves you a twentieth of the good in anything you eat
 bindui:canteat_ui_compact_0:0:1
+
+# ZangbandTK: Zangband's TR_WILD_SHOT and TR_WILD_WALK, which a Ranger has from
+# levels 1 and 10, and bows of Hunting and boots of the Wild carry.  A monster in
+# trees takes cover from fired missiles, `ac / 5 + 5` more armour (cmd2.c:2587),
+# and stepping into trees costs a tenth more energy (cmd1.c:2388); these take
+# each away.  Learned the first time they do it.  DEC-171.
+name:shooting through trees
+type:flag
+subtype:misc ability
+id-type:on effect
+code:WILD_SHOT
+power:2
+msg:Your {name} finds a way between the branches.
+desc:Your missiles ignore the cover of trees
+
+name:walking through trees
+type:flag
+subtype:misc ability
+id-type:on effect
+code:WILD_WALK
+power:3
+msg:Your {name} carries you through the trees.
+desc:Lets you walk through trees without slowing

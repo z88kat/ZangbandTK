@@ -51,7 +51,7 @@ ZangbandTK puts the first on top of the second. It is not a port: Zangband's
 - **387 imported monsters**, including the princes of Amber and the Mythos
   deities. 1013 in total.
 - **51 artifacts**, including Grayswandir and Frakir.
-- **16 ego types**, including `(Vampiric)`, `(Chaotic)` and `(Trump Weapon)`.
+- **17 ego types**, including `(Vampiric)`, `(Chaotic)` and `(Trump Weapon)`.
 - **Three weapon mechanics** Angband has no equivalent of: vampiric, vorpal and
   chaotic.
 - **The Ancient and Foul Curse**, with its cascade intact.

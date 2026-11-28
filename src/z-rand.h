@@ -201,5 +201,6 @@ bool random_chance_check(random_chance c);
 int random_chance_scaled(random_chance c, int scale);
 
 extern void rand_fix(uint32_t val);
+extern void rand_unfix(void);
 
 #endif /* INCLUDED_Z_RAND_H */

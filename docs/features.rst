@@ -125,7 +125,7 @@ Monsters, objects and magic
 - 387 imported monsters, including the princes of Amber and the Mythos
   deities, out of 1013 in total.
 - 51 artifacts, including Grayswandir and Frakir.
-- 16 ego types, including ``(Vampiric)``, ``(Chaotic)`` and
+- 17 ego types, including ``(Vampiric)``, ``(Chaotic)`` and
   ``(Trump Weapon)``.
 - Three weapon mechanics Angband has no equivalent of: vampiric, vorpal and
   chaotic.

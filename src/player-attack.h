@@ -69,6 +69,9 @@ extern bool test_hit(int to_hit, int ac);
 struct monster;
 int critical_melee(struct player *p, const struct monster *monster,
 				   int weight, int plus, int dam, uint32_t *msg_type);
+
+/* The cover trees give a monster from fired missiles (DEC-171). */
+int missile_cover(const struct player *p, const struct monster *mon);
 void hit_chance(random_chance *, int, int);
 void apply_deadliness(int *die_average, int deadliness);
 extern void py_attack(struct player *p, struct loc grid);

@@ -2,7 +2,7 @@ H	Objects
 M	objects
 T	h1	Objects
 T	h1	\n
-T	p0	ZangbandTK adds 88 object kinds, 51 artifacts and 16 ego types to Angband’s, along with three weapon properties Angband has no equivalent for.
+T	p0	ZangbandTK adds 88 object kinds, 51 artifacts and 17 ego types to Angband’s, along with three weapon properties Angband has no equivalent for.
 T	p0	\n
 M	three-new-weapon-properties
 T	h2	Three new weapon properties
@@ -166,22 +166,35 @@ T	p0	 ego has it. A Lord of the Courts takes an interest in whoever holds it, an
 T	p0 em	less
 T	p0	 likely to reach for the bottom of the ladder. It’s only glancing over, and the borrowed reward is a smaller thing in both directions.
 T	p0	\n
+M	two-for-the-woods
+T	h2	Two for the woods
+T	h2	\n
+T	p0	Trees slow you down a little and hide what stands in them. A step into trees takes a tenth more energy than a step across open ground. A monster standing in trees is harder to hit with anything you fire from a launcher: it gets a fifth of its armour class again, plus five. Thrown objects and melee blows ignore the trees, and monsters push through them at full pace, as they did in Zangband.
+T	p0	\n
+T	p0 strong	Shooting through trees
+T	p0	 (
+T	p0 code	WILD_SHOT
+T	p0	) takes the cover away, so a monster in a wood is as easy to shoot as one in the open. Launchers 
+T	p0 code	of Hunting
+T	p0	 have it.
+T	p0	\n
+T	p0 strong	Walking through trees
+T	p0	 (
+T	p0 code	WILD_WALK
+T	p0	) takes the slowness away. Boots 
+T	p0 code	of the Wild
+T	p0	 have it, and it’s all they have.
+T	p0	\n
+T	p0	A Ranger has both: shooting through trees from the start, and walking through them from level 10. On an item you learn either one the first time it does something, so you’ll find out what a pair of boots is for when you step into a wood. Zangband’s 
+T	p0 code	WILD_WALK
+T	p0	 also spared you the climb over a mountain and the poison of a swamp, but here a mountainside is a wall and a swamp poisons nobody, so that half of it has nothing to do.
+T	p0	\n
 M	not-yet-implemented
 T	h2	Not yet implemented
 T	h2	\n
 T	p0	One Zangband object property is left off every item: passing through walls. A Spectre walks through walls, and so does anyone in wraith form (see 
 L	p0 link	1	mutations	Mutations
 T	p0	), but no item grants it, because wall-walking you can put on takes the dungeon away as an obstacle. Zangband’s one item with it, the cloak ‘Soulless One’, comes without it and works in every other respect.
-T	p0	\n
-T	p0	Two more object properties are recorded and inactive, because each cancels a penalty this game does not impose. 
-T	p0 code	WILD_SHOT
-T	p0	 ignores the cover a monster gets from standing in trees, and Angband has no terrain term in its combat at all. 
-T	p0 code	WILD_WALK
-T	p0	 removes the extra effort of climbing a mountain and the poison of wading a swamp, but here a mountainside is a wall, not slow ground, and a swamp is mud and shallow water that poisons nobody. Building either flag alone would do nothing. Building what they cancel would change how the wilderness plays, which is a bigger job than converting a flag. One ego, 
-T	p0 code	of the Wild
-T	p0	, waits with them: every property it had was 
-T	p0 code	WILD_WALK
-T	p0	, so importing it would have put a pair of boots in the game that granted nothing at all.
 T	p0	\n
 T	p0	Fifteen of Zangband’s object kinds had to wait for something else in the game, and all fifteen are in. The Scroll of Artifact Creation waited for somewhere to keep an artifact made during play (see above). The Wand of Rockets waited for a rocket element until the Chaos realm settled that a rocket is shards: it fires a ball of shards for 250, the same rocket as the 
 T	p0 em	Magic Rocket

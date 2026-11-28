@@ -9801,3 +9801,89 @@ build passes with -W, and the Tk help pages are regenerated.
 Not checked: the scroll read in the real game in either front end, and so the
 Tk name prompt; the borg reading one; a randart game started in the real game
 since the designer fix.
+
+**DEC-171 — WILD_SHOT and WILD_WALK are built on trees, and the Ranger and
+the boots of the Wild have them (28 November 2026).**
+(Objects, classes, terrain. Ends the two flags' deferral in objflagmap and the
+note in DEC-78. 3.144.0.)
+
+**Why.** Zangband's `TR_WILD_SHOT` and `TR_WILD_WALK` were mapped by zconv to
+flags nothing read, and the ego `of the Wild`, whose only property is
+`WILD_WALK`, was dropped by the rule that an ego granting nothing is not an
+ego. The manual's reason, that each cancelled a penalty this game does not
+impose, was half right. Zangband's `WILD_WALK` waived the +10 energy of
+stepping into trees, mountains, obelisks and boulders
+([cmd1.c:2388](../../archive/zangband/src/cmd1.c#L2388)) and swamp poisoning
+([dungeon.c:1136](../../archive/zangband/src/dungeon.c#L1136)); `WILD_SHOT`
+waived the `ac / 5 + 5` cover trees give a monster against fired missiles
+([cmd2.c:2587](../../archive/zangband/src/cmd2.c#L2587)). Here a mountainside
+is a wall and no swamp poisons, but trees are passable and both games have
+them. Asked whether to make the flags do something or drop them, the user
+chose to build them.
+
+**What.**
+
+- `OF_WILD_SHOT` and `OF_WILD_WALK` appended to list-object-flags.h before
+  `OF_MAX` (the flag bitfield is saved raw, so they go last; older saves have
+  fewer flags and load as before). object_property.txt gives each a misc
+  ability entry, `id-type:on effect`, power 2 and 3, a learn message and a
+  description: "Your missiles ignore the cover of trees", "Lets you walk
+  through trees without slowing".
+- `square_istree()` in cave-square.c: `FEAT_TREE`.
+- `move_player()`: after the step, on trees, `energy_use += move_energy / 10`
+  unless the player has `WILD_WALK`, in which case the flag is learned with
+  `equip_learn_flag()`. Every walk, run, jump and pathfind step comes through
+  here. Monsters are not slowed, as in Zangband.
+- `missile_cover()` in player-attack.c, exported for the tests: `ac / 5 + 5`
+  for a monster on trees, 0 off them or to a shooter with `WILD_SHOT`.
+  `make_ranged_shot()` adds it to the armour `test_hit()` sees, and learns
+  `WILD_SHOT` from the equipment when it is what let the shot through.
+  `make_ranged_throw()` and melee get no cover, as in Zangband. Zangband's same
+  function also gave rubble the same cover for everyone and took a quarter off
+  in deep water; no flag touches either, and they are not part of this.
+- class.txt: the Ranger has `obj-flags:WILD_SHOT` and `gain-at:10` /
+  `gain-obj-flags:WILD_WALK`, Zangband's `player_flags()`
+  ([files.c:1288](../../archive/zangband/src/files.c#L1288)) through DEC-78's
+  mechanism. The Ranger's description, in class.txt and docs/birth.rst, says
+  so.
+- zconv: `WILD_SHOT` and `WILD_WALK` move from [defer_ego] to [flag_ego], and
+  [defer_ego] is empty. ego_item.zangband.txt regenerated: `of the Wild`
+  (boots, `alloc:25:0 to 127`, `WILD_WALK`) is back, and `of Hunting` gets
+  `WILD_SHOT`. terrain.txt's tree description mentions both.
+- `rand_unfix()` in z-rand.c, so a test that fixes the roll can put it back.
+- The count of Zangband ego types goes from 16 to 17 in README.md, index,
+  objects, features and hacking/modifying. docs/objects.rst has a section for
+  the two flags, "Two for the woods", and the "Not yet implemented" paragraph
+  about them is gone; wilderness.rst says trees are slow and give cover.
+
+**Checked.** player/woods (new, 6 tests): a Human Warrior's walk onto floor
+costs `energy_per_move()` and onto trees a tenth of `move_energy` more,
+through the real walk command; boots of the Wild walk onto trees at full
+pace, learn the rune there and not on floor, and describe it only once
+learned; a Ranger has `WILD_SHOT` at level 1 and `WILD_WALK` at 10 and not 9,
+and walks accordingly; `missile_cover()` is `ac / 5 + 5` for a wolf on trees
+and 0 on floor or for a Ranger; with every roll fixed in turn at 0 to 99, a
+long bow's arrow at the same wolf hits in trees only on rolls that also hit
+on floor, and misses in trees on some that hit on floor, and with a long bow
+of Hunting hits the same either way, learning the rune and describing it;
+and both egos carry their flags. Each guard broken in a copy of the tree
+fails its test: no tree cost, `WILD_WALK` ignored, no cover on the shot,
+`WILD_SHOT` ignored in the cover, `WILD_SHOT` never learned, the Ranger lines
+dropped, the walk at 9, each ego's flag dropped, no square trees. (The first
+run's data cases leaked into each other: TransferLib's `file(COPY)` skips a
+file whose timestamp matches to the second, and a restore inside the same
+second as the broken copy was skipped. The falsify script now deletes the
+game's copy after each restore.) The walk test first read a cost of 0: the
+step queues an auto-pickup, which sets its own energy, and `cmdq_execute()`
+ran it before the test looked; the test pops the walk alone.
+player/woods, player/class and game/roundtrip pass under AddressSanitizer and
+UBSan with nothing reported; the game and player/woods build under gcc with
+-Werror, and clang reports no warnings. The whole suite passes, 1686/1686.
+`zconv egos|objects|artifacts --check` match lib/gamedata, and `zconv realms
+--check` agrees with the Ranger's class.txt. The Sphinx build passes with -W,
+and the Tk help pages are regenerated.
+
+Not checked: either flag in the real game in either front end; the borg,
+which knows nothing of tree cost or cover; random artifacts, which do not roll
+either flag (list-randart-properties.h is unchanged); a character sheet row,
+since neither flag has a `bindui`.

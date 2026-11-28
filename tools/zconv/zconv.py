@@ -1170,12 +1170,12 @@ def cmd_egos(args) -> int:
         # Every property Zangband gave it may have been dropped along the way,
         # and what reaches the game is then a name and a price: `of the Wild`
         # arrived as a pair of boots with no flag, no value, no slay and no
-        # combat bonus, because the one flag it carries needs a terrain penalty
-        # this game has not got. That is worse than leaving it out, because it
-        # still generates and still reads like a find.
+        # combat bonus, until its one flag, WILD_WALK, was built in DEC-171.
+        # That is worse than leaving it out, because it still generates and
+        # still reads like a find.
         #
-        # A rule rather than a list, so that the day WILD_WALK is built the ego
-        # comes back on its own.
+        # A rule rather than a list, so that an ego comes back on its own the
+        # day the flag it waits for is built, as `of the Wild` did.
         if not any(k in ("flags", "values", "combat", "brand", "slay", "curse",
                          "act", "min-values")
                    for k, _ in entry.pairs):

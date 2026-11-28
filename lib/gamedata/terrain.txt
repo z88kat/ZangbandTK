@@ -420,14 +420,17 @@ flags:LOS | PROJECT | PASSABLE | FLOOR | OBJECT | EASY | TRAP | TORCH
 desc:Loose sand, at the edge of the water.
 
 # Trees block sight without blocking movement, which is what makes woodland
-# dangerous rather than merely slow.
+# dangerous rather than merely slow.  Slow too, a little: a step into them
+# takes a tenth more energy, and a monster standing in them takes cover from
+# fired missiles, unless you have WILD_WALK or WILD_SHOT (DEC-171).
 code:TREE
 name:tree
 graphics:%:G
 priority:12
 flags:PROJECT | PASSABLE | OBJECT
 look-prefix:a
-desc:A dense stand of trees.  You can push through, but you cannot see far.
+desc:A dense stand of trees.  You can push through, slowly, but you cannot see
+desc: far, and missiles find it hard to reach anything standing in them.
 
 code:MUD
 name:mud

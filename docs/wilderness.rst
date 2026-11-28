@@ -272,7 +272,11 @@ open ground but tells you nothing about what's behind the trees.
 
 Trees are the one piece of terrain here that Angband had no equivalent for: you
 can walk into them, and you can't see through them. Standing in a wood you see
-your own surroundings and very little else, which is what a wood is for.
+your own surroundings and very little else, which is what a wood is for. They're
+slow going too. A step into trees takes a tenth more time than one across
+grass, and a monster standing among them is harder to hit with an arrow. A
+Ranger learns to ignore both, and so can boots and launchers (see
+:doc:`objects`).
 
 The time of day counts too. Daylight is what reveals the country; at night you
 see as far as your lamp and no further, so the world stops being a map and

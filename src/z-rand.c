@@ -573,6 +573,15 @@ void rand_fix(uint32_t val)
 }
 
 /**
+ * Undo rand_fix(), so a test that fixed one roll leaves the rest random.
+ */
+void rand_unfix(void)
+{
+	rand_fixed = false;
+	rand_fixval = 0;
+}
+
+/**
  * Another simple RNG that does not use any of the above state
  * (so can be used without disturbing the game's RNG state)
  */

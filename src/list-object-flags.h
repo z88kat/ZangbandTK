@@ -101,4 +101,13 @@ OF(CANT_EAT, "NoEat")
  * stopped meaning TAKES_FUEL.
  */
 OF(PROT_CUT, "pCut")
+
+/*
+ * ZangbandTK (DEC-171): the Ranger's ways in the woods, Zangband's TR_WILD_SHOT
+ * and TR_WILD_WALK.  Appended, as above.  A monster standing among trees takes
+ * cover from fired missiles, and stepping into trees takes a tenth more energy;
+ * each of these takes one away.  See make_ranged_shot() and move_player().
+ */
+OF(WILD_SHOT, "WShot")
+OF(WILD_WALK, "WWalk")
 OF(MAX, "")

@@ -200,6 +200,16 @@ IGNORE_FIRE = "IGNORE_FIRE"
 IGNORE_COLD = "IGNORE_COLD"
 # 4.2 has this exact flag, used by its own exploding ammunition.
 EXPLODE = "EXPLODE"
+# Built in DEC-171 on trees, the one terrain the two games share.  WILD_SHOT
+# takes away the cover a monster standing in trees has from fired missiles,
+# `ac / 5 + 5` more armour (cmd2.c:2587); WILD_WALK takes away the tenth more
+# energy a step into trees costs (cmd1.c:2388).  Zangband's WILD_WALK also
+# waived the same cost on mountains, obelisks and boulders and the poison of
+# swamps; here a mountainside is a wall and there is no swamp, so those halves
+# have nothing to cancel.  Bows of Hunting and boots of the Wild carry them,
+# and the Ranger has both (class.txt).
+WILD_SHOT = "WILD_SHOT"
+WILD_WALK = "WILD_WALK"
 
 [value_pval_ego]
 TUNNEL = "TUNNEL"
@@ -247,23 +257,6 @@ EASY_KNOW = "EASY_KNOW"
 
 
 [defer_ego]
-# These two were recorded as unblocked because the wilderness they need shipped
-# in M4. That was the wrong blocker. Each cancels a terrain penalty, and this
-# game has neither penalty to cancel -- so the flag is not waiting on somebody
-# picking it up, it is waiting on a mechanic nobody has scheduled.
-WILD_SHOT = { milestone = "M4", requirement = "WLD-07", note = """Ignores the \
-cover a monster gets from standing in trees: Zangband adds `r_ptr->ac / 5 + 5` \
-to a monster's armour in forest and skips it for a ranger \
-(cmd2.c:2587). 4.2 has no terrain term in its combat at all, and this game's \
-`tree` is passable, sight-blocking and nothing else. Building the flag alone \
-does nothing; building what it cancels changes every fight fought in woodland, \
-which is a design decision rather than a conversion.""" }
-WILD_WALK = { milestone = "M4", requirement = "WLD-07", note = """Two terrain \
-penalties, neither of which exists here. It removes the +10 energy that \
-walking onto mountain, obelisk or boulder costs (cmd1.c:2388) -- but this \
-game's `mountainside` is ROCK | WALL, impassable rather than slow, so there is \
-no cost to remove. And it prevents swamp poisoning (dungeon.c:1136), where \
-this game has no swamp terrain: `WILD_TERRAIN_SWAMP` is a biome the road \
-router avoids, and the grids it lays are mud and grass. `terrain.txt` has no \
-movement-cost or damage-over-terrain vocabulary for either half to attach \
-to.""" }
+# None left.  WILD_SHOT and WILD_WALK waited here for a terrain penalty to
+# cancel, and were built in DEC-171 on the one terrain both games share: trees.
+# See [flag_ego].

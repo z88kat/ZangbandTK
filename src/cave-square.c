@@ -607,6 +607,14 @@ bool square_iswater(struct chunk *c, struct loc grid) {
 	return feat == FEAT_WATER || feat == FEAT_DEEP_WATER;
 }
 
+/**
+ * True if the square is trees: slow to push into, and cover from missiles
+ * for whatever stands in it (DEC-171).
+ */
+bool square_istree(struct chunk *c, struct loc grid) {
+	return square(c, grid)->feat == FEAT_TREE;
+}
+
 bool square_isopen(struct chunk *c, struct loc grid) {
 	return square_isfloor(c, grid) && !square(c, grid)->mon;
 }

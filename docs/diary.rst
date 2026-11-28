@@ -31,6 +31,40 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+28 November 2026 — two for the woods
+====================================
+
+Three things were in the game as names only: two flags and an ego. Zangband's
+``WILD_SHOT`` and ``WILD_WALK`` came across with the objects, and the converter
+mapped them onto flags that nothing read, and the boots ``of the Wild``, whose
+only property is ``WILD_WALK``, stayed out. The note in the manual said each
+flag cancelled a penalty this game doesn't impose, so building them would mean
+building the penalty first. That was half right. Zangband's ``WILD_WALK`` covered
+mountains and swamps, and here a mountainside is a wall and nothing in a swamp
+poisons you. But it covered trees too, and so does ``WILD_SHOT``, and trees are
+the one terrain both games have.
+
+So the penalties are Zangband's own, on trees only. A step into them costs 110
+energy instead of 100 (``cmd1.c:2388``), and a monster standing in them gets
+``ac / 5 + 5`` more armour against a fired missile (``cmd2.c:2587``). I left out
+what sits beside that in Zangband's missile code: the same cover in rubble,
+and a quarter off a monster's armour in deep water. No flag touches either, and
+they're a different change. Monsters were never slowed by trees there, so they
+aren't here.
+
+A Ranger gets both, as Zangband's ``player_flags()`` gave them: the shot from
+the start, the walk from level 10. Classes have had level-gated flags since
+DEC-78, which passed over the Ranger because these two did nothing. The boots come back through the converter, and launchers of
+Hunting get their ``WILD_SHOT`` again.
+
+The test for the walk passed its first step and then read an energy cost of
+zero. Stepping onto a square queues an auto-pickup behind the walk, and the
+test ran the whole queue before it looked, so the pickup had set the energy
+last. In play the walk's energy is spent before the pickup runs. The test pops
+one command now. Testing the shot was easier once ``rand_fix()`` had a way
+back: fix the roll at each of 0 to 99 in turn, shoot at the same wolf on floor
+and in trees, and the trees must turn some arrows and never help one.
+
 28 November 2026 — the Scroll of Artifact Creation
 ==================================================
 

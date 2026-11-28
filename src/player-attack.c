@@ -169,6 +169,23 @@ static int chance_of_missile_hit(const struct player *p,
 }
 
 /**
+ * The extra armour a monster standing among trees has against a fired
+ * missile: a fifth of its own and five more, or nothing to a shooter with
+ * WILD_SHOT (DEC-171).
+ *
+ * Zangband's do_cmd_fire_aux() (cmd2.c:2587).  It gave the same cover in
+ * rubble to everyone and took a quarter off in deep water, and no flag
+ * touched either; those are not part of this.  Thrown objects and melee get
+ * no cover from trees, as there.
+ */
+int missile_cover(const struct player *p, const struct monster *mon)
+{
+	if (!square_istree(cave, mon->grid)) return 0;
+	if (player_of_has(p, OF_WILD_SHOT)) return 0;
+	return mon->race->ac / 5 + 5;
+}
+
+/**
  * Determine if a hit roll is successful against the target AC.
  * See also: hit_chance
  *
@@ -1773,8 +1790,13 @@ struct attack_result make_ranged_shot(struct player *p,
 
 	my_strcpy(hit_verb, "hits", 20);
 
+	/* A shot into trees past their cover teaches what let it through */
+	if (square_istree(cave, mon->grid) && player_of_has(p, OF_WILD_SHOT))
+		equip_learn_flag(p, OF_WILD_SHOT);
+
 	/* Did we hit it */
-	if (!test_hit(chance_of_missile_hit(p, ammo, bow, mon), mon->race->ac))
+	if (!test_hit(chance_of_missile_hit(p, ammo, bow, mon),
+			mon->race->ac + missile_cover(p, mon)))
 		return result;
 
 	result.success = true;

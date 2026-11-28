@@ -102,4 +102,4 @@ stays where you left it until somebody finds it. :doc:`wilderness` covers it.
 
 And the monsters aren't all Tolkien's. There are 387 imported from Zangband,
 including the princes of Amber and the Mythos deities, along with 51 artifacts
-and 16 ego types. :doc:`monsters` and :doc:`objects` have the details.
+and 17 ego types. :doc:`monsters` and :doc:`objects` have the details.

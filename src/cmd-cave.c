@@ -1311,6 +1311,20 @@ void move_player(int dir, bool disarm)
 			if (!was_wet && square_iswater(cave, player->grid))
 				sound(MSG_WADE);
 
+			/*
+			 * ZangbandTK (DEC-171): pushing into trees takes a tenth more
+			 * energy, unless you walk the wild as a Ranger does.  Zangband
+			 * added 10 to a 100-energy move (cmd1.c:2388); its mountains,
+			 * obelisks and boulders cost the same, but here those are walls.
+			 * Monsters push through at full pace, as they did there.
+			 */
+			if (square_istree(cave, player->grid)) {
+				if (player_of_has(player, OF_WILD_WALK))
+					equip_learn_flag(player, OF_WILD_WALK);
+				else
+					player->upkeep->energy_use += z_info->move_energy / 10;
+			}
+
 			player_handle_post_move(player, true, false);
 			cmdq_push(CMD_AUTOPICKUP);
 			/*

@@ -107,6 +107,27 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+Two for the woods — 28 November 2026
+------------------------------------
+
+- **3.144.0.** **Trees slow you down and hide what stands in them.** A step
+  into trees takes a tenth more energy than a step across open ground, and a
+  monster standing in trees is harder to hit with an arrow, bolt or shot from
+  a launcher: it gets a fifth of its armour class again, plus five. Thrown
+  objects and melee blows ignore the trees, and monsters push through them at
+  full pace, as they did in Zangband.
+- **A Ranger is at home there.** A Ranger's missiles ignore the cover of trees
+  from level 1, and from level 10 a Ranger walks through them at full pace.
+  These are Zangband's ``WILD_SHOT`` and ``WILD_WALK``, which items could carry
+  here but which did nothing.
+- **Boots of the Wild are back.** They have ``WILD_WALK`` and nothing else, so
+  the import had left them out rather than put boots in the game that did
+  nothing. Launchers of Hunting have ``WILD_SHOT`` again. You learn either one
+  the first time it does something.
+- Zangband's ``WILD_WALK`` also spared you the climb over a mountain and the
+  poison of a swamp. Here a mountainside is a wall and a swamp poisons nobody,
+  so that half has nothing to cancel.
+
 The Scroll of Artifact Creation — 28 November 2026
 --------------------------------------------------
 

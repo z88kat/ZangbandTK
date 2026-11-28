@@ -435,7 +435,7 @@ T	p1	\n
 M	ranger
 T	dt0 strong	Ranger
 T	dt0	\n
-T	p1	A Ranger is at home in nature, and good at turning the environment to good use. Rangers are good fighters, and the best shots in the game: only a Ranger gets extra shots as it gains levels, about one and a half more by level 50, with any launcher. A Warrior-Mage aims better from about level 6, but shoots less often. The ranger learns chiefly spells of survival and forest craft. A ranger has good stealth, good perception, good searching, a good saving throw, and is good with magical devices. Their primary stats are strength, wisdom and dexterity.
+T	p1	A Ranger is at home in nature, and good at turning the environment to good use. Rangers are good fighters, and the best shots in the game: only a Ranger gets extra shots as it gains levels, about one and a half more by level 50, with any launcher. A Warrior-Mage aims better from about level 6, but shoots less often. A Ranger’s missiles ignore the cover of trees, and from level 10 a Ranger walks through them at full pace. The ranger learns chiefly spells of survival and forest craft. A ranger has good stealth, good perception, good searching, a good saving throw, and is good with magical devices. Their primary stats are strength, wisdom and dexterity.
 T	p1	\n
 M	blackguard
 T	dt0 strong	Blackguard

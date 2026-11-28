@@ -1060,6 +1060,7 @@ set(ANGBAND_TEST_CASE_SOURCES
     player/util.c
     player/virtue.c
     player/wraith.c
+    player/woods.c
     trivial/trivial.c
     ui/menu-labels.c
     ui/scrollbar.c

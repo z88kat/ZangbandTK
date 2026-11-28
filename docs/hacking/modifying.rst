@@ -293,7 +293,7 @@ Hand-tuned values belong in ``tools/zconv/overrides.toml``.
 
 monster.zangband.txt, object.zangband.txt, artifact.zangband.txt, ego_item.zangband.txt
   The imported bestiary and treasure -- 387 monsters, 86 object kinds, 51
-  artifacts and 16 ego types.  Same formats as the Angband files they sit
+  artifacts and 17 ego types.  Same formats as the Angband files they sit
   beside.
 
 flavor.zangband.txt

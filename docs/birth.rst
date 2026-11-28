@@ -859,7 +859,9 @@ Ranger
   good use. Rangers are good fighters, and the best shots in the game: only a
   Ranger gets extra shots as it gains levels, about one and a half more by
   level 50, with any launcher. A Warrior-Mage aims better from about level 6,
-  but shoots less often. The ranger learns chiefly spells of
+  but shoots less often. A Ranger's missiles ignore the cover of trees, and
+  from level 10 a Ranger walks through them at full pace. The ranger learns
+  chiefly spells of
   survival and forest craft. A ranger has good stealth, good perception,
   good searching, a good saving throw, and is good with magical devices.
   Their primary stats are strength, wisdom and dexterity.

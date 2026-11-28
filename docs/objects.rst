@@ -1,7 +1,7 @@
 Objects
 =======
 
-ZangbandTK adds 88 object kinds, 51 artifacts and 16 ego types to Angband's,
+ZangbandTK adds 88 object kinds, 51 artifacts and 17 ego types to Angband's,
 along with three weapon properties Angband has no equivalent for.
 
 Three new weapon properties
@@ -238,6 +238,29 @@ difference runs the way you wouldn't guess: a Lord with no claim on you is
 *less* likely to reach for the bottom of the ladder. It's only glancing over,
 and the borrowed reward is a smaller thing in both directions.
 
+Two for the woods
+-----------------
+
+Trees slow you down a little and hide what stands in them. A step into trees
+takes a tenth more energy than a step across open ground. A monster standing in
+trees is harder to hit with anything you fire from a launcher: it gets a fifth
+of its armour class again, plus five. Thrown objects and melee blows ignore the
+trees, and monsters push through them at full pace, as they did in Zangband.
+
+**Shooting through trees** (``WILD_SHOT``) takes the cover away, so a monster
+in a wood is as easy to shoot as one in the open. Launchers ``of Hunting`` have
+it.
+
+**Walking through trees** (``WILD_WALK``) takes the slowness away. Boots ``of
+the Wild`` have it, and it's all they have.
+
+A Ranger has both: shooting through trees from the start, and walking through
+them from level 10. On an item you learn either one the first time it does
+something, so you'll find out what a pair of boots is for when you step into a
+wood. Zangband's ``WILD_WALK`` also spared you the climb over a mountain and
+the poison of a swamp, but here a mountainside is a wall and a swamp poisons
+nobody, so that half of it has nothing to do.
+
 Not yet implemented
 -------------------
 
@@ -246,18 +269,6 @@ A Spectre walks through walls, and so does anyone in wraith form (see
 :doc:`mutations`), but no item grants it, because wall-walking you can put on
 takes the dungeon away as an obstacle. Zangband's one item with it, the cloak
 'Soulless One', comes without it and works in every other respect.
-
-Two more object properties are recorded and inactive, because each cancels a
-penalty this game does not impose. ``WILD_SHOT`` ignores the cover a
-monster gets from standing in trees, and Angband has no terrain term in its
-combat at all. ``WILD_WALK`` removes the extra effort of climbing a mountain and
-the poison of wading a swamp, but here a mountainside is a wall, not slow
-ground, and a swamp is mud and shallow water that poisons nobody. Building
-either flag alone would do nothing. Building what they cancel would change how
-the wilderness plays, which is a bigger job than converting a flag. One ego,
-``of the Wild``, waits with them: every property it had was ``WILD_WALK``, so
-importing it would have put a pair of boots in the game that granted nothing at
-all.
 
 Fifteen of Zangband's object kinds had to wait for something else in the
 game, and all fifteen are in. The Scroll of Artifact Creation waited for
