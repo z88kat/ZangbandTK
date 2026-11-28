@@ -176,6 +176,9 @@ trap:hellhole:*:0x87:0xA7
 # strange rune
 trap:teleport rune:*:0x87:0xA8
 
+# evil rune, drawn as the other strange runes (DEC-172)
+trap:evil rune:*:0x87:0xA7
+
 # discolored spot
 trap:fire trap:*:0x87:0xA3
 

@@ -76,4 +76,17 @@ int recharge_failure_chance(const struct object *obj, int strength);
 #define ALCHEMY_MAX	30000
 int32_t alchemy_price(const struct object *obj, int amt);
 
+/*
+ * The Ancient and Foul Curse (ZangbandTK, CNT-15, DEC-172).
+ *
+ * ancient_curse() is one visitation, carrying Zangband's stop and summoning
+ * state in and out for the callers that invoke it several times over;
+ * ancient_curse_round() is one roll of the 34, exported so the tests can
+ * name the roll.
+ */
+struct player;
+bool ancient_curse(struct player *p, bool stop, bool *summoned);
+void ancient_curse_round(struct player *p, int roll, bool *stop,
+		bool *summoned);
+
 #endif /* INCLUDED_EFFECTS_H */

@@ -622,3 +622,20 @@ dice:20+1d20
 msgt:TRAP
 msg:You feel yourself turning to stone!
 desc:A trap that stuns you and gives you stoneskin.
+
+# rune -- evil (ZangbandTK, DEC-172)
+#
+# Zangband's curse trap, its "evil rune" (t_info.txt and evil_trap() in
+# fields.c).  From dungeon level 20, as Zangband's trap table has it.  The save
+# is Zangband's player_save(depth), which the depth comes off; saved against,
+# it stays where it is, and gone off, it is gone.  What it does is the effect's
+# business: see effect_handler_EVIL_TRAP().
+
+name:strange rune:evil rune
+graphics:^:G
+appear:1:20:0
+visibility:0
+flags:TRAP | FLOOR | ONETIME | MAGICAL | SAVE_DEPTH
+effect:EVIL_TRAP
+desc:A rune of malice.  It curses what you wear, and deep in the dungeon it calls down the Ancient and Foul Curse.
+msg-bad:There is a flash of shimmering light!

@@ -588,6 +588,15 @@ extern void hit_trap(struct loc grid, int delayed)
 			(randint0(100) < player->state.skills[SKILL_SAVE]))
 			saved = true;
 
+		/*
+		 * Or a saving throw the dungeon level comes off: Zangband's
+		 * `player_save(depth)`, which its evil rune asks for (DEC-172).
+		 */
+		if (trf_has(trap->kind->flags, TRF_SAVE_DEPTH) &&
+			(randint0(100) < player->state.skills[SKILL_SAVE]
+			 - player->depth))
+			saved = true;
+
 		/* Save, or fire off the trap */
 		if (saved) {
 			/* A dart that misses is heard to miss */
@@ -635,8 +644,15 @@ extern void hit_trap(struct loc grid, int delayed)
 			player_handle_post_move(player, false, true);
 		}
 
-		/* Some traps disappear after activating, all have a chance to */
-		if (trf_has(trap->kind->flags, TRF_ONETIME) || one_in_(3)) {
+		/*
+		 * Some traps disappear after activating, all have a chance to.
+		 *
+		 * A one-time trap goes when it has gone off, and stays, seen, when
+		 * it was saved against, as Zangband's evil rune does (DEC-172).
+		 * Until there was a one-time trap with a save the two came to the
+		 * same thing.
+		 */
+		if (trf_has(trap->kind->flags, TRF_ONETIME) ? !saved : one_in_(3)) {
 			if (!square_remove_trap(cave, grid, trap, false)) {
 				assert(0);
 			}

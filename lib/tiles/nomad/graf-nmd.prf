@@ -164,6 +164,12 @@ trap:teleport rune:los:0x81:0x94
 trap:teleport rune:lit:0x81:0x92
 trap:teleport rune:dark:0x81:0x93
 
+# visible trap -- evil rune, drawn as the other strange runes (DEC-172)
+trap:evil rune:torch:0x81:0x91
+trap:evil rune:los:0x81:0x91
+trap:evil rune:lit:0x81:0x8F
+trap:evil rune:dark:0x81:0x90
+
 # visible trap -- spot -- fire (3 tiles)
 trap:fire trap:torch:0x81:0x88
 trap:fire trap:los:0x81:0x88

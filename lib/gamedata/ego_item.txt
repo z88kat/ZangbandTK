@@ -486,6 +486,9 @@ slay:DRAGON_5
 
 ### Cursed Weapons
 
+# ZangbandTK (DEC-172): Zangband gave every weapon of Morgul the Curse of Topi
+# Ylinen (object2.c, under OC_FORCE_BAD), heavy, as its CURSED | HEAVY_CURSE
+# made all its curses; 50 is zconv's power for the heavy tier.
 name:of Morgul
 info:1:0
 alloc:10:10 to 80
@@ -495,6 +498,7 @@ type:hafted
 flags:SEE_INVIS | AGGRAVATE | HOLD_LIFE | DRAIN_EXP
 brand:POIS_3
 slay:UNDEAD_3
+curse:ancient and foul:50
 
 
 ### Missile Launchers ###

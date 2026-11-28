@@ -107,6 +107,36 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+The Ancient and Foul Curse, case for case — 28 November 2026
+------------------------------------------------------------
+
+- **3.145.0.** **The Ancient and Foul Curse is Zangband's now, all of it.** It
+  was built from a spoiler that knew 27 of its 34 outcomes, and the seven it
+  never saw are the ones that wreck the dungeon: an earthquake; a portal to a
+  plane of raw mana that destroys everything for twenty grids and burns you; a
+  long teleport that ends in a greater summoning; and a surge of energy that
+  breaks the walls around you. None of them comes once the curse has summoned
+  something.
+- **The rest is closer too.** Waking the monsters is five outcomes, not four,
+  and hastens those that can see you. The outcome where nothing happened is
+  gone; Zangband never had one. The greater demons come only below dungeon
+  level 65. Free action is a saving throw against a level 80 curse, not a coin
+  flip, and a paralysis no longer cuts the rest of the round short. A sustain
+  now protects a statistic from the curse.
+- **The evil rune.** From dungeon level 20, one of the strange runes on the
+  floor curses your equipment, and the deeper it is the likelier it is to call
+  down the Ancient and Foul Curse too. A saving throw less the dungeon level
+  avoids it, and a rune you've saved against stays where it is.
+- **Weapons of Morgul carry the curse again**, as they did in Zangband, and so
+  does the Terror Mask, unless you're a Warrior. A Warrior gets a better helm
+  instead: an extra ability and a high resistance.
+- **A dying Amberite's blood curse** now curses one piece of your equipment,
+  where it used to blast your weapon and your armour both, and its two to four
+  visitations count as one curse: after a paralysis, the rest are short.
+- A bolt or beam fired out over the open sea at the edge of the world could
+  carry on past the edge of the map, which the game wasn't built to look at.
+  It stops at the edge now. The curse's wall breaker found this.
+
 Beastman portraits — 28 November 2026
 -------------------------------------
 

@@ -24,3 +24,5 @@ TRF(SAVE_ARMOR,	"Allows a save from all effects due to AC")
 TRF(LOCK,		"Is a door lock")
 TRF(DELAY,      "Has a delayed effect")
 TRF(WEB,		"Is a web")
+/* ZangbandTK: Zangband's player_save(depth), for the evil rune (DEC-172) */
+TRF(SAVE_DEPTH,	"Allows a save from all effects by saving throw, less the depth")

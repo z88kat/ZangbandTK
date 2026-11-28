@@ -149,6 +149,7 @@ page	New objects	objects#new-objects
 page	The Ring of Fate	objects#the-ring-of-fate
 page	The Scroll of Artifact Creation	objects#the-scroll-of-artifact-creation
 page	The Ancient and Foul Curse	objects#the-ancient-and-foul-curse
+page	The evil rune	objects#the-evil-rune
 page	Activations	objects#activations
 page	The lotus	objects#the-lotus
 page	Eight more from Zangband	objects#eight-more-from-zangband

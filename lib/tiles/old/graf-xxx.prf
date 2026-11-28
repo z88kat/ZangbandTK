@@ -289,6 +289,12 @@ trap:teleport rune:lit:0x84:0xA4
 trap:teleport rune:los:0x84:0xA5
 trap:teleport rune:torch:0x84:0xA5
 
+# evil rune, drawn as the other strange runes (DEC-172)
+trap:evil rune:dark:0x84:0xA3
+trap:evil rune:lit:0x84:0xA4
+trap:evil rune:los:0x84:0xA5
+trap:evil rune:torch:0x84:0xA5
+
 # discolored spot
 trap:fire trap:dark:0x84:0xA0
 trap:fire trap:lit:0x84:0xA1

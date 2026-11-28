@@ -155,6 +155,7 @@ static struct object *wiz_create_object_from_artifact(const struct artifact *art
 	object_prep(obj, kind, art->alloc_min, RANDOMISE);
 	obj->artifact = art;
 	copy_artifact_data(obj, art);
+	artifact_made_for(player, obj);
 
 	mark_artifact_created(art, true);
 

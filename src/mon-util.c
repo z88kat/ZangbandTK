@@ -1365,12 +1365,19 @@ static void player_kill_monster(struct monster *mon, struct player *p,
 	 * CNT-02).
 	 *
 	 * Zangband filed this under "Don't kill Amberites": half the time, killing
-	 * one of Oberon's blood costs more than the fight did.  The equipment is
-	 * cursed and the Ancient and Foul Curse is invoked two to four times over
-	 * ([xtra2.c:1103](../archive/zangband/src/xtra2.c#L1103)).  It is the one
-	 * behaviour the twelve share, and what makes them a family rather than
-	 * twelve separate uniques -- and it is the books' own: Corwin curses Eric
-	 * with his dying breath at the end of *Nine Princes in Amber*.
+	 * one of Oberon's blood costs more than the fight did.  One equipment slot
+	 * is picked and whatever is in it is cursed, heavily half the time if it
+	 * is an artifact, and the Ancient and Foul Curse is invoked two to four
+	 * times over ([xtra2.c:1103](../archive/zangband/src/xtra2.c#L1103)).  It
+	 * is the one behaviour the twelve share, and what makes them a family
+	 * rather than twelve separate uniques -- and it is the books' own: Corwin
+	 * curses Eric with his dying breath at the end of *Nine Princes in Amber*.
+	 *
+	 * The two to four are one curse in Zangband's sense, sharing the stop and
+	 * the summoning count, so a character paralysed by the first is not
+	 * paralysed again by the next (DEC-172).  Until then the equipment curse
+	 * blasted the weapon and the armour both, because there was no port of
+	 * curse_equipment() to call.
 	 *
 	 * Here rather than in monster_death(), which 4.2 also reaches when one
 	 * monster kills another.  A curse for a fight the player took no part in
@@ -1380,15 +1387,15 @@ static void player_kill_monster(struct monster *mon, struct player *p,
 		struct source origin = source_monster(mon->midx);
 		char killed_name[80];
 		int curses = rand_range(2, 4);
+		bool stop = false, summoned = false;
 
 		monster_desc(killed_name, sizeof(killed_name), mon, MDESC_CAPITAL);
 		msg("%s puts a terrible blood curse on you!", killed_name);
 
-		effect_simple(EF_CURSE_WEAPON, origin, "0", 0, 0, 0, 0, 0, NULL);
-		effect_simple(EF_CURSE_ARMOR, origin, "0", 0, 0, 0, 0, 0, NULL);
+		effect_simple(EF_CURSE_EQUIPMENT, origin, "100", 0, 0, 50, 0, 0, NULL);
 
-		while (curses--) {
-			effect_simple(EF_ANCIENT_CURSE, origin, "0", 0, 0, 0, 0, 0, NULL);
+		while (curses-- && !p->is_dead) {
+			stop = ancient_curse(p, stop, &summoned);
 		}
 	}
 

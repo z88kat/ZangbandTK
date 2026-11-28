@@ -4,6 +4,7 @@ TESTPROGS += player/birth \
              player/class \
              player/combine-pack \
              player/digging \
+             player/evil-rune \
              player/history \
              player/kit \
              player/race \

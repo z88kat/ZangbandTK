@@ -900,6 +900,7 @@ static bool mon_create_drop(struct chunk *c, struct monster *mon,
 			object_prep(obj, kind, 100, RANDOMISE);
 			obj->artifact = art;
 			copy_artifact_data(obj, obj->artifact);
+			artifact_made_for(player, obj);
 			mark_artifact_created(art, true);
 
 			/* Set origin details */

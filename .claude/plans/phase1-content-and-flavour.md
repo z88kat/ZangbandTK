@@ -274,7 +274,9 @@ paralysis (with a free-action saving throw) — carries a 1-in-6 chance of trigg
 effect in the chain, which may itself cascade. After the chain resolves there is a further
 1-in-3 chance of starting the whole process again, terminating only on paralysis or a
 cyberdemon summon. Rationale: the cascade *is* the mechanic; implemented as a flat random
-effect it becomes unremarkable.
+effect it becomes unremarkable. DEC-172 (28 November 2026) rebuilt it from the source,
+[spells2.c:3576](../../archive/zangband/src/spells2.c#L3576), whose 34 cases the spoiler
+had only 27 of; open question 6 below has what changed.
 
 **CNT-17 — ~~Eldritch Horrors blast sanity on sight~~. Dropped by DEC-32.** The Mythos
 path is closed: a mechanic whose purpose is to make the Lovecraft content matter pulls
@@ -380,8 +382,21 @@ monster groupings.
 
    Found while checking the random-object-powers spoiler (14 September 2026); the reasoning
    is in the development diary under that date.
-6. **Should the Curse of Topi Ylinen get the four effects the spoiler left out?** CNT-15 was
-   built from [tycurse.txt](https://web.archive.org/web/20220420164258/http://www.zangband.org/spoilers/tycurse.txt)
+6. ~~Should the Curse of Topi Ylinen get the four effects the spoiler left out?~~ **Settled
+   by DEC-172 (28 November 2026): yes, with the rest of the source.** The owner chose to
+   build all of it: the seven cases, the curse trap, and the weapons of Morgul and the
+   Terror Mask, which had lost the curse in conversion. The rest of the comparison turned up
+   three more differences the spoiler had caused, all now Zangband's: waking the monsters is
+   five cases, not four, and there is no case on which nothing happens; the greater demons
+   come only below dungeon level 65; and free action is a saving throw against a level 80
+   curse, not a coin flip. One statement below was wrong when written, and one has gone
+   stale. The curse trap does not summon: Zangband's `evil_trap()` curses a piece of
+   equipment, then invokes the curse if the depth beats 1d100, and blasts a weapon or armour
+   if not. And by 28 November the patron, the Hanged Man and the midnight bell had all been
+   built, so the curse had seven ways in before the trap made eight. The question as it
+   stood:
+
+   CNT-15 was built from [tycurse.txt](https://web.archive.org/web/20220420164258/http://www.zangband.org/spoilers/tycurse.txt)
    under DEC-16, and that spoiler describes a **27-case** curse. The source rolls
    `randint1(34)` ([spells2.c:3576](../../archive/zangband/src/spells2.c#L3576)) and the
    seven cases the spoiler never mentions are all at the destructive end:

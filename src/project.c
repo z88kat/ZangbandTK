@@ -114,6 +114,14 @@ const char *proj_idx_to_name(int type)
  * This flag is non-trivial and has not yet been implemented, but could
  * perhaps make use of the "vinfo" array (above).  XXX XXX XXX
  *
+ * ZangbandTK (DEC-172): the path stops at the edge of the level.  It used to
+ * save the first grid past it and stop there, because the wall test that ends
+ * it calls a grid out of bounds unprojectable -- harmless where every level is
+ * ringed with permanent rock, and not at the edge of the world, where the
+ * wilderness ends in open sea that can be seen and shot across.  Anything
+ * that went on past its target there, a bolt fired out to sea or the Ancient
+ * Curse's wall breaker, handed project() a grid off the level.
+ *
  * This function returns the number of grids (if any) in the path.  This
  * function will return zero if and only if grid1 and grid2 are equal.
  *
@@ -190,6 +198,9 @@ int project_path(struct chunk *c, struct loc *gp, int range, struct loc grid1,
 
 		/* Create the projection path */
 		while (1) {
+			/* Never off the level (ZangbandTK, DEC-172) */
+			if (!square_in_bounds(c, loc(x, y))) break;
+
 			/* Save grid */
 			gp[n++] = loc(x, y);
 
@@ -255,6 +266,9 @@ int project_path(struct chunk *c, struct loc *gp, int range, struct loc grid1,
 
 		/* Create the projection path */
 		while (1) {
+			/* Never off the level (ZangbandTK, DEC-172) */
+			if (!square_in_bounds(c, loc(x, y))) break;
+
 			/* Save grid */
 			gp[n++] = loc(x, y);
 
@@ -314,6 +328,9 @@ int project_path(struct chunk *c, struct loc *gp, int range, struct loc grid1,
 
 		/* Create the projection path */
 		while (1) {
+			/* Never off the level (ZangbandTK, DEC-172) */
+			if (!square_in_bounds(c, loc(x, y))) break;
+
 			/* Save grid */
 			gp[n++] = loc(x, y);
 

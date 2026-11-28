@@ -1037,6 +1037,7 @@ set(ANGBAND_TEST_CASE_SOURCES
     player/class.c
     player/combine-pack.c
     player/digging.c
+    player/evil-rune.c
     player/history.c
     player/kit.c
     player/race.c

@@ -138,21 +138,51 @@ The Ancient and Foul Curse
 --------------------------
 
 Some equipment has the Curse of Topi Ylinen, and you'll know it: the item
-describes itself as ancient and foul.
+describes itself as ancient and foul. Every weapon of Morgul carries it, and so
+does the Terror Mask, unless you're a Warrior.
 
-Roughly once every hundred turns, a cursed item stirs and one misfortune befalls
-you: monsters woken, something summoned, experience drained, paralysis, a
-statistic lost, or your memory torn away. But each of those has a chance of
-*falling through* to the next, and the next after that, so a woken monster can
-escalate into a summoning, into paralysis, into total amnesia, in a single
-visitation. When it finishes, there's a one-in-three chance it begins again.
-Sometimes the curse stirs and nothing happens at all.
+Roughly once every hundred turns, a cursed item stirs and a misfortune befalls
+you. Usually it's one of these: the monsters around you woken and hastened,
+something summoned, experience drained, paralysis, a statistic lost, or your
+memory torn away. Now and then it's worse. The ground shakes; a portal opens to
+a plane of raw mana, destroys everything for twenty grids and burns you; you're
+thrown a long way and something terrible is summoned where you land; or the
+walls around you break apart. At the bottom of the list is the loss of every
+statistic you have, and deeper than dungeon level 65 there are greater demons.
+
+Each misfortune has a chance of *falling through* to the next, and the next
+after that, so a woken monster can escalate into a summoning, into paralysis,
+into total amnesia, in a single visitation. When it finishes, there's a
+one-in-three chance it begins again. The earthquake, the portal and the long
+throw only come before anything has been summoned; once something has, the
+curse passes over them. Paralysis ends the visitation, and so do the demons.
 
 Free action does not make you immune to the paralysis. It gives you a saving
-throw, and shortens the paralysis if you fail.
+throw against the curse as if it were a level 80 monster, which is a hard one
+to make, and shortens the paralysis to a few turns if you fail. Sustains do
+work: a sustained statistic is safe from it.
+
+The Terror Mask knows who has found it. A Warrior hates magic and is glad of a
+helm that stops it, so for a Warrior the mask gains an extra ability and a high
+resistance. For anyone else it comes heavily cursed, with aggravation and the
+Ancient and Foul Curse, and the ordinary Scroll of Remove Curse is too weak to
+lift any of it.
 
 Cursed equipment is only worth carrying if what it gives you makes up for all
 this, and often it does.
+
+The evil rune
+-------------
+
+From dungeon level 20 down, one of the strange runes on the floor is an evil
+rune. Step on it and you get a saving throw, less the dungeon level. Make it
+and the rune stays where it is, where you can now see it. Fail and there's a
+flash of shimmering light, and something you're wearing may be cursed: the
+deeper you are the likelier that is, and on an artifact a tenth as often the
+curse is a heavy one. Then, if the dungeon level beats a roll of 1d100, the
+Ancient and Foul Curse falls on you, sometimes more than once. If it doesn't,
+the rune may blast your weapon or your armour instead. Either way the rune is
+used up. At level 20 it's a nuisance; at level 90 it can end a game.
 
 Activations
 -----------

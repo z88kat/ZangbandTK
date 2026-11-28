@@ -31,6 +31,58 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+28 November 2026 — the curse, from the source
+=============================================
+
+Steven asked what the Curse of Topi Ylinen still needed, and the answer was
+most of a rewrite. I built it in August from ``tycurse.txt``, which
+describes a curse of 27 outcomes. The source rolls 34. The seven the spoiler
+never saw are the ones that wreck the dungeon: an earthquake, a portal that
+destroys everything for twenty grids, a long teleport into a greater
+summoning, and a wall breaker. The spoiler had other things wrong that I'd
+copied faithfully. It gave waking the monsters four outcomes where the source
+has five, and the spare one became an outcome where nothing happens, which
+Zangband never had. It sent the greater demons at any depth, and the source
+waits for level 65. And some of it was mine: free action gave a coin flip
+where Zangband gives a saving throw against a level 80 curse, a paralysis
+ended the round where the source lets it run on, and the stat drain ignored
+sustains. So it's now Zangband's switch, case for case and in its own odd
+order, so the two can be read side by side.
+
+The entry for 14 September says Zangband's curse trap summons 2+1d3 monsters.
+It doesn't. ``evil_trap()`` curses a piece of equipment as often as the dungeon
+is deep, then invokes the curse if the depth beats 1d100. I don't know where
+the summoning came from. The trap is in now, as the evil rune, and it needed
+two small changes to 4.2's traps: a saving throw that the depth comes off, and
+a one-time trap that only goes when it has gone off. In 4.2 a one-time trap
+went either way, and no one-time trap had a save, so nobody could tell.
+
+The weapons of Morgul and the Terror Mask had both lost the curse on the way
+through the converter. Morgul's was a flag combination. The mask's was a
+script: Zangband's artifacts could run one as they were made, and the mask's
+gave a Warrior an extra ability and a high resistance and cursed everybody
+else. A function does that now, called everywhere the game makes an artifact,
+the debug command included.
+
+The first test run that reached the wall breaker crashed. The test level is a
+wilderness at the edge of the world, which ends in open sea, and you can see
+and shoot across open sea. ``project_path()`` keeps a grid before it asks
+whether the grid is projectable, and off the map counts as not projectable, so
+a beam that went on past its target kept one grid beyond the edge of the map.
+Anywhere else in the game permanent rock stops it a grid sooner. Any bolt
+fired out to sea at the world's edge could have done the same.
+
+The old test proved the cascade by how often experience was drained over whole
+visitations. The new outcomes moved that rate to within a standard deviation
+of its bound, so it would have failed one run in four. The new tests start a
+round on a named outcome and read what it says, which is exact. They also
+found I'd been checking the wrong thing. A suite exits 0 whether or not its
+tests pass; CI reads the summary line. My forty-seed loops checked the exit
+code, so they could only ever catch a crash, and the free-action test had been
+failing six runs in ten all along. A saved paralysis can still run on three
+times to the greater demons, and they stop the curse too. That test runs where
+the demons can't come now.
+
 28 November 2026 — Beastman portraits
 =====================================
 

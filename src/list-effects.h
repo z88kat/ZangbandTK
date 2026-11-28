@@ -254,3 +254,9 @@ EFFECT(RERATE_HP,					false,	NULL,		0,		EFINFO_NONE,	"gambles your hit points on
  * Creation (DEC-170).
  */
 EFFECT(CREATE_ARTIFACT,				false,	NULL,		0,		EFINFO_NONE,	"turns an ordinary weapon or piece of armour into an artifact",	"")
+/*
+ * ZangbandTK: Zangband's curse_equipment() and evil_trap(), for the evil rune
+ * and a dying Amberite's blood curse (DEC-172).
+ */
+EFFECT(CURSE_EQUIPMENT,				false,	NULL,		0,		EFINFO_NONE,	"may curse a piece of your equipment",	"")
+EFFECT(EVIL_TRAP,					false,	NULL,		0,		EFINFO_NONE,	"curses your equipment, and deep in the dungeon calls down the Ancient and Foul Curse",	"")

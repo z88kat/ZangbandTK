@@ -589,6 +589,94 @@ void copy_artifact_data(struct object *obj, const struct artifact *art)
 
 
 /**
+ * Zangband's add_ego_power() for EGO_XTRA_ABILITY
+ * ([object2.c:3250](../archive/zangband/src/object2.c#L3250)): one of eight,
+ * picked whether the object has it already or not.  Its LITE is a light of 1.
+ */
+static void zangband_xtra_ability(struct object *obj)
+{
+	static const int ability[] = {
+		OF_FEATHER, OF_NONE, OF_SEE_INVIS, OF_TELEPATHY, OF_SLOW_DIGEST,
+		OF_REGEN, OF_FREE_ACT, OF_HOLD_LIFE
+	};
+	int pick = ability[randint0(N_ELEMENTS(ability))];
+
+	if (pick != OF_NONE) {
+		of_on(obj->flags, pick);
+	} else if (obj->modifiers[OBJ_MOD_LIGHT] < 1) {
+		obj->modifiers[OBJ_MOD_LIGHT] = 1;
+	}
+}
+
+/**
+ * And for EGO_XTRA_HI_RESIST: one of twelve, the same way.  Zangband resisted
+ * blindness, confusion and fear, which 4.2 protects from instead.
+ */
+static void zangband_xtra_hi_resist(struct object *obj)
+{
+	int elem;
+
+	switch (randint0(12)) {
+		case 0: of_on(obj->flags, OF_PROT_BLIND); return;
+		case 1: of_on(obj->flags, OF_PROT_CONF); return;
+		case 2: elem = ELEM_SOUND; break;
+		case 3: elem = ELEM_SHARD; break;
+		case 4: elem = ELEM_NETHER; break;
+		case 5: elem = ELEM_NEXUS; break;
+		case 6: elem = ELEM_CHAOS; break;
+		case 7: elem = ELEM_DISEN; break;
+		case 8: elem = ELEM_POIS; break;
+		case 9: elem = ELEM_DARK; break;
+		case 10: elem = ELEM_LIGHT; break;
+		default: of_on(obj->flags, OF_PROT_FEAR); return;
+	}
+
+	if (obj->el_info[elem].res_level < 1) obj->el_info[elem].res_level = 1;
+}
+
+/**
+ * What an artifact becomes for the character who finds it (ZangbandTK,
+ * DEC-172).
+ *
+ * Zangband's artifacts could run a script as they were made, and three made
+ * themselves differently for different characters.  The Terror Mask's is the
+ * one here, because it carries the Curse of Topi Ylinen
+ * ([a_info.txt:639](../archive/zangband/lib/edit/a_info.txt#L639)): made for
+ * a Warrior, who hates magic and is glad of a helm that stops it, the mask
+ * gains an ability and a high resistance; made for anyone else, it is heavily
+ * cursed, with aggravation and the Ancient and Foul Curse.  Sting's, for a
+ * Hobbit, and the blade of Merlin's, for a Mage, are not ported.
+ *
+ * The heavy curse is Zangband's tier rather than a curse of its own, so every
+ * curse the mask carries goes to zconv's power for it, 50: the teleportation
+ * it has anyway as well as the two it gains.
+ *
+ * Called where a real artifact is made, and not by make_fake_artifact(), which
+ * only describes one: the knowledge menu shows the mask as the data has it.
+ */
+void artifact_made_for(const struct player *p, struct object *obj)
+{
+	int i;
+
+	if (!p || !p->class || !obj->artifact || !obj->artifact->name) return;
+	if (!streq(obj->artifact->name, "'Terror Mask'")) return;
+
+	if (pf_has(p->class->pflags, PF_HATES_MAGIC)) {
+		zangband_xtra_ability(obj);
+		zangband_xtra_hi_resist(obj);
+		return;
+	}
+
+	(void) append_object_curse(obj, lookup_curse("siren"), 50);
+	(void) append_object_curse(obj, lookup_curse("ancient and foul"), 50);
+	for (i = 0; obj->curses && i < z_info->curse_max; i++) {
+		if (obj->curses[i].power && obj->curses[i].power < 50)
+			obj->curses[i].power = 50;
+	}
+}
+
+
+/**
  * Mega-Hack -- Attempt to create one of the "Special Objects".
  *
  * We are only called from "make_object()"
@@ -653,6 +741,7 @@ static struct object *make_artifact_special(int level, int tval)
 
 		/* Copy across all the data from the artifact struct */
 		copy_artifact_data(new_obj, art);
+		artifact_made_for(player, new_obj);
 
 		/* Mark the artifact as "created" */
 		mark_artifact_created(art, true);
@@ -731,6 +820,7 @@ static bool make_artifact(struct object *obj)
 
 	if (obj->artifact) {
 		copy_artifact_data(obj, obj->artifact);
+		artifact_made_for(player, obj);
 		mark_artifact_created(obj->artifact, true);
 		return true;
 	}

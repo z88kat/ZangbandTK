@@ -4560,94 +4560,267 @@ bool effect_handler_UNSCRAMBLE_STATS(effect_handler_context_t *context)
 
 /**
  * ------------------------------------------------------------------------
- * The Ancient and Foul Curse (ZangbandTK: CNT-15)
- * ------------------------------------------------------------------------ */
+ * The Ancient and Foul Curse (ZangbandTK: CNT-15, DEC-172)
+ * ------------------------------------------------------------------------
+ *
+ * The Curse of Topi Ylinen: Zangband's activate_ty_curse()
+ * ([spells2.c:3576](../archive/zangband/src/spells2.c#L3576)), case for case.
+ *
+ * CNT-15 first built it from the spoiler, tycurse.txt, which describes a curse
+ * of 27 cases.  The source rolls 34, and the seven the spoiler never saw are
+ * the ones that wreck the dungeon: an earthquake, a portal that destroys
+ * everything for twenty grids, a long teleport into a greater summoning, and a
+ * wall breaker.  The spoiler also gave waking the monsters four cases where
+ * the source has five, invented a twenty-seventh case on which nothing
+ * happens, and made the greater demons come at any depth.  DEC-172 put all of
+ * it back to the source, which is the port (BAL-18).
+ */
 
 /**
- * One misfortune from the Curse of Topi Ylinen.
+ * Zangband's player_save(): a saving throw against something of this power,
+ * `randint0(100) < save - power`
+ * ([xtra1.c:3827](../archive/zangband/src/xtra1.c#L3827)).
+ */
+static bool curse_saved(const struct player *p, int power)
+{
+	return randint0(100) < p->state.skills[SKILL_SAVE] - power;
+}
+
+/**
+ * Run a summoning effect, and say whether anything came of it.
+ *
+ * Zangband counts what the curse has summoned, and only ever asks the count
+ * whether it is nought: the three dungeon-wrecking cases stand aside once
+ * anything has come.  Measured by the monsters on the level rather than inside
+ * the effect, so the effect keeps its own rules -- no summoning in an arena,
+ * the message for the blind.
+ */
+static bool curse_calls(int effect, const char *dice, int type, int boost)
+{
+	int before = cave_monster_count(cave);
+
+	effect_simple(effect, source_player(), dice, type, 0, boost, 0, 0, NULL);
+	return cave_monster_count(cave) > before;
+}
+
+/**
+ * Zangband's wall_breaker()
+ * ([spells2.c:3888](../archive/zangband/src/spells2.c#L3888)).
+ *
+ * Mostly a single beam of wall-breaking at a grid within four, in sight and
+ * not underfoot -- a chance that shrinks as the character's level grows.
+ * Otherwise an earthquake of radius 1 seven times in ten, and the rest of the
+ * time 5d3 beams at once.
+ */
+static void wall_breaker(struct player *p)
+{
+	int flg = PROJECT_BEAM | PROJECT_THRU | PROJECT_GRID | PROJECT_ITEM
+		| PROJECT_KILL;
+	int beams, i;
+
+	if (randint1(80 + p->lev) < 70) {
+		beams = 1;
+	} else if (randint1(100) > 30) {
+		effect_simple(EF_EARTHQUAKE, source_player(), "0", 0, 1, 0, 0, 0,
+					  NULL);
+		return;
+	} else {
+		beams = damroll(5, 3);
+	}
+
+	for (i = 0; i < beams; i++) {
+		struct loc grid = p->grid;
+		int tries = 1000;
+
+		while (tries-- && loc_eq(grid, p->grid))
+			scatter(cave, &grid, p->grid, 4, true);
+		if (loc_eq(grid, p->grid)) continue;
+
+		project(source_player(), 0, grid, rand_range(20, 50), PROJ_KILL_WALL,
+				flg, 0, 0, NULL);
+	}
+}
+
+/**
+ * The portal to a plane of raw mana: everything within twenty grids is
+ * destroyed, and a 10d5 mana ball bursts where the character stands.
+ *
+ * Zangband fires the ball as monster 1 -- `project(1, 3, ...)` -- which is how
+ * it reaches the character at all, since `project_p()` will not let a player's
+ * ball hurt the player; and mana is never resisted.  Here the ball is the
+ * player's, for the monsters and the floor around, and the hurt is taken
+ * directly, named for what did it.
+ */
+static void mana_portal(struct player *p)
+{
+	int dam = damroll(10, 5);
+
+	msg("A portal opens to a plane of raw mana!");
+	effect_simple(EF_DESTRUCTION, source_player(), "0", ELEM_LIGHT, 20, 0, 0,
+				  0, NULL);
+	project(source_player(), 3, p->grid, dam, PROJ_MANA,
+			PROJECT_GRID | PROJECT_ITEM | PROJECT_KILL | PROJECT_JUMP, 0, 0,
+			NULL);
+	take_hit(p, player_apply_damage_reduction(p, dam),
+			 "the Ancient and Foul Curse");
+}
+
+/**
+ * One round of the curse.
+ *
+ * Zangband's switch, with its case labels and its fall-through in the same
+ * order, so that the two can be read side by side.  Every case ends with a
+ * one-in-six chance of running on into the next, all the way down to the ruin
+ * of every statistic at the bottom, and so a mild result can become a
+ * summoning, a paralysis and a forgetting in one round.  The cases are not in
+ * numerical order: the three that wreck the dungeon come first, and fall into
+ * the wall breaker and through it into the rest.
  *
  * \param p is the afflicted player.
- * \param step selects which misfortune, indexing ANCIENT_CURSE_STEPS.
- * \param stop is set when the curse must not repeat: Zangband halts the whole
- * process once the player is paralysed or the greater demons are loose, on the
- * grounds that either is quite enough for one visit.
+ * \param roll is Zangband's `randint1(34)`.
+ * \param stop is Zangband's `stop_ty`, set once the character is paralysed or
+ * the greater demons are loose; either is quite enough for one visitation, and
+ * neither happens twice in one.
+ * \param summoned is set once anything has been summoned, after which the first
+ * three cases do nothing but fall through.
  */
-static void ancient_curse_step(struct player *p, int step, bool *stop)
+void ancient_curse_round(struct player *p, int roll, bool *stop,
+		bool *summoned)
 {
-	switch (step) {
-		case 0:
+	switch (roll) {
+		case 28: case 29:
+			if (!*summoned) {
+				msg("The ground trembles...");
+				effect_simple(EF_EARTHQUAKE, source_player(), "0", 0,
+							  rand_range(5, 15), 0, 0, 0, NULL);
+				if (!one_in_(6)) break;
+			}
+			/* fall through */
+
+		case 30: case 31:
+			if (!*summoned) {
+				mana_portal(p);
+				if (!one_in_(6)) break;
+			}
+			/* fall through */
+
+		case 32: case 33:
+			if (!*summoned) {
+				msg("Space warps about you!");
+				effect_simple(EF_TELEPORT, source_player(), "10d10", 0, 0, 0,
+							  0, 0, NULL);
+				if (!one_in_(13) && curse_calls(EF_HI_SUMMON, "0", 0, 0))
+					*summoned = true;
+				if (!one_in_(6)) break;
+			}
+			/* fall through */
+
+		case 34:
+			msg("You feel a surge of energy!");
+			wall_breaker(p);
+			if (one_in_(7))
+				effect_simple(EF_SPHERE, source_player(), "50",
+							  PROJ_KILL_WALL, 7, 0, 0, 0, NULL);
+			if (!one_in_(6)) break;
+			/* fall through */
+
+		case 1: case 2: case 3: case 16: case 17:
+			/* aggravate_monsters(): wake them, and hasten those in sight */
 			msg("You feel a malicious presence draw attention to you!");
 			effect_simple(EF_WAKE, source_player(), "0", 0, 0, 0, 0, 0, NULL);
-			break;
+			effect_simple(EF_PROJECT_LOS, source_player(), "25",
+						  PROJ_MON_SPEED, 0, 0, 0, 0, NULL);
+			if (!one_in_(6)) break;
+			/* fall through */
 
-		case 1:
+		case 4: case 5: case 6:
 			msg("The air tears open!");
-			effect_simple(EF_SUMMON, source_player(), "3+1d3", 0, 0, 0, 0, 0,
-						  NULL);
-			break;
+			if (curse_calls(EF_HI_SUMMON, "0", 0, 0)) *summoned = true;
+			if (!one_in_(6)) break;
+			/* fall through */
 
-		case 2:
+		case 7: case 8: case 9: case 18:
 			msg("Something claws its way through!");
-			effect_simple(EF_SUMMON, source_player(), "1", 0, 0, 0, 0, 0, NULL);
-			break;
+			if (curse_calls(EF_SUMMON, "1", summon_name_to_idx("ANY"), 0))
+				*summoned = true;
+			if (!one_in_(6)) break;
+			/* fall through */
 
-		case 3:
-			msgt(MSG_DRAIN_EXP, "Your memories of hard-won experience fade.");
+		case 10: case 11: case 12:
+			msgt(MSG_DRAIN_EXP, "You feel your life draining away...");
 			player_exp_lose(p, p->exp / 16, false);
-			break;
+			if (!one_in_(6)) break;
+			/* fall through */
 
-		case 4:
-			/* Free action is a saving throw here, not an immunity. */
-			if (player_of_has(p, OF_FREE_ACT)) {
+		case 13: case 14: case 15: case 19: case 20:
+			/*
+			 * "The TY_CURSE is effectively a level 80 monster": free action
+			 * is a saving throw against that, not an immunity, and failing
+			 * it still shortens the paralysis.
+			 */
+			if (*stop) {
+				/* Already as bad as this visitation gets */
+			} else if (player_of_has(p, OF_FREE_ACT) && curse_saved(p, 80)) {
 				equip_learn_flag(p, OF_FREE_ACT);
-				if (one_in_(2)) {
-					msg("Your limbs lock for an instant, then free.");
+				msg("You shrug off a creeping paralysis.");
+			} else {
+				msg("You feel like a statue!");
+				if (player_of_has(p, OF_FREE_ACT)) {
+					equip_learn_flag(p, OF_FREE_ACT);
 					(void) player_inc_timed(p, TMD_PARALYZED, randint1(3),
 											true, true, false);
 				} else {
-					msg("You shrug off a creeping paralysis.");
-					break;
+					(void) player_inc_timed(p, TMD_PARALYZED, randint1(13),
+											true, true, false);
 				}
-			} else {
-				msg("Your body seizes and will not answer!");
-				(void) player_inc_timed(p, TMD_PARALYZED, randint1(13),
-										true, true, false);
+				*stop = true;
 			}
-			*stop = true;
-			break;
+			if (!one_in_(6)) break;
+			/* fall through */
 
-		case 5:
+		case 21: case 22: case 23:
+			/* do_dec_stat(), which a sustain holds off */
 			msg("You feel diminished.");
-			(void) player_stat_dec(p, randint0(STAT_MAX), false);
-			break;
+			effect_simple(EF_DRAIN_STAT, source_player(), "0",
+						  randint0(STAT_MAX), 0, 0, 0, 0, NULL);
+			if (!one_in_(6)) break;
+			/* fall through */
 
-		case 6:
-			msg("Your past is torn away from you!");
+		case 24:
+			msg("Huh? Who am I? What am I doing here?");
 			(void) player_inc_timed(p, TMD_AMNESIA, 20 + randint1(20), true,
 									true, false);
-			break;
+			if (!one_in_(6)) break;
+			/* fall through */
 
-		case 7:
-			/* The deep dungeon's own answer: greater demons, and no reprieve. */
-			msg("The floor splits and something vast comes through!");
-			effect_simple(EF_SUMMON, source_player(), "2+1d3",
-						  summon_name_to_idx("HI_DEMON"), 0, 0, 0, 0, NULL);
-			*stop = true;
-			break;
+		case 25:
+			/*
+			 * Zangband's Cyberdemons, only deep in the dungeon, and the
+			 * curse summons nothing after them.  Here they are greater
+			 * demons, as the Chaos backfire's are; as many, and from as
+			 * deep.
+			 */
+			if (p->depth > 65 && !*stop) {
+				msg("The floor splits and something vast comes through!");
+				if (curse_calls(EF_SUMMON,
+						format("%d", p->depth / 50 + randint1(6)),
+						summon_name_to_idx("HI_DEMON"), 100 - p->depth))
+					*summoned = true;
+				*stop = true;
+				break;
+			}
+			if (!one_in_(6)) break;
+			/* fall through */
 
 		default: {
-			/*
-			 * Every statistic, and each drain may drag the next down with it.
-			 * The 50% continuation is Zangband's, and is why this outcome is
-			 * feared out of proportion to its 2-in-27 chance.
-			 */
+			/* Every statistic, and each may drag the next point down too */
 			int stat;
 
 			msg("You feel your whole being unravelling!");
 			for (stat = 0; stat < STAT_MAX; stat++) {
 				do {
-					if (!player_stat_dec(p, stat, false))
-						break;
+					effect_simple(EF_DRAIN_STAT, source_player(), "0", stat,
+								  0, 0, 0, 0, NULL);
 				} while (one_in_(2));
 			}
 			break;
@@ -4656,24 +4829,171 @@ static void ancient_curse_step(struct player *p, int step, bool *stop)
 }
 
 /**
- * The Ancient and Foul Curse — the Curse of Topi Ylinen.
+ * One visitation of the Ancient and Foul Curse.
  *
- * Zangband's most feared misfortune, and its character comes entirely from its
- * shape rather than from any single outcome.  One misfortune is chosen by
- * weight; each of the first seven may then *fall through* to the next, so a
- * mild result can escalate through summoning and paralysis into total amnesia
- * in one visitation.  The whole process then has a one-in-three chance of
- * beginning again.
+ * A round, and then a one-in-three chance of another, until the curse stops
+ * itself.  Zangband passes `stop_ty` and the summoning count in and out
+ * because two of its callers invoke the curse several times over and the
+ * state carries across: a dying Amberite's blood curse, and the evil rune.
+ * Everything else starts it fresh, through the effect.
  *
- * Implemented as an effect rather than inside the curse system because
- * Zangband invokes it from six different places — cursed equipment, a failed
- * chaos spell, the Trump Shuffle, a dungeon trap, a dying Amberite's blood
- * curse, and a chaos patron's displeasure — and an effect can be reached from
- * all of them.
+ * Zangband's repeat has no bound.  This one stops at five rounds, which a
+ * one-in-three chance would pass about one visitation in 240: a curse that
+ * empties a character sheet because the random number generator had a run is
+ * a bug, not a feature.
  *
- * Weights are out of 27, from the original's documentation.  The remaining
- * 1-in-27 is deliberate: sometimes the curse stirs and nothing comes of it.
+ * \return whether the curse has stopped itself, for the next call.
  */
+bool ancient_curse(struct player *p, bool stop, bool *summoned)
+{
+	int rounds = 0;
+
+	msg("You feel a malicious presence from beyond the world.");
+
+	do {
+		ancient_curse_round(p, randint1(34), &stop, summoned);
+		rounds++;
+	} while (!p->is_dead && !stop && rounds < 5 && one_in_(3));
+
+	return stop;
+}
+
+/**
+ * Invoke the Ancient and Foul Curse, fresh.
+ *
+ * An effect rather than a part of the curse system, because Zangband reaches
+ * the curse from so many places: cursed equipment, a failed Chaos spell, the
+ * Hanged Man, the evil rune, a dying Amberite, a Chaos patron's displeasure and
+ * the nightmare-mode midnight bell.
+ */
+bool effect_handler_ANCIENT_CURSE(effect_handler_context_t *context)
+{
+	bool summoned = false;
+
+	(void) ancient_curse(player, false, &summoned);
+	context->ident = true;
+	return true;
+}
+
+/**
+ * Curse a piece of the player's equipment: Zangband's curse_equipment()
+ * ([mspells1.c:435](../archive/zangband/src/mspells1.c#L435)).
+ *
+ * One slot is picked, full or empty, and the curse takes context->value per
+ * cent of the time, twice as often for a character with STRANGE_LUCK.  A
+ * blessed item has a further save.  On an artifact the curse is heavy
+ * context->other per cent of the time; otherwise, and on anything else, it is
+ * an ordinary one.
+ *
+ * Zangband's curse was a flag, and the heavy curse another, so an item already
+ * cursed gained nothing from an ordinary one, and a heavy one only made the
+ * curse it had harder to lift.  4.2's curses are named, each with a power, so
+ * an uncursed item gets one named curse it can carry, and a heavy curse lifts
+ * any curse already there to the heavy tier.  The powers are zconv's for
+ * Zangband's tiers: 30, which the Scroll of Remove Curse lifts about half the
+ * time, and 50, which it never does.
+ */
+bool effect_handler_CURSE_EQUIPMENT(effect_handler_context_t *context)
+{
+	struct player *p = player;
+	int chance = effect_calculate_value(context, false);
+	int heavy_chance = context->other;
+	struct object *obj = slot_object(p, randint0(p->body.count));
+	bool heavy, cursed = false, changed = false;
+	int power, i;
+
+	context->ident = true;
+
+	if (player_of_has(p, OF_STRANGE_LUCK)) {
+		chance *= 2;
+		heavy_chance *= 2;
+	}
+
+	if (randint1(100) > chance) return true;
+	if (!obj) return true;
+
+	if (of_has(obj->flags, OF_BLESSED) && randint1(888) > chance) {
+		char o_name[80];
+
+		object_desc(o_name, sizeof(o_name), obj, ODESC_BASE, p);
+		msg("Your %s resists cursing!", o_name);
+		return true;
+	}
+
+	heavy = randint1(100) <= heavy_chance && obj->artifact;
+	power = heavy ? 50 : 30;
+
+	if (obj->curses) {
+		for (i = 0; i < z_info->curse_max; i++) {
+			if (!obj->curses[i].power) continue;
+			cursed = true;
+			if (heavy && obj->curses[i].power < power) {
+				obj->curses[i].power = power;
+				changed = true;
+			}
+		}
+	}
+
+	if (!cursed) {
+		int tries = 100;
+
+		while (tries-- && !changed) {
+			int pick = randint1(z_info->curse_max - 1);
+
+			if (curses[pick].poss[obj->tval])
+				changed = append_object_curse(obj, pick, power);
+		}
+	}
+
+	if (changed) {
+		msg("There is a malignant black aura surrounding you...");
+		player_know_object(p, obj);
+		p->upkeep->update |= (PU_BONUS | PU_MANA);
+		p->upkeep->redraw |= (PR_INVEN | PR_EQUIP);
+	}
+
+	return true;
+}
+
+/**
+ * The evil rune: Zangband's evil_trap()
+ * ([fields.c:1557](../archive/zangband/src/fields.c#L1557)).
+ *
+ * It curses a piece of equipment as often as the dungeon is deep, in per cent,
+ * and heavily a tenth as often.  Then, if the depth beats 1d100, the Ancient
+ * and Foul Curse falls, and one time in six falls again, carrying its stop and
+ * its summoning across; failing that, if the depth beats 1d500, the weapon is
+ * blasted, and failing that, on another 1d500, the armour.  So it is
+ * a nuisance at dungeon level 20, where it first appears, and a catastrophe
+ * at 90.
+ */
+bool effect_handler_EVIL_TRAP(effect_handler_context_t *context)
+{
+	struct player *p = player;
+	int depth = p->depth;
+
+	context->ident = true;
+
+	effect_simple(EF_CURSE_EQUIPMENT, context->origin, format("%d", depth), 0,
+				  0, depth / 10, 0, 0, NULL);
+
+	if (depth > randint1(100)) {
+		bool stop = false, summoned = false;
+
+		do {
+			stop = ancient_curse(p, stop, &summoned);
+		} while (!p->is_dead && one_in_(6));
+	} else if (depth > randint1(500)) {
+		effect_simple(EF_CURSE_WEAPON, context->origin, "0", 0, 0, 0, 0, 0,
+					  NULL);
+	} else if (depth > randint1(500)) {
+		effect_simple(EF_CURSE_ARMOR, context->origin, "0", 0, 0, 0, 0, 0,
+					  NULL);
+	}
+
+	return true;
+}
+
 /**
  * Strip an item back to what it was made as (ZangbandTK, CNT-11).
  *
@@ -4777,64 +5097,6 @@ bool effect_handler_MUNDANE(effect_handler_context_t *context)
 	player->upkeep->notice |= (PN_COMBINE);
 	player->upkeep->redraw |= (PR_INVEN | PR_EQUIP);
 
-	return true;
-}
-
-bool effect_handler_ANCIENT_CURSE(effect_handler_context_t *context)
-{
-	/* Cumulative weights, out of 27, for each step in ancient_curse_step(). */
-	static const int weight[] = { 4, 7, 11, 14, 19, 22, 23, 24, 26 };
-	const int steps = (int) N_ELEMENTS(weight);
-	/*
-	 * All but the last may cascade into their successor.
-	 *
-	 * Zangband writes the cascade as C fall-through: every case ends
-	 * `if (!one_in_(6)) break;` and drops into the next, down to and including
-	 * the Cyberdemon case, which falls into the stat-ruin that ends the chain
-	 * ([spells2.c:3705](../archive/zangband/src/spells2.c#L3705)).  So the
-	 * amnesia and the Cyberdemons are both links and not termini.
-	 *
-	 * This read 7 until 3.72.2, which stopped the chain one short -- the
-	 * Cyberdemon step could not reach the stat-ruin behind it.  The spoiler
-	 * says something different again, that "the first six of these can fall
-	 * through" and amnesia has "no fall through", which is neither this nor
-	 * what the code does.  BAL-18: the source is the port.
-	 */
-	const int cascading = steps - 1;
-	struct player *p = player;
-	bool stop = false;
-	int rounds = 0;
-
-	msg("You feel a malicious presence from beyond the world.");
-
-	do {
-		int roll = randint0(27);
-		int step = 0;
-
-		while (step < steps && roll >= weight[step])
-			step++;
-
-		/* The unclaimed 1-in-27: the curse passes without incident. */
-		if (step >= steps)
-			break;
-
-		ancient_curse_step(p, step, &stop);
-
-		/* Fall through to the next misfortune, and perhaps the one after. */
-		while (!stop && step < cascading && one_in_(6)) {
-			step++;
-			ancient_curse_step(p, step, &stop);
-		}
-
-		/*
-		 * Guard the repeat as well as testing it.  The one-in-three is
-		 * unbounded in principle, and a curse that empties a character sheet
-		 * because a random number generator had a run is a bug, not a feature.
-		 */
-		rounds++;
-	} while (!stop && rounds < 5 && one_in_(3));
-
-	context->ident = true;
 	return true;
 }
 

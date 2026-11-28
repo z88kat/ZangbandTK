@@ -9887,3 +9887,151 @@ Not checked: either flag in the real game in either front end; the borg,
 which knows nothing of tree cost or cover; random artifacts, which do not roll
 either flag (list-randart-properties.h is unchanged); a character sheet row,
 since neither flag has a `bindui`.
+
+**DEC-172 — The Ancient and Foul Curse is Zangband's case for case, and the
+evil rune, the weapons of Morgul and the Terror Mask carry it (28 November
+2026).**
+(Effects, traps, objects, artifacts. Settles open question 6 in the content
+plan and revises CNT-15. 3.145.0.)
+
+**Why.** CNT-15 built the Curse of Topi Ylinen from the spoiler, tycurse.txt,
+which describes 27 outcomes. Zangband's `activate_ty_curse()`
+([spells2.c:3576](../../archive/zangband/src/spells2.c#L3576)) rolls 34, and the
+seven the spoiler missed are the destructive ones: an earthquake (28, 29), a
+`destroy_area()` of radius 20 and a 10d5 mana ball on the character (30, 31), a
+10d10 teleport and, 12 times in 13, a greater summoning (32, 33), and the wall
+breaker with a 1 in 7 radius-7 `KILL_WALL` (34). The first six only run while
+the curse has summoned nothing. Read side by side, the rest differed too:
+aggravation was four cases where the source has five, and the spoiler's
+leftover case became an outcome on which nothing happened; the Cyberdemons
+came at any depth, where the source wants `dun_level > 65`; free action was a
+coin flip where the source gives `player_save(80)`; paralysis ended the round,
+where the source falls through; and the stat drain was `player_stat_dec()`,
+which ignores sustains, where `do_dec_stat()` respects them. The curse trap
+(`evil_trap()`, [fields.c:1557](../../archive/zangband/src/fields.c#L1557)) was
+missing, and the weapons of Morgul and the Terror Mask had lost the curse in
+conversion. Asked whether to build all of it or leave the destruction out, the
+user chose all of it.
+
+**What.**
+
+- `ancient_curse_round()` in effect-handler-general.c is Zangband's switch:
+  the same labels, the same textual order, the same fall-through, each case
+  ending `if (!one_in_(6)) break;`. Earthquake is `EF_EARTHQUAKE` at radius
+  5 to 15; the portal is `EF_DESTRUCTION` at radius 20 (light, as Zangband's
+  blinds) then a radius-3 mana ball from the player for the monsters and the
+  floor, and `take_hit()` for the character, since `project_p()` will not let
+  a player's ball hurt the player and Zangband fired it as monster 1; the
+  wall breaker is ported from `wall_breaker()`
+  ([spells2.c:3888](../../archive/zangband/src/spells2.c#L3888)) using
+  `scatter()` and `PROJ_KILL_WALL` beams; aggravation is the Scroll of
+  Aggravate Monster's wake and `MON_SPEED` in line of sight; the Cyberdemons
+  are greater demons, `depth / 50 + 1d6` of them at level 100, as the Chaos
+  backfire's are; the stat drain and the ruin go through `EF_DRAIN_STAT`, so
+  sustains hold, over five statistics where Zangband's six had charisma.
+  Zangband's messages are kept where it had them, and every case it left
+  silent opens with one of its own, so a test can tell the cases apart.
+  Case 24 is still 4.2's amnesia: Zangband's `lose_all_info()` forgets what
+  is known of every object not fully known, and 4.2 keeps that knowledge as
+  runes, which nothing here unlearns.
+- `ancient_curse(p, stop, &summoned)` is the visitation: a round, then one in
+  three another, until stopped, dead, or five rounds (Zangband's has no bound;
+  a sixth round comes about once in 240 visitations). Zangband's `stop_ty` and
+  summon count are passed in and out, so the evil rune and the Amberite share
+  them across repeats. `EF_ANCIENT_CURSE` starts it fresh.
+- `EF_CURSE_EQUIPMENT` is `curse_equipment(chance, heavy)`
+  ([mspells1.c:435](../../archive/zangband/src/mspells1.c#L435)): a random
+  slot; `STRANGE_LUCK` doubles both chances; `BLESSED` saves on `1d888 >
+  chance`; heavy only on an artifact. A curse was a flag in Zangband and is
+  named here, so an uncursed item gets one random curse its tval can carry at
+  zconv's power, 30, or 50 when heavy, and a heavy curse on a cursed item
+  lifts its curses to 50.
+- `EF_EVIL_TRAP` is `evil_trap()`, and trap.txt's `evil rune` (strange rune,
+  `^:G`, from level 20, `ONETIME | MAGICAL | SAVE_DEPTH`) runs it with
+  Zangband's "There is a flash of shimmering light!". New trap flag
+  `TRF_SAVE_DEPTH`, appended (the flags are saved as two bytes, and there are
+  now 16): `randint0(100) < save - depth`, Zangband's `player_save(depth)`.
+  `hit_trap()` removes a `ONETIME` trap only when it was not saved against;
+  before this no one-time trap had a save, so no existing trap changes.
+- A dying Amberite's blood curse
+  ([xtra2.c:1103](../../archive/zangband/src/xtra2.c#L1103)) is
+  `curse_equipment(100, 50)` and 2 to 4 visitations sharing stop and count.
+  It was `EF_CURSE_WEAPON` and `EF_CURSE_ARMOR` together, for want of a port.
+- ego_item.txt: `of Morgul` has `curse:ancient and foul:50`, Zangband's
+  `TY_CURSE` under `OC_FORCE_BAD` at the heavy tier.
+- `artifact_made_for()` in obj-make.c, called after `copy_artifact_data()` in
+  `make_artifact()`, `make_artifact_special()`, `mon_create_drop()` and the
+  debug command, and not by `make_fake_artifact()`: the Terror Mask's
+  `L:MAKE` script ([a_info.txt:639](../../archive/zangband/lib/edit/a_info.txt#L639)).
+  For a class with `HATES_MAGIC` (the Warrior), one of `EGO_XTRA_ABILITY`'s
+  eight and one of `EGO_XTRA_HI_RESIST`'s twelve, with blindness, confusion
+  and fear as 4.2's protections; for anyone else `siren` and `ancient and
+  foul` at 50 and every curse raised to 50. Sting's and Merlin's scripts are
+  not ported.
+- `project_path()` stops at the edge of the level. It saved a grid before its
+  wall test, which calls an out-of-bounds grid unprojectable, so a `THRU` path
+  kept the first grid past the edge. Every level is ringed with permanent rock
+  except the wilderness at the edge of the world, which ends in projectable
+  open sea; the new tests' first run crashed there in the wall breaker, with
+  an assertion in `square_ispassable()` from `project()`.
+- Tiles: the evil rune has the strange-rune picture in Original, Adam Bolt,
+  Gervais and Nomad, and Gervais 2001, 1982 and Neon are regenerated; the two
+  generated sets gain one tinted tile and their spell effects move up by one.
+- docs/objects.rst rewrites the curse section and adds "The evil rune";
+  monsters.rst's blood curse curses "something you're wearing".
+
+**Checked.** player/ancient-curse, rewritten (8 tests): every roll from 1 to
+34 at depth 70 opens the case Zangband's labels give it; started on the
+experience drain, 6000 rounds run on into the paralysis 855 to 1145 times and
+on again into the stat drain 103 to 230 (five seeds measured 954 to 1022 and
+142 to 186, against 1000 and 167); with something already summoned, rolls 28
+to 33 open the wall breaker and none of the three wrecking cases; the greater
+demons never come at depth 30 and always at 70, where they stop the curse and
+end the round; free action with a save of 200 always shrugs the paralysis
+off, with a save of 0 always paralyses for 1 to 3, and without it paralyses
+for up to 13, and a stopped curse's paralysis case does nothing; a sustain
+holds against the drain, and the ruin takes every statistic; of 2000
+visitations, at least 500 open two or more cases when fresh (757 to 804
+measured, 767 simulated) and fewer than 500 when already stopped (207 to 238,
+231 simulated); and `project_path()` from the middle of an arena ringed with
+open sea stays on the level in twelve directions. player/evil-rune (new, 9
+tests): the rune's data; a saved rune stays, seen, and a sprung one goes; a
+save of 60 avoids it about six times in ten at the surface and never at level
+60; it does nothing at the surface and brings the curse at least 90 times in
+100 at level 100; `curse_equipment()` at 0 never curses, and at 100 puts one
+curse of 30 on a dagger whatever the heavy chance; an artifact takes it at 50
+when heavy, and a heavy curse lifts an artifact's 30 to 50 without adding
+another; a dagger of Morgul has the curse at 50; the Terror Mask made for a
+Warrior 300 times gains at most one ability and one high resistance each time,
+telepathy and nexus among them, and no curse, and made for a Mage has siren,
+ancient and foul and teleportation at 50 and its flags unchanged; and masks
+made in play through `apply_magic()` do the same. Both suites pass 50 runs in
+50, judged by their summary line. Twenty guards broken one at a time, from
+backups, each fail their test: the path's bounds check, roll 17 moved to
+paralysis, the drain's fall-through, the earthquake's summoned guard, the
+demons at depth 26, free action's save, its shorter paralysis, the sustain,
+the repeat, the stop, the one-time removal, the depth off the save,
+`SAVE_DEPTH` in trap.txt, the curse at the surface, heavy on an ordinary item,
+the heavy lift, the chance, Morgul's curse line, the mask's class test
+inverted, and the `make_artifact()` call. The first sweep's data cases never
+ran: it deleted the game's copy of a data file after restoring it, and nothing
+copied it back until `TransferLib` was built with the suite. The new tests'
+first run crashed at the world edge, which is the `project_path()` fix; a
+later one crashed because `wipe_mon_list()` on a level that stays frees its
+monster groups a second time, and the tests delete monsters one by one
+instead. The free-action test first failed six runs in ten, unseen because a
+suite exits 0 whatever its tests do: a saved paralysis can run on to the
+greater demons, which stop the curse, so it runs at depth 30.
+monster/amberite, object/imported, parse/partrap, parse/curse, parse/e-info,
+player/patron-rewards, game/nightmare and artifact/made pass.
+scripts/check-build is clean: Makefile.osx with -Werror, the CMake -Werror
+build and tests with clang and with GCC 16, the manual with -W, the zconv
+checks, the tile checks (audit-tiles at 0 gaps), the build lists, and the
+ASan/UBSan build and tests. The whole suite passes, 1700/1700, and the Tk help
+pages are regenerated.
+
+Not checked: any of it in the real game in either front end, where the
+destruction cases' effect on a vault, a quest level or a town has not been
+seen; the borg, which knows nothing of the evil rune; whether a monster can
+stand on the rune (it is a floor trap like the others); the monster `CAUSE`
+spells, which call `curse_equipment()` in Zangband and do not here.

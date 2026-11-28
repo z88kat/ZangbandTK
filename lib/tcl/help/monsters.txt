@@ -44,7 +44,7 @@ M	the-blood-curse-of-amber
 M	blood-curse
 T	h2	The blood curse of Amber
 T	h2	\n
-T	p0	Killing one of Oberon’s blood is not free. About half the time, a dying Amberite lays a blood curse on whoever killed it: your equipment is cursed, and the Ancient and Foul Curse falls on you two to four times over. That curse is the worst thing in the game (see 
+T	p0	Killing one of Oberon’s blood is not free. About half the time, a dying Amberite lays a blood curse on whoever killed it: something you’re wearing may be cursed, and the Ancient and Foul Curse falls on you two to four times over. That curse is the worst thing in the game (see 
 L	p0 link	2	objects	Objects
 T	p0	), and having it arrive several times in a row, at the end of a fight you only just won, is how a good character dies.
 T	p0	\n
