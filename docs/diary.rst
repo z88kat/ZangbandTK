@@ -31,6 +31,19 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+28 November 2026 — Beastman portraits
+=====================================
+
+The Tk workflow failed on 3.144.0 with a portrait check that had nothing to do
+with trees. The scripted session finishes birth at random, then checks that the
+corner of the character's portrait is the backdrop. This time it rolled one of
+seven Beastmen whose corner was black: the first Beastman sheet kept the grid
+lines it was drawn on, one pixel wide, along the edges of twelve cells, and the
+cut that paints them out missed them. One character in 112 hit it, which is why
+it took this long. I painted them out of the source art the way the cut does,
+from the pixel inside, and the build now refuses a cell with one colour along a
+whole edge, or anything in its corner.
+
 28 November 2026 — two for the woods
 ====================================
 

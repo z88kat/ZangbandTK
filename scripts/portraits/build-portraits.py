@@ -220,6 +220,17 @@ def cell(sheet, col, row, size):
             for line in sheet[row * size:(row + 1) * size]]
 
 
+def grid_lines(fig):
+    """The edges of a figure that one colour covers from end to end.  That is
+    a grid line the cut left in, not art: a chest running off the bottom is
+    never a single colour all the way across.  Batch 25's sheet kept twelve,
+    and they were painted out of source.png on 28 November 2026."""
+    edges = (("top", fig[0]), ("bottom", fig[-1]),
+             ("left", [line[0] for line in fig]),
+             ("right", [line[-1] for line in fig]))
+    return [name for name, px in edges if px[0][3] and len(set(px)) == 1]
+
+
 # --- the sheets ---------------------------------------------------------------------
 
 def build():
@@ -264,6 +275,16 @@ def build():
                            2 * src_classes.index(class_name) + si, SIZE)
                 if not any(p[3] for line in fig for p in line):
                     problems.append("the %s %s %s is empty in source.png"
+                                    % (race_name, class_name, sex))
+                for edge in grid_lines(fig):
+                    problems.append("the %s %s %s has a grid line along its "
+                                    "%s edge in source.png"
+                                    % (race_name, class_name, sex, edge))
+                # The Tk scripted session tells a portrait's backdrop from
+                # its figure by this pixel, for whichever character it rolls.
+                if fig[0][0][3]:
+                    problems.append("the %s %s %s reaches its top left "
+                                    "corner in source.png"
                                     % (race_name, class_name, sex))
                 place("portraits.png", SIZE, fig, ri, 2 * ci + si)
                 place("portraits-32.png", SMALL, shrink(fig, SMALL),

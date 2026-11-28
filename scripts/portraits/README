@@ -45,3 +45,12 @@ keeps a small mark such as a red eye that the median would lose, `green:`
 boosts the green of a skin before the snap, and `add:` gives the snap extra
 colours.  The brief's tools/cut.py is the tool every sheet was judged with
 as it came back; it cuts with these same functions.
+
+Batch 25, the first Beastman sheet, kept its grid lines through the cut: a
+black line one pixel wide along an edge of twelve of its sixteen cells.  They
+were painted out of source.png on 28 November 2026 the way the cut paints
+lines out, each pixel from its neighbour inside the cell, and the brief's
+batch-25 folder was not changed, so cutting again would bring them back.  The
+build refuses them now: a figure with one colour along a whole edge, or with
+anything in its top left pixel, which the Tk scripted session reads as the
+backdrop, fails it.

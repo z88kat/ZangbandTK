@@ -107,6 +107,15 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+Beastman portraits — 28 November 2026
+-------------------------------------
+
+- **3.144.1.** Twelve of the Beastman portraits had a black line along one
+  or two edges, left over from the grid the sheet they came from was drawn
+  on. It's gone, and the portrait build now refuses a line like it. The Tk
+  workflow's check of the character's portrait failed whenever the character
+  it rolled was one of the seven whose line ran through the corner.
+
 Two for the woods — 28 November 2026
 ------------------------------------
 
