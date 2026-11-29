@@ -58,6 +58,9 @@ thirteen dungeons opening off it.
 - The surface is one continuous sheet that scrolls as you walk, not a set of
   discrete levels.
 - Deep water can be waded into, and drowned in.
+- Trees slow you down, and a monster standing in them is harder to hit with an
+  arrow or a bolt. A Ranger shoots through the cover from level 1 and walks
+  through trees at full pace from level 10.
 - Rivers run to the sea and lakes sit in the hollows.
 - The world ends in open sea.
 - What you drop in the country stays where you left it until somebody finds it,
@@ -129,8 +132,12 @@ Monsters, objects and magic
   ``(Trump Weapon)``.
 - Three weapon mechanics Angband has no equivalent of: vampiric, vorpal and
   chaotic.
-- The Ancient and Foul Curse, with its cascade intact.
+- The Ancient and Foul Curse, all thirty-four of its outcomes, with its cascade
+  intact.
 - Random object abilities, pit themes and vaults.
+- The Scroll of Artifact Creation. Read it over a weapon or a piece of armour
+  and the item becomes an artifact as strong as the ones found at twice your
+  level, and you get to name it.
 - The Unicorn of Amber, who makes you whole once and is then gone about her
   business, and a white deer that heals you and bounds away. Not everything in
   the world is there to be fought.
@@ -169,8 +176,9 @@ Races, classes and racial powers
 - The Chaos-Warrior, the only class in the game that belongs to somebody. It's
   sworn at birth to one of nine Lords of the Courts of Chaos, and at every level
   gained the Lord decides how it feels: a healing, a raised stat, an object out
-  of nothing, or a cursed weapon and monsters on top of you. Level 13 is three
-  times as dangerous as any other, and nothing in the game warns you.
+  of nothing, or a cursed weapon and monsters on top of you. A Lord's wrath can
+  lay the Ancient and Foul Curse on you too. Level 13 is three times as
+  dangerous as any other, and nothing in the game warns you.
 - The Mindcrafter, and psionics: twelve powers that arrive by level instead of
   out of a book, most of which grow into something else as the character does.
   With them comes a kind of damage Angband doesn't have, psionic force, which
@@ -241,10 +249,10 @@ could take sides. It was the last of the seven to go in.
 Things that fight for you
 -------------------------
 
-This is the largest change to the game's assumptions, and the last big one
-(:doc:`pets`). In Angband every monster is an enemy. That's less a rule than an
-assumption, threaded through the targeting, the AI, the projections and the
-combat.
+In Angband every monster is an enemy. That's less a rule than an assumption,
+threaded through the targeting, the AI, the projections and the combat. Here
+allegiance is a field on the monster, and it's the largest change this game
+makes to Angband's assumptions (:doc:`pets`).
 
 - There are three sides: hostile, friendly and pet, and they behave
   differently. A friendly creature won't attack you but takes no orders and
@@ -252,7 +260,8 @@ combat.
 - Orders are a policy. Press ``P`` (``!`` in the roguelike keyset). Five
   settings put your animals anywhere from a square away to twenty-five, and two
   switches say whether they may open doors and whether they may pick things up.
-  Every pet follows the same policy, and it survives a save.
+  Every pet follows the same policy, it survives a save, and it applies to pets
+  you haven't got yet.
 - They cost mana, not gold. A few are free: one, plus one per so many character
   levels, where the divider is a property of your class. Past that allowance
   the *sum of your pets' levels* is withheld from your mana regeneration. The
@@ -262,8 +271,9 @@ combat.
   summoner watching its animals work doesn't level.
 - What a pet summons is also yours, and that adds to the upkeep. It's why
   Zangband's own documentation warns about a pet that can make more pets.
-- They can turn on you. Catch one in a ball spell, or put on something that
-  aggravates, and it stops being yours. The game asks before you aim at one.
+- They can turn on you. Hurt one, even at the edge of a ball spell, and it
+  stops being yours on the spot. Put on something that aggravates and they all
+  go. Walking into one doesn't count: you change places with it.
 - Changing its shape doesn't change its side, though. Polymorph a pet and what
   it becomes is still yours. The new shape is drawn from between its own depth
   and the depth you're standing on, so doing it deep is how a weak pet becomes a
@@ -275,31 +285,15 @@ combat.
   Zangband deleted every pet at every staircase. This is the softer rule, and
   both numbers are in ``constants.txt``.
 
-They come from charms and summons across Life, Nature, Death and Chaos, a Wand
-of Tame Monster, a wall of mould, and the whole Trump realm. Uniques, quest
-monsters and anything whose mind can't be confused refuse outright.
-
-Pets and allies
----------------
-
-- A monster can be on your side. Angband has no such idea: every monster is an
-  enemy, by assumption and not by any rule. Here allegiance is a field on the
-  monster, with three states: hostile, friendly, and yours.
-- Nine orders, given as a standing policy for all your pets at once, and they
-  follow you downstairs. Zangband left them behind, which punishes you for using
-  the feature.
-- They cost you. There's an allowance you keep for nothing, then a charge on the
-  sum of your pets' levels above it, so a stable of weak animals is cheap and
-  one deep ally isn't. A pet leaves you about one time in twenty at a level
-  change.
-- You can get one from a realm spell that summons or charms, a Wand of Tame
-  Monster, a Mindcrafter's *domination* (a mind attack until level 30, and
-  wholesale from 30), a Chaos Lord handing you a servant, a magical figurine
-  thrown to let out the monster it holds, or anything your own pets summon.
-  Trump is the realm of pets, and fifteen of its spells call something that
-  serves you. That's all of Zangband's routes; see :doc:`pets`.
-- Walking into one changes places with it, and hurting one turns it against
-  you, instead of the game asking you to confirm.
+They come from charms and summons across Life, Nature, Death and Chaos, and
+from the whole Trump realm, where fifteen of the spells call something that
+serves you. A Wand of Tame Monster makes one, and so does a Mindcrafter's
+*domination*: a mind attack until level 30, and wholesale from 30. A Chaos Lord
+may hand you a servant, a magical figurine lets out the monster it holds when
+you throw it, and if you can grow a wall of mould, all eight are yours. That's
+all of Zangband's routes.
+Uniques, quest monsters and anything whose mind can't be confused refuse
+outright.
 
 Nightmare mode
 --------------
@@ -343,10 +337,11 @@ rebuilt on Tcl/Tk 9 and not ported:
 
 - Windows of its own. The map and its panes are in the main one, and the
   character, the items on a paper doll, the knowledge browser, the spell books,
-  the shops and the buildings each have theirs. Pointing at an item recalls it,
-  pointing at the map says what's there, a click on the map steps that way and
-  a double-click walks to the square, and the Choice pane answers the game's
-  prompts with a click.
+  your pets, the shops and the buildings each have theirs. Pointing at an item
+  recalls it, pointing at the map says what's there, a click on the map steps
+  that way and a double-click walks to the square, and the Choice pane answers
+  the game's prompts with a click. The main window comes back the size you
+  left it, panes and all.
 - The original's way in and out: a Choose Game window, a Birth window with a
   portrait for every race and class, the tombstone, the Hall of Fame, a
   character record, and tips at the start.
@@ -361,6 +356,9 @@ rebuilt on Tcl/Tk 9 and not ported:
   the town's buildings have roofs, all worked out from the squares around
   them, where the original could only lay those pieces by hand in its vault
   editor.
+- An isometric view of the map, in four styles: black ink on cream like the
+  old rulebooks, the blue of the old printed adventure maps, a dungeon in
+  colour, and the letter map stood up, so a wall is a stack of its ``#``.
 - Sound, and your own music. There are Angband 4.2's sounds, with 38 more for
   events the original sounded and 4.2 didn't, and music from a folder of your
   own, shuffled. Both are off until you turn them on.
@@ -536,33 +534,21 @@ anywhere, and a judgement had to be made.
 Not yet
 =======
 
-Only the Tk front end is left, and its part of the manual is already written.
+The game itself is complete: the wilderness and its towns, quests and
+dungeons, all twenty-eight races and every class Zangband has, the mutations
+and virtues, all seven realms, pets, and nightmare mode. The last Zangband
+object that had been held back, the Scroll of Artifact Creation, went in on 28
+November 2026.
 
-.. list-table::
-   :header-rows: 1
-   :widths: 26 12 22 40
+What's left is in the Tk front end. It has shipped since 3.138.0, on Windows
+and Linux as well as Apple Silicon Macs, and its part of the manual is written
+(:doc:`customize`). It's still being finished, and these are the pieces it
+doesn't have yet:
 
-   * - Feature
-     - Milestone
-     - Where it stands
-     - Chapter
-   * - The Tk front end
-     - T9
-     - Being finished. Shipped since 3.138.0, on Windows and Linux as
-       well as Apple Silicon Macs.
-     - :doc:`customize`
-
-The world is finished. The towns, services, roads, dungeons and quests are all
-in, which was Phase 2's world work. The character is finished too. Twenty-eight
-races are in, with racial powers for twenty-two of them, and so is every class
-Zangband has: the Monk, the Mindcrafter, the Chaos-Warrior, the Warrior-Mage
-and the High-Mage, which closes that requirement. Virtues are in too, eight
-drawn from eighteen at birth, moved by how you play, and read by the Lords of
-Chaos and by the dream at the inn. So are the mutations, all
-ninety-six of them, which completes M8.
-
-The realms are in as well: all seven, chosen at birth, each with Zangband's own
-thirty-two spells in four books. Trump came last, with pets, because fifteen of
-its spells turn on a creature being *yours*. M9 is closed. Pets and
-nightmare mode followed, the last on 4 October 2026, so the game itself is
-complete.
+- Tiles in its list windows, and the planned options for animation and for
+  icons in lists.
+- A map that mixes letters and tiles, such as letters for the monsters on
+  tiled terrain, and tiles that move.
+- A paper doll you can work from the keyboard. For now it takes the mouse.
+- Pictures in the Help window. The manual's text is all there, without its
+  screenshots.
