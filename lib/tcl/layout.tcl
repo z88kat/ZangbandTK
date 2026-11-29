@@ -63,6 +63,11 @@ proc layout_flush {} {
 # where its outer one's sash left it.  A paned window whose kept sashes do not
 # match its panes -- a layout from a version with other panes -- is left as
 # it starts.
+#
+# A size kept on a bigger screen is cut down to this one, but never below the
+# size the window asks for at the start: on a screen too small for the panes
+# the window starts bigger than the screen anyway, and cutting a kept size to
+# the screen would make it smaller than it was left (3.146.2).
 proc layout_restore {} {
     global layout
     set kept [settings_get layout,main ""]
@@ -72,8 +77,8 @@ proc layout_restore {} {
             || $w <= 0 || $h <= 0} {
         return 0
     }
-    set w [expr {min($w, [winfo screenwidth .])}]
-    set h [expr {min($h, [winfo screenheight .])}]
+    set w [expr {min($w, max([winfo screenwidth .], [winfo reqwidth .]))}]
+    set h [expr {min($h, max([winfo screenheight .], [winfo reqheight .]))}]
     wm geometry . ${w}x$h
     update idletasks
     update

@@ -326,10 +326,13 @@ check "a kept layout is put back, the window and then the dividers" {
 	update
 	set moved [list [winfo width .] [.pw.bottom sashpos 0]]
 	set r [layout_restore]
+	set size [list [winfo width .] [winfo height .]]
 	list [expr {$moved ne [list $w $want]}] $r \
 		[expr {[.pw.bottom sashpos 0] == $want}] \
-		[expr {[list [winfo width .] [winfo height .]] eq [list $w $h]}]
-} "1 1 1 1"
+		[expr {$size eq [list $w $h] ? "" : "[join $size x] for ${w}x$h,\
+			asking [winfo reqwidth .]x[winfo reqheight .],\
+			screen [winfo screenwidth .]x[winfo screenheight .]"}]
+} "1 1 1 {}"
 
 check "a drag is saved when it stops, not as it goes" {
 	after cancel $::layout(pending)

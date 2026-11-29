@@ -110,6 +110,11 @@ front end reads.
 The Tk window keeps its layout — 29 November 2026
 -------------------------------------------------
 
+- **3.146.2.** On a screen too small for the window as it starts, 3.146.1 cut
+  the window down to the size of the screen when it put your layout back, so
+  it came back smaller than you left it. Now a kept size is only cut down when
+  it's bigger than both the screen and the window's starting size. The Windows
+  build's test, on a small screen, found it.
 - **3.146.1.** **The Tk front end remembers how you've laid out its window.**
   Where you drag the dividers between the panes, and how big you make the
   window, come back the next time you start the game. They're saved half a
