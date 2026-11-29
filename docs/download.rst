@@ -182,8 +182,8 @@ that comes with Angband 4.2, where the game draws everything itself in windows o
 text or tiles. ``ZangbandTK.app``, in ``-osx-tk.dmg``, is a front end modelled
 on ZangbandTk, the Zangband of the late 1990s: the map and its panes in the main
 window, the character, the inventory, the spell books and the shops in windows
-of their own, and the original's menus. It's the newer of the two and still
-being finished. It runs on Apple Silicon only: there's no Intel Mac build of it,
+of their own, and the original's menus. It's the newer of the two. It runs on
+Apple Silicon only: there's no Intel Mac build of it,
 and there won't be one.
 
 They can be installed side by side, and they share one folder of characters and

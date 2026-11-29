@@ -22,10 +22,10 @@ Zangband's 2005 code wasn't worth keeping. What it rebuilds is the game's
    **Status: feature-complete.** Everything Zangband is known for is in: the
    wilderness, the towns and their services, thirteen dungeons, the bestiary,
    mutations, chaos patrons, seven realms of magic, pets and nightmare mode.
-   What's left is polish, and finishing the Tk front end, a second application
-   modelled on the original ZangbandTk, which the releases ship on Windows
-   and Linux as well as the Mac. :doc:`features` lists what's in and what
-   isn't, and no release has been played through before it was tagged.
+   The Tk front end is finished too: a second application modelled on the
+   original ZangbandTk, which the releases ship on Windows and Linux as well
+   as the Mac. What's left is polish. :doc:`features` lists what's in, and no release
+   has been played through before it was tagged.
    Development happens on `GitHub`_.
 
 .. _GitHub: https://github.com/z88kat/ZangbandTK
@@ -82,7 +82,7 @@ Start here
       :link-type: doc
 
       What changed in each version, by milestone. M0 to M11 are complete,
-      and the Tk front end is at its last milestone.
+      and so is the Tk front end.
 
 
 What makes it Zangband

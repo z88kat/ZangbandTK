@@ -1,6 +1,7 @@
 # Phase 3 — The Tcl/Tk Front End
 
-**Status:** T0 done, T1 in progress · **Phase:** 3 · **Inputs:** [decisions.md](decisions.md)
+**Status:** finished, 29 November 2026 (owner's call): T0 to T9 are done, and what
+remains is continuous improvement, kept in the backlog · **Phase:** 3 · **Inputs:** [decisions.md](decisions.md)
 (DEC-12, DEC-13, DEC-14, DEC-21, DEC-22),
 [phase2-development-plan.md](phase2-development-plan.md) §5,
 [phase3-observations.md](phase3-observations.md), and the archive survey in §1 below.

@@ -2,8 +2,9 @@
 Features
 ========
 
-ZangbandTK is Angband 4.2.6 with Zangband's character rebuilt on top of it. This
-page lists what's in the game now, and what isn't.
+ZangbandTK is Angband 4.2.6 with Zangband's character rebuilt on top of it. The
+game is complete, and so is the Tk front end. This page lists what's in it, and
+where it differs from Zangband.
 
 .. grid:: 1 2 2 2
    :gutter: 3
@@ -530,25 +531,3 @@ anywhere, and a judgement had to be made.
 - Monster sleepiness was worked out, not assumed. The two games use different
   scales and neither documents the relationship, so it was derived by
   observing 434 monsters the two games share instead of by picking a factor.
-
-Not yet
-=======
-
-The game itself is complete: the wilderness and its towns, quests and
-dungeons, all twenty-eight races and every class Zangband has, the mutations
-and virtues, all seven realms, pets, and nightmare mode. The last Zangband
-object that had been held back, the Scroll of Artifact Creation, went in on 28
-November 2026.
-
-What's left is in the Tk front end. It has shipped since 3.138.0, on Windows
-and Linux as well as Apple Silicon Macs, and its part of the manual is written
-(:doc:`customize`). It's still being finished, and these are the pieces it
-doesn't have yet:
-
-- Tiles in its list windows, and the planned options for animation and for
-  icons in lists.
-- A map that mixes letters and tiles, such as letters for the monsters on
-  tiled terrain, and tiles that move.
-- A paper doll you can work from the keyboard. For now it takes the mouse.
-- Pictures in the Help window. The manual's text is all there, without its
-  screenshots.

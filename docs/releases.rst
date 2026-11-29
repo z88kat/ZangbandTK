@@ -41,11 +41,10 @@ Zangband never built, and it ended in four additions of our own (DEC-126 to
 DEC-129): more breeders, weaker reflection, nastier mutations, and poor
 shopkeepers who never leave. :doc:`nightmare` keeps the two halves apart.
 
-**Phase 3, the Tk front end, is at T9, its last milestone**: the game through a
-second application modelled on the original ZangbandTk, for the Mac, Windows
-and Linux, told below under
-*Unreleased*. See :doc:`features` for what all of this adds up to in the game,
-and for what is left.
+**Phase 3, the Tk front end, is done**: the game through a second application
+modelled on the original ZangbandTk, for the Mac, Windows and Linux, told below
+under *Unreleased*. What's left is smaller improvements, release by release.
+See :doc:`features` for what all of this adds up to in the game.
 
 Version numbers move with the work — patch for a fix, minor for a feature,
 bumped in the commit that does it — so a build can be identified from its title
