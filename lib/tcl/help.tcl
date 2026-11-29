@@ -635,7 +635,8 @@ proc help_menus {} {
     $mb.about add command -label "Open in Browser" -underline 0 \
         -command help_browser
     $mb.about add separator
-    $mb.about add command -label Close -underline 0 -command {destroy .help}
+    $mb.about add command -label Close -underline 0 \
+        -accelerator [close_accel] -command {destroy .help}
 
     # The chapters, as the original's Section menu had them.
     menu $mb.section -tearoff 0

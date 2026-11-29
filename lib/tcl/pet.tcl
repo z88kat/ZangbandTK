@@ -172,7 +172,8 @@ proc pet_window {} {
     $mb add cascade -label Pets -underline 0 -menu $mb.pets
     $mb.pets add command -label Refresh -underline 0 -command pet_refresh
     $mb.pets add separator
-    $mb.pets add command -label Close -underline 0 -command {destroy .pet}
+    $mb.pets add command -label Close -underline 0 \
+        -accelerator [close_accel] -command {destroy .pet}
     # Not $mb.help, for the reason store.tcl gives.
     menu $mb.about -tearoff 0
     $mb add cascade -label Help -underline 0 -menu $mb.about

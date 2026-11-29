@@ -473,8 +473,8 @@ proc character_menus {} {
     $mb.file add command -label "Dump to File..." -underline 0 \
         -accelerator Ctrl+S -command character_dump
     $mb.file add separator
-    $mb.file add command -label Close -underline 0 -accelerator Esc \
-        -command {destroy .character}
+    $mb.file add command -label Close -underline 0 \
+        -accelerator [close_accel Esc] -command {destroy .character}
 
     menu $mb.view
     $mb add cascade -label View -underline 0 -menu $mb.view

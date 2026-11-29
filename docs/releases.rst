@@ -107,6 +107,18 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+⌘S and ⌘W on the Mac — 29 November 2026
+---------------------------------------
+
+- **3.147.0.** **In the Tk front end on a Mac, ⌘S saves the game and ⌘W
+  closes the window in front.** ⌘S works from any window, the same as File ▸
+  Save, which now shows it; the game's ⌃S still works too. ⌘W does what the
+  window's close button does, so it leaves a shop or a building. It does
+  nothing in the main window, because closing that one saves and quits. Before
+  this, neither was bound, and in the main window the game read them as ``s``
+  and ``w``, so ⌘W asked what to wear. No Command key reaches the game now, so
+  ⌘D in the Items window doesn't drop anything either.
+
 The Tk window keeps its layout — 29 November 2026
 -------------------------------------------------
 

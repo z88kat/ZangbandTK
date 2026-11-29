@@ -191,6 +191,20 @@ proc commands_accel {key} {
     return $key
 }
 
+# A command's key as its entry shows it: the Mac's own where the Mac has one,
+# and otherwise the game's.  ⌘S is Save on every Mac, so File > Save shows it
+# there (accel.tcl binds it) in place of the game's ^S, which still works.
+set commands(mackeys) {"Save and don't quit" Command-s}
+
+proc commands_accel_for {desc key} {
+    global commands
+    if {[tk windowingsystem] eq "aqua"
+            && [dict exists $commands(mackeys) $desc]} {
+        return [dict get $commands(mackeys) $desc]
+    }
+    return [commands_accel $key]
+}
+
 # Where a label sits in the menu bar, or -1.
 #
 # `.menubar index Foo` raises "bad menu entry index" when there is no such
@@ -290,7 +304,7 @@ proc commands_fill {m items} {
                 }
                 lassign [dict get $commands(byname) $desc] gidx g idx name key
                 $m add command -command [list angband_command $gidx $idx] \
-                    -label $label -accelerator [commands_accel $key]
+                    -label $label -accelerator [commands_accel_for $desc $key]
                 lappend commands(entries,$m) [list [$m index end] $desc $label]
             }
             menu {
@@ -475,7 +489,7 @@ proc commands_refresh {m} {
         if {![dict exists $by $desc]} continue
         lassign [dict get $by $desc] gidx g idx name key enabled
         $m entryconfigure $i -state [expr {$enabled ? "normal" : "disabled"}] \
-            -accelerator [commands_accel $key]
+            -accelerator [commands_accel_for $desc $key]
     }
 }
 

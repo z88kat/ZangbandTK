@@ -204,8 +204,8 @@ proc building_window {} {
     .building configure -menu $mb
     menu $mb.file
     $mb add cascade -label File -underline 0 -menu $mb.file
-    $mb.file add command -label "Leave" -underline 0 -accelerator Esc \
-        -command building_leave
+    $mb.file add command -label "Leave" -underline 0 \
+        -accelerator [close_accel Esc] -command building_leave
     # Not $mb.help, for the reason store.tcl gives.
     menu $mb.about
     $mb add cascade -label Help -underline 0 -menu $mb.about

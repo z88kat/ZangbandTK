@@ -199,7 +199,8 @@ proc fame_window {} {
     $mb.score add command -label "Dump Scores..." -underline 0 -command fame_dump
     $mb.score add command -label "Show Record" -underline 5 -command fame_record
     $mb.score add separator
-    $mb.score add command -label Close -underline 0 -command {destroy .fame}
+    $mb.score add command -label Close -underline 0 \
+        -accelerator [close_accel] -command {destroy .fame}
     menu $mb.sort -tearoff 0
     $mb add cascade -label Sort -underline 1 -menu $mb.sort
     foreach {label value} {Score score Name name Race race Class class Winner winner} {

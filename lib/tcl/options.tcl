@@ -225,8 +225,8 @@ proc options_build {} {
     .options configure -menu $mb
     menu $mb.file
     $mb add cascade -label File -underline 0 -menu $mb.file
-    $mb.file add command -label "Close" -underline 0 -accelerator Esc \
-        -command {destroy .options}
+    $mb.file add command -label "Close" -underline 0 \
+        -accelerator [close_accel Esc] -command {destroy .options}
     # Not $mb.help: on macOS Tk treats a menu with that name as the platform's
     # own Help menu and fills it with things this window does not have.
     menu $mb.about

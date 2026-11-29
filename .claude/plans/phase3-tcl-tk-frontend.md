@@ -1518,6 +1518,13 @@ adds in phase-2 M5.
   teach. Application commands (Save, Quit, Close Window, Preferences) follow the platform —
   ⌘S, ⌘Q, ⌘W, ⌘, — and on macOS Quit and Preferences belong in the application menu, not
   File. Bind both, display the platform one ([OBS-42](phase3-observations.md)).
+  > **29 Nov 2026 — ⌘S and ⌘W built in 3.147.0.** ⌘Q and ⌘, were already the
+  > application menu's; ⌘S and ⌘W had never been bound, and in the main window they
+  > reached the game as `s` and `w`, because Tk reports Command as Mod1 and
+  > `tk_keypress` read Mod1 as Alt, which the game drops when it looks a command up. Now
+  > ⌘S is the game's Save from any window (File ▸ Save shows it in place of ⌃S, which
+  > still works), ⌘W is the front window's close button and nothing in the main window,
+  > and no Command key reaches the game on the Mac (`accel.tcl`).
 - **⌘Q must be safe**, and destructive commands must be named for what they do. "Quit" in
   the original discards the session; 4.2's `Q` _retires the character permanently_. Neither
   may be labelled "Quit" ([OBS-42](phase3-observations.md)).

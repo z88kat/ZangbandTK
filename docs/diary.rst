@@ -31,6 +31,31 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+29 November 2026 — the Mac's own keys
+=====================================
+
+Steven noticed ⌘S and ⌘W did nothing. That was half true. In the other
+windows they did nothing. In the main window they did something worse,
+quietly. Tk reports Command with the modifier bit X11 uses for Alt, the front
+end passed it on as Alt, and the game looks a command up by its key and
+ignores the modifiers. So ⌘S was ``s`` and ⌘W was ``w``, Wear/wield, and any
+other Command key was its letter too. The Phase 3 plan had settled this in
+September: game keys stay Control, and the application's own commands get the
+platform's keys. Quit and Preferences had been done that way. Save and Close
+Window never were.
+
+Two things about Tk on the Mac shaped how it's built. A menu entry's key
+equivalent is only drawn. Tk never runs a menu command from one, and the key
+still goes to the bindings, so showing ⌘S on File ▸ Save gives nothing for
+free. And a window's own bindings come before ``all``. In the Items window,
+``w`` is bound as a key of its own to wear what's selected, and a binding with
+the key in it beats any binding without, so ⌘W wore things there too. Now no
+Command key gets past ``tk_keypress`` to the game, and the two windows that
+act on their own letters let Command keys through.
+
+⌘W in the main window does nothing, at Steven's choice. Its close button saves
+and quits, and ⌘W is too easy to press from habit for that.
+
 29 November 2026 — and a third time
 ===================================
 

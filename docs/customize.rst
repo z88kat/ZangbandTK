@@ -564,6 +564,12 @@ leave them, and the size of the window, are kept for the next session in
 window opens this manual where it covers that window; from the main window,
 that's Playing the Game.
 
+On a Mac, ⌘S saves the game from any window, as File ▸ Save does, and ⌘W
+closes the window in front, as its close button would: Close in most windows,
+Leave in a shop or a building.  ⌘W does nothing in the main window, since
+closing that one saves and quits; ⌘Q is there for quitting.  No other Command
+key reaches the game, so ⌘D won't drop anything.
+
 Point at the map and the line under it says what's there, in the look
 command's words: *You see a Kobold (unhurt, asleep)*, *You recall a granite
 wall*.  Over a monster or an item, the Recall pane shows what you know about

@@ -284,8 +284,8 @@ proc book_menus {} {
 
     menu $mb.file
     $mb add cascade -label File -underline 0 -menu $mb.file
-    $mb.file add command -label Close -underline 0 -accelerator Esc \
-        -command {destroy .book}
+    $mb.file add command -label Close -underline 0 \
+        -accelerator [close_accel Esc] -command {destroy .book}
 
     menu $mb.spells
     $mb add cascade -label Spells -underline 0 -menu $mb.spells

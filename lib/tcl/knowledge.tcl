@@ -519,7 +519,8 @@ proc knowledge_menus {} {
     $mb.file add command -label "Save Inscriptions" -underline 5 \
         -command knowledge_save_inscriptions
     $mb.file add separator
-    $mb.file add command -label Close -underline 0 -command {destroy .knowledge}
+    $mb.file add command -label Close -underline 0 \
+        -accelerator [close_accel] -command {destroy .knowledge}
 
     menu $mb.view
     $mb add cascade -label View -underline 0 -menu $mb.view

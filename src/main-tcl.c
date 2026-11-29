@@ -1681,12 +1681,19 @@ static bool tk_keypress(int keysym, int state, const char *ch,
 	 * Lock: Tk gives Windows' Alt a bit of its own, ALT_MASK.  Read as Alt
 	 * there, every key typed with Num Lock on reached the game as Alt and
 	 * the key, and Alt itself never did.
+	 *
+	 * On the Mac Mod1 is Command, and a Command key is never the game's: it
+	 * is the application's (accel.tcl).  Read as Alt it reached the game,
+	 * which looks a command up by the key without its modifiers, so ⌘W was
+	 * w, Wear/wield, and ⌘D asked what to drop (3.147.0).
 	 */
 	if (state & 0x01) mods |= KC_MOD_SHIFT;
 	if (state & 0x04) mods |= KC_MOD_CONTROL;
-#ifdef _WIN32
+#if defined(_WIN32)
 	/* ALT_MASK is AnyModifier << 2, in tkInt.h, which tk.h does not export. */
 	if (state & (AnyModifier << 2)) mods |= KC_MOD_ALT;
+#elif defined(__APPLE__)
+	if (state & 0x08) return false;
 #else
 	if (state & 0x08) mods |= KC_MOD_ALT;
 #endif

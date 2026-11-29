@@ -264,7 +264,9 @@ proc tomb_window {how actions} {
         pack $a.b$key -side top -fill x -pady 2
     }
 
-    bind .tomb <KeyPress> { tomb_key %A }
+    # Not with Command, on the Mac: ⌘W is the close button (accel.tcl), and
+    # no Command key is one of the buttons' letters.
+    bind .tomb <KeyPress> { if {![key_command %s]} { tomb_key %A } }
     bind .tomb <Escape> { tomb_act q }
     bind .tomb <F1> {
         help_window [help_first dungeon#upon-death-and-dying dungeon] ; break

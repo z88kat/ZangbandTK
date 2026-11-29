@@ -487,6 +487,118 @@ check "the Pets window closes by button, by accelerator and by its close box" {
 	set wired
 } {1 1 1 1}
 
+# --- the Command keys, on the Mac -------------------------------------------
+
+# ⌘S saves and ⌘W closes the window in front (accel.tcl).  The bindings'
+# scripts are run here rather than keys generated, for the reason the keymap
+# checks give: a generated key goes where the focus is.
+
+set ::aqua [expr {[tk windowingsystem] eq "aqua"}]
+
+check "⌘S and ⌘W are bound on the Mac, in every window, and nowhere else" {
+	set got {}
+	foreach tag {all .} {
+		foreach seq {<Command-KeyPress-s> <Command-Lock-KeyPress-S>
+				<Command-KeyPress-w> <Command-Lock-KeyPress-W>} {
+			if {[catch {bind $tag $seq} script]} { set script "" }
+			lappend got [expr {[string trim $script] ne ""}]
+		}
+	}
+	lsort -unique $got
+} $::aqua
+
+check "⌘S runs the game's Save, as File > Save does" {
+	set ::ran {}
+	rename angband_command _command_was
+	proc angband_command {args} { lappend ::ran $args }
+	set how [expr {$::aqua ? [bind . <Command-KeyPress-s>] : "cmdkeys_save"}]
+	set code [catch {uplevel #0 $how}]
+	rename angband_command {}
+	rename _command_was angband_command
+	set m [commands_menu_path File]
+	set menu [lrange [$m entrycget [$m index Save] -command] 1 end]
+	list [expr {$::ran eq [list $menu]}] $code
+} [list 1 [expr {$::aqua ? 3 : 0}]]
+
+check "with no character to save, ⌘S rings the bell and nothing more" {
+	set ::rang 0
+	rename bell _bell_was
+	proc bell {args} { incr ::rang }
+	set code [catch cmdkeys_save]
+	rename bell {}
+	rename _bell_was bell
+	list $code $::rang
+} "0 1"
+
+check "File > Save shows ⌘S on the Mac, and the game's key elsewhere" {
+	set m [commands_menu_path File]
+	$m entrycget [$m index Save] -accelerator
+} [expr {$::aqua ? "Command-s" : "^S"}]
+
+check "⌘W is a window's close button, and does nothing in the main window" {
+	pet_window
+	if {$::aqua} {
+		catch {uplevel #0 [string map {%W .pet.f.btns.close} \
+			[bind all <Command-KeyPress-w>]]}
+	} else {
+		cmdkeys_close .pet.f.btns.close
+	}
+	set pet [winfo exists .pet]
+
+	set ::closed 0
+	toplevel .cmdw
+	wm protocol .cmdw WM_DELETE_WINDOW { incr ::closed }
+	cmdkeys_close .cmdw
+	set kept [winfo exists .cmdw]
+	destroy .cmdw
+
+	toplevel .cmdw
+	cmdkeys_close .cmdw
+	set gone [expr {![winfo exists .cmdw]}]
+
+	cmdkeys_close .pw
+	list $pet $::closed $kept $gone [winfo exists .] [winfo ismapped .]
+} "0 1 1 1 1 1"
+
+check "a window's Close shows ⌘W on the Mac, and what it showed elsewhere" {
+	items_window
+	pet_window
+	set got {}
+	foreach {w menu} {.items file .pet pets} {
+		set m [$w cget -menu].$menu
+		lappend got [$m entrycget [$m index Close] -accelerator]
+		destroy $w
+	}
+	set got
+} [expr {$::aqua ? "Command-w Command-w" : "Esc {}"}]
+
+# With nothing chosen, w goes to the game; with Command on the Mac it goes
+# nowhere, and on to the binding on `all` that closes the window.
+check "the Items window's own letters let Command past on the Mac" {
+	items_window
+	set script [string map {%N 119 %s 8 %A w} [bind .items <Key-w>]]
+	set ::acted 0
+	foreach p {angband_key items_wear} {
+		rename $p _${p}_was
+		proc $p {args} { incr ::acted }
+	}
+	set code [catch {uplevel #0 $script}]
+	foreach p {angband_key items_wear} {
+		rename $p {}
+		rename _${p}_was $p
+	}
+	destroy .items
+	list $code $::acted
+} [expr {$::aqua ? "4 0" : "3 1"}]
+
+# Mod1 is Command on the Mac, Alt on X11 and Num Lock on Windows.  The game
+# reads a command by its key alone, so a Command key it was given ran the
+# letter: ⌘W was Wear/wield.
+check "a Command key is never the game's on the Mac; Mod1 is Alt on X11" {
+	list [angband_keymap trigger 115 0 s] [angband_keymap trigger 119 8 w]
+} [dict get [list aqua [list s {}] win32 [list s w] x11 [list s "{A}w"]] \
+	[tk windowingsystem]]
+
 # --- the Flags page, before there is a character ----------------------------
 
 # The four groups are the term screen's own and need no character, so a page

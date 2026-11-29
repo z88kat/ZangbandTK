@@ -707,6 +707,8 @@ proc items_inscribe {{text ""} {erase 0}} {
 # the game as they always did, so with nothing chosen 'w' still asks the game's
 # own question.
 proc items_letter {action n s a} {
+    # A Command key goes on to `all`, past the binding's break (accel.tcl).
+    if {[key_command $s]} { return -code continue }
     set i [lsearch {wear takeoff drop inspect} $action]
     if {[lindex [items_can] $i]} {
         items_$action
@@ -939,8 +941,8 @@ proc items_menus {} {
 
     menu $mb.file
     $mb add cascade -label File -underline 0 -menu $mb.file
-    $mb.file add command -label Close -underline 0 -accelerator Esc \
-        -command {destroy .items}
+    $mb.file add command -label Close -underline 0 \
+        -accelerator [close_accel Esc] -command {destroy .items}
 
     menu $mb.items
     $mb add cascade -label Items -underline 0 -menu $mb.items
@@ -1142,7 +1144,9 @@ proc items_window {} {
     # Keys typed here still play the game, so the window can be left open and
     # the letter commands keep working -- which is the design's requirement
     # that dragging be an addition to the keyboard and never a replacement.
-    # w, t, d and i act on the selection when it allows them.
+    # w, t, d and i act on the selection when it allows them -- but not with
+    # Command on the Mac, which is the application's: ⌘W closes the window and
+    # ⌘D does nothing (accel.tcl), where both used to act on the item.
     bind .items <Key> { angband_key [key_sym %N %k] %s %A }
     bind .items <Escape> { destroy .items ; break }
     bind .items <F1> { items_help ; break }

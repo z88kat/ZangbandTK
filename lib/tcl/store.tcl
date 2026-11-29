@@ -347,7 +347,7 @@ proc store_window {} {
     menu $mb.file
     $mb add cascade -label File -underline 0 -menu $mb.file
     $mb.file add command -label "Leave the Store" -underline 0 \
-        -accelerator Esc -command store_leave
+        -accelerator [close_accel Esc] -command store_leave
     # Not $mb.help: on macOS Tk treats a menu with that name as the platform's
     # own Help menu and fills it with things this window does not have.
     menu $mb.about

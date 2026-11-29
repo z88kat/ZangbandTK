@@ -58,3 +58,77 @@ proc accel_option {top w code} {
     }
     return 1
 }
+
+# --- the Command keys, on the Mac ---------------------------------------------
+#
+# ⌘S saves the game and ⌘W closes the window in front, as on any Mac.  Until
+# 3.147.0 neither was bound: in the main window they reached the game, which
+# looks a command up by the key without its modifiers, so ⌘S was s and ⌘W was
+# w, Wear/wield; in the other windows they did nothing.
+#
+# ⌘S is File > Save, the game's "Save and don't quit", run as the menu entry
+# runs it (commands.tcl), and from whichever window is in front, since there
+# is one game to save.  Where the game won't take it just now -- there is no
+# character, or the game is waiting on something -- the bell says so, as a
+# greyed-out menu entry would.
+#
+# ⌘W does what the window's own close button does: Close in most windows,
+# Leave in a store or a building.  In the main window it does nothing.  Its
+# close button saves and quits, and a ⌘W pressed from habit should not end the
+# game; ⌘Q, in the application menu, is there for that.
+#
+# Bound on `all`, which every widget in every window reaches last, and on the
+# main window, whose own <Key> binding stops before `all` does (main.tcl).
+# Nothing else in a window gets a Command key on the way: the windows that
+# pass keys on to the game do it through angband_key, which never takes one
+# on the Mac (tk_keypress in main-tcl.c); the Items window and the tombstone,
+# which act on their own letters, let Command keys past (key_command in
+# main.tcl); and Tk's own text fields ignore Command keys and let them past
+# too.  With Caps Lock on, the keysym is the capital, as Tk's own <<Copy>>
+# allows for.
+if {[tk windowingsystem] eq "aqua"} {
+    foreach tag {all .} {
+        foreach {key script} {
+            s { cmdkeys_save ; break }
+            w { cmdkeys_close %W ; break }
+        } {
+            bind $tag <Command-KeyPress-$key> $script
+            bind $tag <Command-Lock-KeyPress-[string toupper $key]> $script
+        }
+    }
+}
+
+# The game's Save, as File > Save runs it.
+proc cmdkeys_save {} {
+    global commands
+    set desc "Save and don't quit"
+    if {![info exists commands(byname)]
+            || ![dict exists $commands(byname) $desc]
+            || [catch {
+                lassign [dict get $commands(byname) $desc] gidx group idx
+                angband_command $gidx $idx
+            }]} {
+        bell
+    }
+}
+
+# The close button of the window `w` is in, unless that is the main window.
+# A window with no close handler of its own is destroyed, which is what its
+# close button does.
+proc cmdkeys_close {w} {
+    set top [winfo toplevel $w]
+    if {$top eq "."} return
+    set script [wm protocol $top WM_DELETE_WINDOW]
+    if {$script eq ""} {
+        destroy $top
+    } else {
+        uplevel #0 $script
+    }
+}
+
+# What a window's Close or Leave shows as its key: ⌘W on the Mac, and
+# elsewhere whatever the window had, Esc or nothing.
+proc close_accel {{other ""}} {
+    if {[tk windowingsystem] eq "aqua"} { return Command-w }
+    return $other
+}

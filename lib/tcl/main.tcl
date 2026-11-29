@@ -125,6 +125,14 @@ proc key_sym {keysym keycode} {
     return $keysym
 }
 
+# Whether a key was pressed with Command, given Tk's %s.  Only on the Mac: Tk
+# reports Command as Mod1, 8, which is Alt on X11 and Num Lock on Windows.
+# A Command key is the application's, never one of a window's own letters
+# (accel.tcl).
+proc key_command {state} {
+    expr {[tk windowingsystem] eq "aqua" && ($state & 8) != 0}
+}
+
 # Except F1, which opens the manual on playing, as F1 opens the manual where it
 # covers each of the other windows; the game's own ? opens it at the contents.
 # The function keys are game keys too, which a keymap can be put on, and a

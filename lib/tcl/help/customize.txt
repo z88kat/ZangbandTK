@@ -586,6 +586,8 @@ T	p0	, keeps the map and its panes in one window. Drag the dividers between the 
 T	p0 code	tk-settings.txt
 T	p0	, though not where the window sits on the screen. F1 in any window opens this manual where it covers that window; from the main window, that’s Playing the Game.
 T	p0	\n
+T	p0	On a Mac, ⌘S saves the game from any window, as File ▸ Save does, and ⌘W closes the window in front, as its close button would: Close in most windows, Leave in a shop or a building. ⌘W does nothing in the main window, since closing that one saves and quits; ⌘Q is there for quitting. No other Command key reaches the game, so ⌘D won’t drop anything.
+T	p0	\n
 T	p0	Point at the map and the line under it says what’s there, in the look command’s words: 
 T	p0 em	You see a Kobold (unhurt, asleep)
 T	p0	, 
