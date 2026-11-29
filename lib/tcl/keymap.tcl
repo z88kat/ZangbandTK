@@ -394,9 +394,10 @@ proc keymap_refresh {} {
     } else {
         set keymap(character) 0
     }
-    set keymap(keyset) [expr {$rogue
-        ? "The roguelike keys, and their keymaps -- the original keys have their own."
-        : "The original keys, and their keymaps -- the roguelike keys have their own."}]
+    set these [expr {$rogue ? "roguelike" : "original"}]
+    set others [expr {$rogue ? "original" : "roguelike"}]
+    set keymap(keyset) "The $these keys and their keymaps.  The $others keys\
+        have their own."
     if {!$keymap(character)} {
         set keymap(keyset) "The game's keys.  Keymaps can be changed once a\
             character is in play."

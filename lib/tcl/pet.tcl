@@ -56,8 +56,8 @@ proc pet_distance_text {set effective seek} {
         return "keeps [expr {abs($set)}] grids away"
     }
     if {$effective != $set} {
-        return "$effective grids -- the order says $set, but a pet further\
-                off than $seek comes back whatever its leash"
+        return "$effective grids (the order says $set, but a pet further\
+                off than $seek comes back whatever its leash)"
     }
     return "$effective grids"
 }
@@ -78,7 +78,7 @@ proc pet_upkeep_text {d} {
         return "Nothing follows you. You could keep $free for nothing."
     }
     if {[dict get $d charged]} {
-        return "$count following, $free free -- over the allowance, so the\
+        return "$count following, over your allowance of $free, so the\
                 whole stable is charged: $upkeep% less mana regained\
                 ($levels levels between them)."
     }

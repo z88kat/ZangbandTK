@@ -47,4 +47,31 @@ test scripts-1.3 {main.tcl holds up its end of the contract with main-tcl.c} -bo
     set missing
 } -result {}
 
+test scripts-1.4 {no window's text uses -- for a dash} -body {
+    # The Keymaps heading said "The original keys, and their keymaps -- the
+    # roguelike keys have their own", and four other windows had the same
+    # habit (3.147.1).  Two hyphens are a typewriter's dash; the windows use
+    # full stops and brackets instead.  The check is textual: a word and then
+    # -- with a word after it, or at a line's end, or the -- run into words.
+    # A command's own -- (`switch -exact -- $kind`) follows an option or the
+    # command's name and is followed by a variable or a bracket, so it passes.
+    set bad {}
+    foreach f [lsort [glob -nocomplain -directory $::LIB_TCL *.tcl]] {
+        set fh [open $f r]
+        set body [read $fh]
+        close $fh
+        set n 0
+        foreach line [split $body \n] {
+            incr n
+            if {[regexp {^\s*#} $line]} continue
+            if {[regexp {(?:^|\s)[[:alpha:]]+[,.;:!?)]? --(?: [[:alpha:]]|\s*\\?$)} $line]
+                    || [regexp {^\s*-- [[:alpha:]]} $line]
+                    || [regexp {[[:alpha:]]--[[:alpha:]]} $line]} {
+                lappend bad [file tail $f]:$n
+            }
+        }
+    }
+    set bad
+} -result {}
+
 cleanupTests

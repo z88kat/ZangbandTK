@@ -107,6 +107,16 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+The Tk windows lose their double hyphens — 29 November 2026
+-----------------------------------------------------------
+
+- **3.147.1.** The Keymaps window's heading read "The original keys, and
+  their keymaps ``--`` the roguelike keys have their own", with two hyphens
+  standing in for a dash. Four other places did the same: the Pets window's
+  orders and upkeep lines, the Options window's "Done" message, and the
+  Display page's note on colours. They use full stops and brackets now, and a
+  script test fails if a ``--`` turns up in a window's text again.
+
 ⌘S and ⌘W on the Mac — 29 November 2026
 ---------------------------------------
 

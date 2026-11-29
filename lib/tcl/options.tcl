@@ -139,7 +139,7 @@ proc options_act {name field} {
         set options(msg) [string toupper $err 0 0]
         bell
     } else {
-        set options(msg) "Done -- see the messages."
+        set options(msg) "Done.  See the messages."
     }
 }
 

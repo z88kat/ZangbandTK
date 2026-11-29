@@ -555,9 +555,9 @@ proc display_page {p} {
     grid $c.swatches -row 1 -column 0 -columnspan $i -sticky ew -pady {8 0}
     ttk::label $c.note -wraplength 380 -justify left -font [uifont 11] \
         -text "The game's colours: the map drawn in letters, the sidebar, the\
-            messages and the lists.  A tile set keeps its own -- but with Neon,\
-            the colour-blind palette chooses Neon's colour-blind tiles too.\
-            Click a colour to change it."
+            messages and the lists.  A tile set keeps its own.  With Neon,\
+            though, the colour-blind palette chooses Neon's colour-blind tiles\
+            too.  Click a colour to change it."
     grid $c.note -row 2 -column 0 -columnspan $i -sticky w -pady {6 0}
     bind $c.swatches <Configure> display_swatches
 
