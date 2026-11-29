@@ -318,9 +318,9 @@ menu .menubar.about -tearoff 0
 
 # And then the window as the player last left it, and its panes (layout.tcl).
 # Not before the menu bar: on Windows the menu bar is inside the window's
-# frame, and one added after the window has its size takes its height from
-# the panes, so the window came back 20 pixels shorter than it was left, and
-# shorter again every time the game started (3.146.3).
+# frame, and one that arrives after the window has its size takes its height
+# out of the panes, which moved the dividers put back (3.146.3).  The bar's
+# entries arrive a moment later still, which layout_restore waits for.
 source [file join [file dirname [info script]] layout.tcl]
 set layout(restored) [layout_restore]
 

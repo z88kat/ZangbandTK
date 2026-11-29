@@ -31,6 +31,24 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+29 November 2026 — and a third time
+===================================
+
+3.146.3 was half right. On Windows the dividers came back exactly where they
+were left, and the window was still 20 pixels short. That narrowed it down:
+with the dividers right, the window had to be short already when they were
+placed, so it was going wrong inside the restore itself.
+
+Tk's own Windows source settled it. Adding a menu bar puts an empty native
+menu on the window, and the entries go into it later, at idle. When they're
+drawn, the bar grows into the window, and Tk takes the smaller window for
+one the player resized and keeps it. The restore set the window's size in
+the same idle pass, before the bar was drawn, so the bar took its 20 pixels
+afterwards. The restore now lets everything pending happen first, so Tk sizes
+the frame around a bar that's already there. Moving the restore after the
+menu bar in 3.146.3 still matters: without it, the bar would arrive after
+the dividers were placed and move them.
+
 29 November 2026 — the layout on Windows, twice
 ===============================================
 

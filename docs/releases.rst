@@ -110,6 +110,11 @@ front end reads.
 The Tk window keeps its layout — 29 November 2026
 -------------------------------------------------
 
+- **3.146.4.** 3.146.3 put the dividers right, but on Windows the window
+  itself still came back 20 pixels short. Tk there fills in the menu bar's
+  entries a moment after the bar is added, and takes their height out of the
+  window when it draws them, after the layout had set its size. Now the
+  layout waits for the bar to be drawn.
 - **3.146.3.** On Windows the window came back 20 pixels shorter than you
   left it, and a little shorter again every time you started the game. The
   menu bar takes its height from inside the window there, and it was being

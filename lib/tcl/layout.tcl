@@ -68,8 +68,17 @@ proc layout_flush {} {
 # size the window asks for at the start: on a screen too small for the panes
 # the window starts bigger than the screen anyway, and cutting a kept size to
 # the screen would make it smaller than it was left (3.146.2).
+#
+# Everything already asked of the window is let happen first.  On Windows the
+# menu bar's entries go into the native menu at idle (tkWinMenu.c), and when
+# they are drawn the bar takes its height out of the window, and Tk records
+# the smaller window as if the player had made it so (ConfigureTopLevel in
+# tkWinWm.c).  A size set in the same idle pass came back 20 pixels short.
+# Set after the bar is drawn, Tk sizes the frame around it (3.146.4).
 proc layout_restore {} {
     global layout
+    update idletasks
+    update
     set kept [settings_get layout,main ""]
     if {[catch {dict exists $kept size} has] || !$has} { return 0 }
     lassign [dict get $kept size] w h
