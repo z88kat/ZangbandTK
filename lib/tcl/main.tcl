@@ -244,10 +244,6 @@ wm minsize . [expr {80 * $angband(cellw)}] \
 update idletasks
 update
 
-# And then as the player last left it, window and panes (layout.tcl).
-source [file join [file dirname [info script]] layout.tcl]
-set layout(restored) [layout_restore]
-
 # The contract with main-tcl.c: one {canvas role} pair per term, the map first.
 #
 # The role is what the pane is *for*, and the C side turns it into the game's
@@ -319,6 +315,14 @@ menu .menubar.about -tearoff 0
 .menubar.about add command -label "Tips…" -command tips_window
 .menubar.about add separator
 .menubar.about add command -label "About ZangbandTK…" -command about_window
+
+# And then the window as the player last left it, and its panes (layout.tcl).
+# Not before the menu bar: on Windows the menu bar is inside the window's
+# frame, and one added after the window has its size takes its height from
+# the panes, so the window came back 20 pixels shorter than it was left, and
+# shorter again every time the game started (3.146.3).
+source [file join [file dirname [info script]] layout.tcl]
+set layout(restored) [layout_restore]
 
 # About, in the Help menu and in the application menu -- which on the Mac
 # calls tkAboutDialog when there is one, and otherwise shows Tk's own.

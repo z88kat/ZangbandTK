@@ -31,6 +31,24 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+29 November 2026 — the layout on Windows, twice
+===============================================
+
+The kept layout failed on Windows twice, and the restart test caught both
+times. First, GitHub's Windows runner has a screen smaller than the window as
+it starts, and putting the layout back cut the kept size down to that screen,
+so the window came back smaller than it was left. 3.146.2 only cuts a size
+that's bigger than both the screen and the window's starting size.
+
+The second was 20 pixels, the height of a menu bar. On Windows the menu bar is
+inside the window's frame, and the layout was put back before ``main.tcl``
+attached it. So the menu bar arrived in a window that already had its size,
+and took its 20 pixels out of the panes. The dividers moved 16, which is the
+top pane's share at its weight of 4 against the bottom's 1. For a player
+that's a window 20 pixels shorter every start, because the shorter window gets
+saved too. 3.146.3 puts the layout back after the menu bar is built. Neither
+of these could show on a Mac, where the menu bar isn't part of the window.
+
 29 November 2026 — the panes stay where you put them
 ====================================================
 

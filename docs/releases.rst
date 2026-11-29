@@ -110,6 +110,11 @@ front end reads.
 The Tk window keeps its layout — 29 November 2026
 -------------------------------------------------
 
+- **3.146.3.** On Windows the window came back 20 pixels shorter than you
+  left it, and a little shorter again every time you started the game. The
+  menu bar takes its height from inside the window there, and it was being
+  added after your layout had been put back. Now the layout goes back after
+  it. The Windows build's restart test found it.
 - **3.146.2.** On a screen too small for the window as it starts, 3.146.1 cut
   the window down to the size of the screen when it put your layout back, so
   it came back smaller than you left it. Now a kept size is only cut down when
