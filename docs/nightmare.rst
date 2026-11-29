@@ -172,19 +172,21 @@ Three more things won't be built, and one of those is a permanent decision:
   any birth option. Adding one would mean inventing a system just to port a
   number.
 
-The other two are the mode's two nightmares, which Zangband triggers at the inn
-and when a sleep attack lands on you:
+The other two are the mode's two nightmares, which Zangband gives you at the
+inn and when you fall asleep:
 
 - Sleeping at the inn is unchanged. This game already dreams there, in a form
   built from its own parts and keyed on the town's law instead of Zangband's
   sanity system, which this project does not have and is not going to. Making
   those dreams darker under nightmare would mean inventing a number for a piece
   of the game you meet once a night at most.
-- A sleep attack can't give you nightmares, because nothing can put you to
-  sleep. There is no player sleep in this game at all. Monsters can paralyse
-  you, but that's a different thing, and Zangband's trigger has nowhere to
-  attach. This one is deferred, not refused: if a sleep state ever arrives for
-  some other reason, the nightmare can hang off it.
+- Falling asleep doesn't give you nightmares either. In Zangband, drinking a
+  Potion of Sleep or walking into the white mist of a sleep gas trap shows you
+  a horrible vision before it paralyses you. Both are in this game, and both
+  still paralyse you, but the vision is left out. Zangband's nightmare is the
+  sanity blast this game doesn't have: a Lovecraftian horror that confuses
+  you, drains your intelligence and wisdom, wipes your memory or drives you
+  mad. Anything milder would be a nightmare of our own making.
 
 A note on the spoiler
 ---------------------

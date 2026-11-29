@@ -4210,7 +4210,8 @@ That raises what the tests have to do, and every one of them asserts the
 behaviour off without the option and on with it.
 
 **DEC-82 — Neither of nightmare mode's two nightmares is built, for two
-different reasons, and only one of them is permanent.**
+different reasons, and only one of them is permanent.** *(The sleep attack's
+reason was wrong, and it is dropped rather than deferred: DEC-174.)*
 
 Zangband calls `have_nightmare()` from two of its twenty-four nightmare sites:
 the inn ([bldg.c:865](../zangband/src/bldg.c#L865)) and a sleep attack landing
@@ -10088,3 +10089,40 @@ itself is the expression it always was and has no test of its own: a roll of
 scatter radius of 4 has no test either; with `PROJECT_THRU` the beam runs to
 the first wall whatever grid it aimed at, so the radius only changes the
 spread of directions.
+
+**DEC-174 — Nightmare mode's sleep nightmare is dropped, not deferred
+(29 November 2026).**
+(Nightmare mode. Revises DEC-82. Documentation only; no code changes.)
+
+**Why.** DEC-82 deferred the nightmare from a sleep attack because "4.2 has no
+player sleep at all", so Zangband's trigger had nowhere to attach. Zangband
+had no player sleep either. "You fall asleep" there is `inc_paralyzed()`, and
+the nightmare is called just before it. DEC-82 looked only at the
+`GF_OLD_SLEEP` case in `project_p()`
+([spells1.c:3779](../../archive/zangband/src/spells1.c#L3779)), which is the
+one trigger that hardly ever fires. `project_p()` ignores the player's own
+projections, no monster spell uses the type, and the only way it reaches the
+player is a monster's ball shattering a Potion of Sleep on the floor within two
+grids, a splash that paralyses for 0 turns. The triggers that do fire are in
+Zangband's scripts: the Potion of Sleep (`k_info.txt`, `do_dream()` in
+`object.lua`), which paralyses even through free action, and the white mist of
+the gas trap (`t_info.txt`), only without free action. Both are in this game
+already, as the Potion of Sleep and the sleep gas trap, and free action blocks
+both. So the hook exists, and has all along.
+
+What does not exist is the nightmare. `have_nightmare()`
+([bldg.c:252](../../archive/zangband/src/bldg.c#L252)) draws one of 58
+`ELDRITCH_HORROR` monsters deeper than the player, nearly all of them from the
+Mythos, saves against twice its hit dice plus ten (fifty more for a unique),
+and then climbs a ladder of saves in which each one made leads to something
+worse: confusion and hallucination, then lost intelligence and wisdom, a brain
+smash, permanent loss, forgetting what is known of objects and flavours along
+with the map, and at the top one of four insanity mutations. Everything after the first rung, and the monster flag,
+is what DEC-32 refused. Offered either the first rung alone or the inn's dark
+dream in its place, the project owner said: *"Drop it."*
+
+**What.** docs/nightmare.rst says what Zangband does, that both triggers are
+here and still paralyse, and that the vision is left out because the nightmare
+is the sanity blast. The DEC-82 heading and the phase 2 plan's note point here.
+The release log's 14 September entry keeps the old reason: it is a log of what
+was said at the time.

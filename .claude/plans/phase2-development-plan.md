@@ -717,7 +717,8 @@ own reasoning must tell the player which half is which.
 > built, four ruled out — the score multiplier and the Golem's stun immunity (DEC-81), and
 > both of the mode's nightmares (DEC-82, the sleep-attack one deferred rather than refused
 > because 4.2 has no player sleep to hang it on). DEC-83 covers the two judgements the last
-> three needed.
+> three needed. *(29 November 2026: that reason was wrong, since Zangband's sleep is
+> paralysis and its triggers are here; the sleep nightmare is dropped by choice, DEC-174.)*
 >
 > **The exit criterion above reads as satisfied-by-zero and is not.** Nothing in §2.8.5 has
 > been ruled on either way; the project owner has deferred it until after a release
