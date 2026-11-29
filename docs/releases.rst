@@ -107,6 +107,16 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+The wall breaker — 29 November 2026
+-----------------------------------
+
+- **3.146.0.** **A Chaos spell that backfires, and the Tower drawn from
+  Trump's deck, break walls the way Zangband's did.** Both used to turn every
+  wall next to you to mud. Now they use the Ancient and Foul Curse's wall
+  breaker: usually a single beam, aimed somewhere nearby, that breaks the
+  first wall it meets; sometimes a small earthquake; and now and then a burst
+  of beams. The higher your level, the less often it's the single beam.
+
 The Ancient and Foul Curse, case for case — 28 November 2026
 ------------------------------------------------------------
 

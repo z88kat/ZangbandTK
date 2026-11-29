@@ -89,4 +89,10 @@ bool ancient_curse(struct player *p, bool stop, bool *summoned);
 void ancient_curse_round(struct player *p, int roll, bool *stop,
 		bool *summoned);
 
+/*
+ * Zangband's wall breaker (DEC-172, DEC-173): the curse's case 34, the Chaos
+ * miscast's 16 and 17, and the Tower drawn from Trump's deck.
+ */
+void wall_breaker(struct player *p);
+
 #endif /* INCLUDED_EFFECTS_H */

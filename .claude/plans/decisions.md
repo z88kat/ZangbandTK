@@ -2269,7 +2269,8 @@ The bands are kept boundary for boundary. Three of the forty entries have no
 - **`summon_cyber()`** calls a Cyberdemon; the nearest thing here is a greater
   demon.
 - **`wall_breaker()`** smashes walls near the caster, which becomes a
-  `KILL_WALL` sphere.
+  `KILL_WALL` sphere. *(Replaced by DEC-173, 3.146.0: the miscast calls the
+  port of `wall_breaker()` that DEC-172 made for the curse.)*
 
 Everything else is an effect the game already had, several of them because
 earlier milestones built them: `GAIN_MUTATION` from M8, `ANCIENT_CURSE` from M3,
@@ -7578,7 +7579,7 @@ game already has, and three reuse translations already made for Zangband's
 own code: the Wheel of Fortune is the Chaos miscast (now `wild_magic()`,
 public), the Hanged Man is `ANCIENT_CURSE`, Death's high summons are the
 curse's `3+1d3` of anything, and the Tower's `wall_breaker()` is the miscast's
-`KILL_WALL` sphere. Judgement rerolls hit points through
+`KILL_WALL` sphere (until DEC-173, which gave both the real one). Judgement rerolls hit points through
 `player_rerate_hp()`, lifted out of the wizard's rerate command, and cures
 every mutation through `LOSE_MUTATION`, as a potion of New Life does. The
 Hermit's `wall_stone()` is `GRANITE`, as Nature's *Wall of Stone* is.
@@ -10035,3 +10036,55 @@ destruction cases' effect on a vault, a quest level or a town has not been
 seen; the borg, which knows nothing of the evil rune; whether a monster can
 stand on the rune (it is a floor trap like the others); the monster `CAUSE`
 spells, which call `curse_equipment()` in Zangband and do not here.
+
+**DEC-173 — The Chaos miscast and the Tower call Zangband's wall breaker
+(29 November 2026).**
+(Effects, realms. Revises the DEC-53 addendum and DEC-141. 3.146.0.)
+
+**Why.** Zangband calls `wall_breaker()`
+([spells2.c:3888](../../archive/zangband/src/spells2.c#L3888)) from three
+places: the curse's case 34, wild magic's 16 and 17
+([cmd5.c:500](../../archive/zangband/src/cmd5.c#L500)), and the first Tower in
+the Trump deck ([cmd5.c:1891](../../archive/zangband/src/cmd5.c#L1891)). The
+DEC-53 addendum had nothing to port it onto and used a radius-1 `KILL_WALL`
+sphere, which breaks every wall next to the character and nothing further
+off; DEC-141 reused that for the Tower. DEC-172 ported the breaker itself for
+the curse. Asked whether the other two should switch to it, the user said yes.
+
+**What.**
+
+- `wall_breaker()` in effect-handler-general.c is public, declared in
+  effects.h beside `ancient_curse()`. The Tower (a draw of 52 to 59) calls it
+  in place of the sphere. The second Tower, 72 to 79, is still Zangband's
+  radius-5 earthquake.
+- `wild_magic()` rolls `randint0(idx) + randint0(9)` as before and hands the
+  roll to `wild_magic_band()`, the switch, exported so a test can name a band,
+  as `ancient_curse_round()` is. Bands 16 and 17 call `wall_breaker()`. The
+  table's comment now lists one substitution, the Cyberdemons.
+
+**Checked.** effects/wall-breaker (new, 5 tests), in a 15 by 15 level of
+granite at depth 10. Sealed in a single floor grid, a character can see only
+the eight walls around them, so a single beam breaks exactly one, the
+radius-1 earthquake announces itself, and 5d3 beams break several. At level 1
+over 600 goes: one beam 511 expected (sd 8.7), measured 490 to 523 over four
+runs; the earthquake 62 (55 to 86); the beams 27 (19 to 24, a little low
+because a later beam can pass through a wall an earlier one broke and break
+a grid further out, which counts as one). At level 50: one beam 318 (303 to
+324), the earthquake 197 (200 to 219), the beams 85 (76 to 85). Standing in a
+room two grids deep, the breaker reaches the room's walls 179 times in 200
+expected (177 to 180). The Tower is heard on 52 to 59 and not on 50, 51, 60
+or 61; drawn 200 times, it breaks one wall of eight 162 to 167 times and all
+eight never, where the sphere broke all eight every time. Wild magic's 16 and
+17 the same, 165 to 176; 15 and 18 break nothing. 50 runs of 50 pass, judged
+by the summary line. Eight mutations, each caught by the test written for it:
+the Tower or the miscast back to the sphere, 17 dropped from the band, the
+level left out of the single-beam roll, the earthquake's share changed, one
+beam in place of 5d3, a beam that stops at its target, and a target allowed
+underfoot. check-build clean.
+
+**Not checked.** Either front end; the borg. `wild_magic()`'s roll
+itself is the expression it always was and has no test of its own: a roll of
+0 falls to the default and lays the curse, as Zangband's does. The breaker's
+scatter radius of 4 has no test either; with `PROJECT_THRU` the beam runs to
+the first wall whatever grid it aimed at, so the radius only changes the
+spread of directions.

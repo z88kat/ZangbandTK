@@ -31,6 +31,24 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+29 November 2026 — the wall breaker, twice more
+===============================================
+
+Porting the curse brought in Zangband's ``wall_breaker()``, and it has two
+other callers: a Chaos spell that fails and rolls 16 or 17, and the first
+Tower in Trump's deck. When those were built there was nothing to port it
+onto, so both used a ball of radius 1 that turned every wall next to you to
+mud. Now the real one is here, and Steven said to switch them over.
+
+The difference shows up well in a test. Sealed into a single floor grid, the
+ball took all eight walls every time. The breaker takes one most of the time,
+because it's usually one beam, and in a room two grids deep it reaches walls
+the ball couldn't. Wild magic had never had a test at all, so its roll is
+split off from its switch now, as the curse's is, and a test can name a band.
+The one result that came in under its estimate was the burst of beams, a
+little low every run. A later beam can go through a hole an earlier one made
+and break a wall further out, and then only one of the eight walls has gone.
+
 28 November 2026 — the curse, from the source
 =============================================
 

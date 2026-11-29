@@ -952,6 +952,7 @@ set(ANGBAND_TEST_CASE_SOURCES
     effects/workings.c
     effects/earthquake.c
     effects/info.c
+    effects/wall-breaker.c
     game/basic.c
     game/carry.c
     game/generations.c

@@ -3119,7 +3119,7 @@ bool effect_handler_SHUFFLE(effect_handler_context_t *context)
 		effect_simple(EF_TELEPORT, me, "200", 0, 0, 0, 0, 0, NULL);
 	} else if (die < 60) {
 		msg("It's the Tower.");
-		effect_simple(EF_SPHERE, me, "0", PROJ_KILL_WALL, 1, 0, 0, 0, NULL);
+		wall_breaker(player);
 	} else if (die < 72) {
 		msg("It's Temperance.");
 		effect_simple(EF_TOUCH_AWARE, me, format("%d", player->lev),
@@ -4611,8 +4611,12 @@ static bool curse_calls(int effect, const char *dice, int type, int boost)
  * not underfoot -- a chance that shrinks as the character's level grows.
  * Otherwise an earthquake of radius 1 seven times in ten, and the rest of the
  * time 5d3 beams at once.
+ *
+ * Zangband calls it from three places, and so does this: the curse's case 34,
+ * the Chaos miscast's 16 and 17 (`wild_magic()`), and the Tower drawn from
+ * Trump's deck (DEC-173).
  */
-static void wall_breaker(struct player *p)
+void wall_breaker(struct player *p)
 {
 	int flg = PROJECT_BEAM | PROJECT_THRU | PROJECT_GRID | PROJECT_ITEM
 		| PROJECT_KILL;

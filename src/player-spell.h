@@ -58,6 +58,7 @@ int spell_realm_index(const struct player *p,
 					  const struct class_spell *spell);
 void death_miscast(struct player *p, int idx, int book);
 void wild_magic(struct player *p, int idx);
+void wild_magic_band(struct player *p, int idx, int roll);
 
 /** What a failed cast does beyond failing. */
 enum spell_backfire {

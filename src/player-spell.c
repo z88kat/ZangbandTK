@@ -836,10 +836,10 @@ int spell_realm_index(const struct player *p,
  * and Foul Curse at the bottom.
  *
  * The bands are Zangband's, boundary for boundary. What changed is what sits
- * in two of them, and only where 4.2 has no counterpart:
- *
- * - `summon_cyber()` calls a Cyberdemon; the nearest here is a greater demon.
- * - `wall_breaker()` smashes walls near you, which is a KILL_WALL sphere.
+ * in one of them, where 4.2 has no counterpart: `summon_cyber()` calls a
+ * Cyberdemon, and the nearest here is a greater demon. `wall_breaker()` was a
+ * KILL_WALL sphere until 3.146.0, when the curse's port of it (DEC-172) took
+ * its place here too (DEC-173).
  *
  * Zangband's six *bizarre* summon groups were a third until 3.127.0, and the
  * first summoning band called eight ordinary monsters for want of them. They
@@ -853,11 +853,19 @@ int spell_realm_index(const struct player *p,
  */
 void wild_magic(struct player *p, int idx)
 {
+	wild_magic_band(p, idx, (idx > 0 ? randint0(idx) : 0) + randint0(9));
+}
+
+/**
+ * One roll of wild magic's table, for a spell `idx` deep in its realm: the
+ * switch `wild_magic()` rolls into, exported so the tests can name the band.
+ */
+void wild_magic_band(struct player *p, int idx, int roll)
+{
 	static const char *const bizarre[] = {
 		"BIZARRE_MOLD", "BIZARRE_BAT", "BIZARRE_QUYLTHULG",
 		"BIZARRE_VORTEX", "BIZARRE_COINS", "BIZARRE_MIMIC",
 	};
-	int roll = (idx > 0 ? randint0(idx) : 0) + randint0(9);
 	int i, type;
 
 	switch (roll) {
@@ -896,8 +904,7 @@ void wild_magic(struct player *p, int idx)
 			break;
 
 		case 16: case 17:
-			effect_simple(EF_SPHERE, source_player(), "0", PROJ_KILL_WALL, 1,
-						  0, 0, 0, NULL);
+			wall_breaker(p);
 			break;
 
 		case 18:

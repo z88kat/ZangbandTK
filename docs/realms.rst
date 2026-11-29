@@ -368,7 +368,7 @@ eight. See :ref:`books-short`.
    Devil a demon, and the Hanged Man lays the Ancient Curse; the Fool drains
    your intelligence and wisdom, and the Wheel of Fortune is the wild magic of
    a failed Chaos spell. Higher up are teleports, a blessing, the Tower that
-   breaks the walls around you or shakes the ground, Temperance that puts
+   breaks a wall near you or shakes the ground, Temperance that puts
    what's next to you to sleep, a creature drawn as a friend, the Lovers'
    charm and the Hermit's wall of granite behind you. At the top are
    Judgement, which rerolls your hit points, tells you your life rating and
