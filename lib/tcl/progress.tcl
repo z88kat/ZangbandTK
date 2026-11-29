@@ -135,7 +135,9 @@ proc progress_hp_colour {state} {
 # what the column has in order, and the minimap above asks for most of it, so
 # the strip came last and short -- the experience row cut off until the sash
 # was dragged.  So the sash is placed once the layout is real, and the minimap
-# gives way; after that it is wherever the player puts it.
+# gives way; after that it is wherever the player puts it.  Which is also where
+# it starts, when there is a layout kept from last time (layout.tcl): then the
+# sash is already the player's, and this leaves it alone.
 proc progress_fit {} {
     set f [progress_frame]
     set side .pw.top.side
@@ -152,7 +154,7 @@ proc progress_fit {} {
 
 progress_build
 progress_refresh
-after idle progress_fit
+if {!$layout(restored)} { after idle progress_fit }
 
 foreach event {HP MANA EXPERIENCE PLAYERLEVEL STATUS REFRESH
         ENTER_GAME LEAVE_BIRTH ENTER_WORLD} {

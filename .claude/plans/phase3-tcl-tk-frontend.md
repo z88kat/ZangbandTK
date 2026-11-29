@@ -2421,7 +2421,8 @@ _What follows from it:_
 - **Layouts are saved automatically**, as `AutoSave Positions` already did by default. The
   explicit form is **named layouts** the player can switch between, which beats one
   `Save Window Positions` menu item and is the same 317 lines' worth of concept applied to
-  sashes.
+  sashes. *(Not built until 3.146.1, 29 November 2026: `lib/tcl/layout.tcl` keeps the main
+  window's size and every sash in `tk-settings.txt`. Named layouts are still not built.)*
 - **A hidden pane folds into its neighbour rather than vanishing** — the original's own
   precedent, from the 2.4.0r5 change log: _"When the Message Window is closed, it is
   integrated into the top of the Main Window."_
@@ -2492,7 +2493,8 @@ _What follows from it:_
   and the Hall of Fame wherever they land: all windows, none of them panes.
 
 _What it does not change:_ the five panes stay panes, detaching them is still post-T7 and
-still optional, and the main window still saves its sash positions.
+still optional, and the main window still saves its sash positions. *(It didn't, until
+3.146.1.)*
 
 **Superseded by decision 18, below, and since removed. Kept as it was decided.**
 

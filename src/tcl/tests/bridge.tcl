@@ -300,6 +300,59 @@ check "the layout built five panes, four of them terms" {
 		[winfo class .pw.bottom.choice.t]
 } "4 5 Text"
 
+# The layout is kept (lib/tcl/layout.tcl).  The runner's user folder is new,
+# so this session started with nothing to put back; the second session the
+# runner starts finds what finish leaves behind.
+check "a first start has no layout to put back" {set ::layout(restored)} 0
+
+check "a divider moved is kept, with the window's size" {
+	set was [.pw.bottom sashpos 0]
+	.pw.bottom sashpos 0 [expr {$was - 40}]
+	update idletasks
+	layout_save
+	settings_load
+	set kept [settings_get layout,main {}]
+	list [expr {[lindex [dict get $kept .pw.bottom] 0] == $was - 40}] \
+		[expr {[dict get $kept size] eq [list [winfo width .] [winfo height .]]}] \
+		[llength [dict get $kept .pw.bottom]] [llength [dict get $kept .pw]]
+} "1 1 2 1"
+
+check "a kept layout is put back, the window and then the dividers" {
+	set kept [settings_get layout,main {}]
+	set want [lindex [dict get $kept .pw.bottom] 0]
+	lassign [dict get $kept size] w h
+	.pw.bottom sashpos 0 [expr {$want + 60}]
+	wm geometry . [expr {$w - 20}]x[expr {$h - 20}]
+	update
+	set moved [list [winfo width .] [.pw.bottom sashpos 0]]
+	set r [layout_restore]
+	list [expr {$moved ne [list $w $want]}] $r \
+		[expr {[.pw.bottom sashpos 0] == $want}] \
+		[expr {[list [winfo width .] [winfo height .]] eq [list $w $h]}]
+} "1 1 1 1"
+
+check "a drag is saved when it stops, not as it goes" {
+	after cancel $::layout(pending)
+	set ::layout(pending) ""
+	.pw.bottom sashpos 0 [expr {[.pw.bottom sashpos 0] - 10}]
+	update
+	set r [expr {$::layout(pending) ne ""}]
+	layout_restore
+	set r
+} 1
+
+check "a layout for other panes is passed over, and so is one that is not a layout" {
+	set saved [settings_get layout,main {}]
+	set was [.pw.bottom sashpos 0]
+	settings_set layout,main [dict replace $saved .pw.bottom {5 10 15}]
+	set r1 [layout_restore]
+	set now [.pw.bottom sashpos 0]
+	settings_set layout,main {not a layout at all}
+	set r2 [layout_restore]
+	settings_set layout,main $saved
+	list $r1 [expr {$now == $was}] $r2
+} "1 1 0"
+
 # --- pointing at the map, before there is a map -------------------------------
 
 check "pointing at the map says nothing before there is a character" {
@@ -3260,8 +3313,30 @@ proc death_pass_tomb {} {
 	tomb_act n
 }
 
+# A layout of the session's own for the runner's second session to find: every
+# divider twenty pixels up or left of where it is, and the window ten smaller.
+# The Progress strip's divider is among them, so it is not where the strip
+# would put it on a first start, which the second session can tell apart.
+proc leave_a_layout {} {
+	lassign [list [winfo width .] [winfo height .]] w h
+	wm geometry . [expr {$w - 10}]x[expr {$h - 10}]
+	update
+	foreach pw $::layout(panes) {
+		for {set i 0} {$i < [llength [$pw panes]] - 1} {incr i} {
+			set at [$pw sashpos $i]
+			if {$at > 60} { $pw sashpos $i [expr {$at - 20}] }
+		}
+		update idletasks
+	}
+	layout_save
+}
+
 proc finish {} {
 	global failures log
+	if {[catch leave_a_layout err]} {
+		say "FAIL leaving a layout for the second session: $err"
+		incr failures
+	}
 	set f [open $::env(ZANGBAND_TCL_RESULT) w]
 	puts $f $failures
 	foreach line $log { puts $f $line }

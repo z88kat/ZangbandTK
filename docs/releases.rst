@@ -107,6 +107,16 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+The Tk window keeps its layout — 29 November 2026
+-------------------------------------------------
+
+- **3.146.1.** **The Tk front end remembers how you've laid out its window.**
+  Where you drag the dividers between the panes, and how big you make the
+  window, come back the next time you start the game. They're saved half a
+  second after you stop dragging, and when you close the window. Where the
+  window sits on the screen isn't kept, so a monitor you've since unplugged
+  can't leave it out of sight.
+
 The wall breaker — 29 November 2026
 -----------------------------------
 

@@ -68,9 +68,9 @@ if {[tk windowingsystem] eq "x11"} {
 # Without ::tk::mac::Quit, Tk's own Quit ends the process outright and nothing
 # is saved.  Only on a Mac: the ::tk::mac namespace exists nowhere else, and
 # defining a procedure in it stops this file on Windows and X11.
-wm protocol . WM_DELETE_WINDOW { angband_quit }
+wm protocol . WM_DELETE_WINDOW { layout_flush; angband_quit }
 if {[tk windowingsystem] eq "aqua"} {
-    proc ::tk::mac::Quit {} { angband_quit }
+    proc ::tk::mac::Quit {} { layout_flush; angband_quit }
 }
 
 # Tk's classic look, in every window: decision 18 in the Phase 3 plan.
@@ -243,6 +243,10 @@ wm minsize . [expr {80 * $angband(cellw)}] \
 # reports 1x1, and every term would come out one cell wide.
 update idletasks
 update
+
+# And then as the player last left it, window and panes (layout.tcl).
+source [file join [file dirname [info script]] layout.tcl]
+set layout(restored) [layout_restore]
 
 # The contract with main-tcl.c: one {canvas role} pair per term, the map first.
 #

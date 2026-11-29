@@ -36,6 +36,7 @@ fi
 TMP=${TMPDIR:-/tmp}
 TMP=${TMP%/}
 RESULT=$(mktemp "$TMP/zangband-bridge.XXXXXX")
+RESULT2=$(mktemp "$TMP/zangband-restart.XXXXXX")
 # A save directory of its own, and a name in it nobody plays.  The later passes
 # make a character, and without these the game would load whatever the
 # player's own default savefile holds -- and could write it back.  And -c, so
@@ -43,8 +44,9 @@ RESULT=$(mktemp "$TMP/zangband-bridge.XXXXXX")
 # goes back to it after the last pass's New Game.  The user folder is its own
 # too, for the front end's settings, which the Tips window writes.
 SAVE=$(mktemp -d "$TMP/zangband-bridge-save.XXXXXX")
-trap 'rm -f "$RESULT"; rm -rf "$SAVE"' EXIT
+trap 'rm -f "$RESULT" "$RESULT2"; rm -rf "$SAVE"' EXIT
 : > "$RESULT"
+: > "$RESULT2"
 
 # A path for the game: on Windows, run from MSYS2, a Windows one, with the
 # forward slashes Tcl itself writes, so the two compare equal.  MSYS2
@@ -58,43 +60,55 @@ native() {
 	fi
 }
 
+# One session of the game with the front end, sourcing a script and leaving
+# its report in a file: the script's name, then the file's.
+#
 # A watchdog, because a front end that fails to start does not fail: it sits
 # there with no window and waits.  macOS has no timeout(1), so this is the
 # shell doing it by hand.
-ZANGBAND_TCL_SCRIPT=$(native "$ROOT/src/tcl/tests/bridge.tcl") \
-ZANGBAND_TCL_RESULT=$(native "$RESULT") \
-	"$GAME" -mtcl -dsave="$(native "$SAVE")" -duser="$(native "$SAVE/user")" \
-	-c -uBridge &
-GAME_PID=$!
+session() {
+	ZANGBAND_TCL_SCRIPT=$(native "$ROOT/src/tcl/tests/$1") \
+	ZANGBAND_TCL_RESULT=$(native "$2") \
+		"$GAME" -mtcl -dsave="$(native "$SAVE")" -duser="$(native "$SAVE/user")" \
+		-c -uBridge &
+	GAME_PID=$!
 
-WAITED=0
-while kill -0 "$GAME_PID" 2>/dev/null; do
-	if [ "$WAITED" -ge 60 ]; then
-		echo "==> The session did not finish within a minute; killing it." >&2
-		kill -9 "$GAME_PID" 2>/dev/null || true
-		break
+	WAITED=0
+	while kill -0 "$GAME_PID" 2>/dev/null; do
+		if [ "$WAITED" -ge 60 ]; then
+			echo "==> The session did not finish within a minute; killing it." >&2
+			kill -9 "$GAME_PID" 2>/dev/null || true
+			break
+		fi
+		sleep 1
+		WAITED=$((WAITED + 1))
+	done
+
+	wait "$GAME_PID" 2>/dev/null || true
+
+	if [ ! -s "$2" ]; then
+		echo "==> $1 did not run to the end." >&2
+		echo "The front end failed before sourcing it, or it died part-way." >&2
+		exit 1
 	fi
-	sleep 1
-	WAITED=$((WAITED + 1))
-done
 
-wait "$GAME_PID" 2>/dev/null || true
+	# The first line is the count; the rest is the report.  It comes back
+	# through the file rather than stdout because Tk closes stdout when it is
+	# not a terminal, which is most of the ways this will ever be run.
+	sed 1d "$2"
 
-if [ ! -s "$RESULT" ]; then
-	echo "==> The script did not run to the end." >&2
-	echo "The front end failed before sourcing it, or it died part-way." >&2
-	exit 1
-fi
+	FAILED=$(head -1 "$2")
+	if [ "$FAILED" != "0" ]; then
+		echo "==> $FAILED check(s) in $1 failed." >&2
+		exit 1
+	fi
+}
 
-# The first line is the count; the rest is the report.  It comes back through
-# the file rather than stdout because Tk closes stdout when it is not a
-# terminal, which is most of the ways this will ever be run.
-sed 1d "$RESULT"
+session bridge.tcl "$RESULT"
 
-FAILED=$(head -1 "$RESULT")
-if [ "$FAILED" != "0" ]; then
-	echo "==> $FAILED bridge check(s) failed." >&2
-	exit 1
-fi
+# And the game started again in the user folder the first session left, for
+# what only a second start can show: that the window and its panes come back
+# as they were left.
+session restart.tcl "$RESULT2"
 
 echo "==> Bridge checks passed."

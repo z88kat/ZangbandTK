@@ -558,7 +558,9 @@ Tcl/Tk
 ~~~~~~
 
 The Tcl/Tk front end, ``ZangbandTK.app``, keeps the map and its panes in one
-window.  Drag the dividers between the panes to change their sizes.  F1 in any
+window.  Drag the dividers between the panes to change their sizes.  Where you
+leave them, and the size of the window, are kept for the next session in
+``tk-settings.txt``, though not where the window sits on the screen.  F1 in any
 window opens this manual where it covers that window; from the main window,
 that's Playing the Game.
 

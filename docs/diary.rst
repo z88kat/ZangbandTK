@@ -31,6 +31,32 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+29 November 2026 — the panes stay where you put them
+====================================================
+
+Steven reported that the pane sizes weren't saved. They never had been. The
+Tk plan decided in September that layouts would save themselves, the way the
+original's AutoSave Positions did, and said again later that the main window
+"still saves its sash positions". Nothing did. Every start built the panes at
+the sizes they ask for, and that was that.
+
+The fix is a dozen lines of saving and a careful order of putting back. A
+divider's position is pixels inside a window of some size, so the window's
+size has to be kept with it, and it has to be put back first and allowed to
+settle completely. A paned window that grows shares the difference out by
+weight, so any divider placed before the window finished growing gets moved
+again. Then the dividers go back outermost first, because an inner pane's size
+is wherever its outer divider left it. And the Progress strip fits its own
+divider on a first start, which would undo the one being put back, so it now
+leaves the divider alone when there is one to put back.
+
+The bridge test now starts the game twice. The first session leaves every
+divider twenty pixels off where it was, and the second checks they all came
+back, the strip's included. On this Mac the first session also failed at the
+Birth window, timing out after the character was confirmed, and the scripts
+from before the change fail the same way, so that one isn't this. CI's macOS
+runner passes it.
+
 29 November 2026 — the wall breaker, twice more
 ===============================================
 

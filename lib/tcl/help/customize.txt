@@ -582,7 +582,9 @@ T	h3	Tcl/Tk
 T	h3	\n
 T	p0	The Tcl/Tk front end, 
 T	p0 code	ZangbandTK.app
-T	p0	, keeps the map and its panes in one window. Drag the dividers between the panes to change their sizes. F1 in any window opens this manual where it covers that window; from the main window, that’s Playing the Game.
+T	p0	, keeps the map and its panes in one window. Drag the dividers between the panes to change their sizes. Where you leave them, and the size of the window, are kept for the next session in 
+T	p0 code	tk-settings.txt
+T	p0	, though not where the window sits on the screen. F1 in any window opens this manual where it covers that window; from the main window, that’s Playing the Game.
 T	p0	\n
 T	p0	Point at the map and the line under it says what’s there, in the look command’s words: 
 T	p0 em	You see a Kobold (unhurt, asleep)
