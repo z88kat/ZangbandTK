@@ -373,6 +373,21 @@ proc flags_refresh {have} {
     flags_redraw
 }
 
+# A new tile set, or the icons turned on or off: the columns' headings show an
+# item's tile, so read the columns again and draw them.
+bind . <<TilesChanged>> {+ flags_tiles_changed }
+
+proc flags_tiles_changed {} {
+    global flags character
+    if {![winfo exists [flags_canvas body]]} return
+    # The pictures the headings hold are gone, so another page's turn to show
+    # draws them again when the Flags page comes back.
+    if {$character(page) ne "flags"} { set flags(sig) "" ; return }
+    set flags(data) [flags_fetch]
+    set flags(sig) $flags(data)
+    flags_redraw_soon
+}
+
 proc flags_redraw_soon {} {
     global flags
     if {[info exists flags(redrawafter)]} { after cancel $flags(redrawafter) }
@@ -540,10 +555,17 @@ proc flags_draw_head {c cols} {
             }
             default {
                 set col [lindex $cols $i]
-                lassign $col slot part glyph colour sname fname runes
+                lassign $col slot part glyph colour sname fname runes curses tile
                 lassign [flags_slot_info $part] short long symbol
                 if {$glyph ne ""} {
-                    $c create text $cx $mid -text $glyph -fill $colour -font $mono
+                    # The item's tile, inside the box's outline, or its letter.
+                    set img [icon_image $tile [icon_fit [expr {2 * $half - 2}]]]
+                    if {$img ne ""} {
+                        $c create image $cx $mid -image $img -anchor center
+                    } else {
+                        $c create text $cx $mid -text $glyph -fill $colour \
+                            -font $mono
+                    }
                     if {!$runes} {
                         # Runes not learned: say so on the heading, so the
                         # cause of a column of ? is visible before the rows.

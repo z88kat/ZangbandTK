@@ -234,6 +234,7 @@ proc items_build_slots {rows} {
     }
     set gap $items(doll,gap)
     set well [ui_scaled $items(doll,well)]
+    set items(wellpx) $well
     set rowh [ui_scaled $items(doll,row)]
     set leader $items(doll,leader)
     # Never shorter than the figure, which is pixel art and does not scale.
@@ -275,6 +276,8 @@ proc items_build_slots {rows} {
                 -tags [list slot s$slot]
             $c create text [expr {($x1 + $x2) / 2}] $cy -anchor center \
                 -font [uifont Courier 18 bold] -tags [list slot s$slot g$slot]
+            $c create image [expr {($x1 + $x2) / 2}] $cy -anchor center \
+                -tags [list slot s$slot i$slot]
             $c create text $lx $cy -anchor $anchor -font [uifont 12] \
                 -fill #c0c0c0 -tags [list slot s$slot l$slot]
             set items(well,$slot) [list $x1 $y1 $x2 $y2]
@@ -312,15 +315,22 @@ proc items_refresh_slots {} {
 
     set c [items_doll_canvas]
     set worn 0
+    # A well's icon leaves its outline and a pixel inside it clear.
+    set size [icon_fit [expr {$items(wellpx) - 4}]]
     foreach row $rows {
-        lassign $row slot label name mention number weight glyph type part colour
+        lassign $row slot label name mention number weight glyph type part \
+            colour tile
         incr worn $weight
 
         $c itemconfigure l$slot -text [expr {[info exists items(label,$type)]
             ? $items(label,$type) : [string totitle $part]}]
+        set img [expr {$name eq "" ? "" : [icon_image $tile $size]}]
+        $c itemconfigure i$slot -image $img
         if {$name eq ""} {
             $c itemconfigure g$slot -fill #3a3a3a -text [expr {
                 [info exists items(slotglyph,$type)] ? $items(slotglyph,$type) : "."}]
+        } elseif {$img ne ""} {
+            $c itemconfigure g$slot -text ""
         } else {
             $c itemconfigure g$slot -text $glyph \
                 -fill [expr {$colour ne "" ? $colour : "white"}]
@@ -352,14 +362,23 @@ proc items_refresh_pack {} {
     if {$have && ![llength $rows]} {
         $t insert end "Your pack is empty." empty
     }
+    set size [items_pack_icon]
     foreach row $rows {
-        lassign $row index label name mention number weight glyph type part colour
+        lassign $row index label name mention number weight glyph type part \
+            colour tile
         incr carried $weight
         if {$colour eq ""} { set colour white }
         $t tag configure fg$colour -foreground $colour
         $t tag raise fg$colour
-        $t insert end "$label)\t" {} " $glyph " [list glyph fg$colour] \
-            "\t$name\t[items_weight $weight] lb\n" {}
+        set img [icon_image $tile $size]
+        if {$img ne ""} {
+            $t insert end "$label)\t" {}
+            $t image create end -image $img -align center
+            $t insert end "\t$name\t[items_weight $weight] lb\n" {}
+        } else {
+            $t insert end "$label)\t" {} " $glyph " [list glyph fg$colour] \
+                "\t$name\t[items_weight $weight] lb\n" {}
+        }
     }
     $t tag raise glyph
     $t configure -state disabled
@@ -376,14 +395,31 @@ proc items_refresh_pack {} {
 # Measured in the window text's own font, so measured again when it changes.
 bind . <<WindowTextChanged>> {+ items_pack_tabs }
 
+# The icons are as tall as the text, and the tile set's: drawn again for either.
+bind . <<WindowTextChanged>> {+ if {[winfo exists .items]} items_refresh }
+bind . <<TilesChanged>> {+
+    if {[winfo exists .items]} {
+        items_pack_tabs
+        items_refresh
+    }
+}
+
 proc items_pack_tabs {} {
     set t [items_pack_text]
     if {![winfo exists $t]} return
     set cw [font measure [uifont Courier 12] 0]
     set inset [expr {2 * ([$t cget -padx] + [$t cget -borderwidth]
         + [$t cget -highlightthickness]) + 4}]
-    set right [expr {max(12 * $cw, [winfo width $t] - $inset)}]
-    $t configure -tabs [list [expr {3 * $cw}] [expr {7 * $cw}] $right right]
+    # The name starts after the symbol's black cell, three characters wide and
+    # a space either side -- or after the icon, which can be wider.
+    set name [expr {3 * $cw + max(4 * $cw, [items_pack_icon] + $cw)}]
+    set right [expr {max($name + 5 * $cw, [winfo width $t] - $inset)}]
+    $t configure -tabs [list [expr {3 * $cw}] $name $right right]
+}
+
+# The pack's icons: as tall as its text, or the tile set's own size if bigger.
+proc items_pack_icon {} {
+    icon_row [font metrics [uifont Courier 12] -linespace]
 }
 
 proc items_refresh_burden {} {
@@ -755,7 +791,7 @@ proc items_motion {X Y} {
     if {!$started} {
         if {abs($X - $x0) < 4 && abs($Y - $y0) < 4} return
         set row [items_row $view $index]
-        items_ghost_show [lindex $row 6] [lindex $row 9]
+        items_ghost_show [lindex $row 6] [lindex $row 9] [lindex $row 10]
         lset items(drag) 4 1
     }
 
@@ -889,13 +925,17 @@ proc items_cursor {w cursor} {
 # one of those is never drawn while the game's event loop is the one running,
 # and the ghost came out as an empty white shape.  Inside the window is also
 # the only place a drop can land.
-proc items_ghost_show {glyph colour} {
+proc items_ghost_show {glyph colour {tile {}}} {
+    global items
     set g .items.f.ghost
     if {![winfo exists $g]} {
         label $g -font [uifont Courier 18 bold] -background black -padx 8 -pady 2 \
             -relief raised -borderwidth 1
     }
-    $g configure -text $glyph \
+    # The icon the doll's wells show, when they show icons.
+    set img [icon_image $tile [icon_fit [expr {[info exists items(wellpx)]
+        ? $items(wellpx) - 4 : 32}]]]
+    $g configure -text $glyph -image $img -padx [expr {$img eq "" ? 8 : 2}] \
         -foreground [expr {$colour ne "" ? $colour : "white"}]
 }
 

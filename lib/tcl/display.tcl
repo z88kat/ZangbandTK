@@ -134,6 +134,7 @@ set display(uibase) 13
 set display(uisize) 13
 set display(uirange) {9 24}
 set display(uistyles) {}
+set display(uirowmin) {}
 
 # A size as it is at the current setting, from the size it is at 13.
 proc ui_scaled {size} {
@@ -210,9 +211,26 @@ proc uifont {args} {
 # whenever the size changes.
 proc ui_treeview {style font args} {
     global display
-    ttk::style configure $style -font $font \
-        -rowheight [expr {[font metrics $font -linespace] + 6}] {*}$args
+    ttk::style configure $style -font $font {*}$args
     dict set display(uistyles) $style $font
+    ui_treeview_rows $style
+}
+
+# A style's rows: tall enough for its text, and for whatever else a window puts
+# in them, which says so with ui_treeview_min -- the shops' icons.
+proc ui_treeview_rows {style} {
+    global display
+    set font [dict get $display(uistyles) $style]
+    set min [expr {[dict exists $display(uirowmin) $style]
+        ? [dict get $display(uirowmin) $style] : 0}]
+    ttk::style configure $style \
+        -rowheight [expr {max([font metrics $font -linespace] + 6, $min)}]
+}
+
+proc ui_treeview_min {style px} {
+    global display
+    dict set display(uirowmin) $style $px
+    ui_treeview_rows $style
 }
 
 # Change the size of the windows' text, and keep it.
@@ -247,8 +265,7 @@ proc display_uisize_apply {size} {
         font configure $f -size [expr {$was < 0 ? -$now : $now}]
     }
     dict for {style font} $display(uistyles) {
-        ttk::style configure $style \
-            -rowheight [expr {[font metrics $font -linespace] + 6}]
+        ui_treeview_rows $style
     }
 }
 
@@ -276,6 +293,100 @@ proc display_tilescale {n} {
 proc display_tilescale_default {} {
     if {[catch {::tk::ScalingPct} pct]} { return 1 }
     return [expr {max(1, min(4, ($pct + 50) / 100))}]
+}
+
+# --- icons in the item lists ---------------------------------------------------------
+#
+# The original's "Show icons in inventory/store list": wherever a window names
+# an item -- the pack, the paper doll, the item prompt, the shops and the home,
+# the Flags window's columns, the Knowledge window -- it shows the item's tile
+# where it showed its letter.  On unless turned off, and only with a tile set:
+# in letters every list keeps its letter.
+#
+# A row from the game carries the tile as {attr char}, the pair the map draws
+# the item with (tile_obj in main-tcl.c), and icon_image makes the picture.
+# Each picture is made once for each tile, size and ground, and all of them are
+# forgotten when the tile set changes, when the windows draw theirs again.
+
+proc display_icons_on {} {
+    set v [settings_get display,itemicons 1]
+    expr {[string is boolean -strict $v] ? !!$v : 1}
+}
+
+# The set's tiles' longer side, or 0 when the windows are to show letters: the
+# option off, or no tile set.
+proc icon_cell {} {
+    if {![display_icons_on]} { return 0 }
+    if {[catch {angband_tile size} cell] || [llength $cell] != 2} { return 0 }
+    return [tcl::mathfunc::max {*}$cell]
+}
+
+# The size to draw a tile at in a space `fit` pixels square, along its longer
+# side: the largest whole multiple of the set's own size that fits, or, where
+# not even one does, the largest whole fraction of it.  Whole steps because the
+# sheets are pixel art, and a tile scaled by 1.3 is a smudge.
+proc icon_fit {fit} {
+    set n [icon_cell]
+    expr {$n > 0 ? [icon_step $n $fit] : 0}
+}
+
+proc icon_step {n fit} {
+    if {$fit >= $n} { return [expr {$n * ($fit / $n)}] }
+    return [expr {max(1, $n / (($n + $fit - 1) / $fit))}]
+}
+
+# The size for a list's rows, whose text is `line` pixels tall: never smaller
+# than the set's own tiles, as the original's rows grew to fit them, and grown
+# by whole steps with the text.
+proc icon_row {line} {
+    set n [icon_cell]
+    expr {$n > 0 ? [icon_step $n [expr {max($line, $n)}]] : 0}
+}
+
+# The picture of a tile at a size, laid over `ground`, or "" -- for a row with
+# no tile, at size 0, or when the game is drawing letters -- so that a window
+# shows the letter instead.
+proc icon_image {tile size {ground black}} {
+    global display
+    if {$size <= 0 || [llength $tile] != 2} { return "" }
+    set key "$tile,$size,$ground"
+    if {[info exists display(icon,$key)]} { return $display(icon,$key) }
+    set img [image create photo]
+    set hex [expr {$ground eq "" ? "" : [display_hex $ground]}]
+    if {[catch {angband_tile icon $tile $img $size $hex} ok] || !$ok} {
+        image delete $img
+        return ""
+    }
+    set display(icon,$key) $img
+    return $img
+}
+
+# A colour by name or #rgb, as the #rrggbb angband_tile wants.
+proc display_hex {colour} {
+    lassign [winfo rgb . $colour] r g b
+    format "#%02x%02x%02x" [expr {$r >> 8}] [expr {$g >> 8}] [expr {$b >> 8}]
+}
+
+proc icon_forget {} {
+    global display
+    foreach key [array names display icon,*] {
+        catch {image delete $display($key)}
+        unset display($key)
+    }
+}
+
+# The tile set's own windows' event, which every window with icons follows.
+# Forgotten first: this binding is made before any window's, and Tk runs a
+# tag's bindings in the order they were added.
+bind . <<TilesChanged>> {+ icon_forget }
+
+proc display_icons_chosen {} {
+    global display options
+    settings_set display,itemicons $display(icons)
+    set options(msg) [expr {$display(icons)
+        ? "The item lists show the items' tiles."
+        : "The item lists show the items' letters."}]
+    event generate . <<TilesChanged>> -when tail
 }
 
 # --- colours -------------------------------------------------------------------------
@@ -438,6 +549,10 @@ proc display_defaults {} {
     catch {display_uisize $display(uibase)}
     catch {display_tilescale [display_tilescale_default]}
     catch {display_palette game}
+    if {![display_icons_on]} {
+        settings_set display,itemicons 1
+        event generate . <<TilesChanged>> -when tail
+    }
     if {[angband_tileset] != 7} { angband_choose_tileset 7 }
     display_page_refresh
 }
@@ -561,6 +676,18 @@ proc display_page {p} {
     grid $c.note -row 2 -column 0 -columnspan $i -sticky w -pady {6 0}
     bind $c.swatches <Configure> display_swatches
 
+    # In this column, which has room to spare: under the tile sets it made the
+    # page, and so the whole Options window, taller.
+    ttk::labelframe $right.lists -text "Item lists" -padding 8
+    pack $right.lists -fill x -pady {10 0}
+    ttk::checkbutton $right.lists.icons -text "Show icons in item lists" \
+        -variable display(icons) -command display_icons_chosen
+    ttk::label $right.lists.note -wraplength 380 -justify left \
+        -font [uifont 11] -text "Each item's tile where the windows show its\
+            letter: the pack, the paper doll, the shops and the Choice pane."
+    pack $right.lists.icons -anchor w
+    pack $right.lists.note -anchor w -pady {4 0}
+
     ttk::button $p.defaults -text "Display Defaults" -command display_defaults
     grid $p.defaults -row 1 -column 0 -columnspan 2 -sticky w -pady {12 0}
 
@@ -577,6 +704,7 @@ proc display_page_refresh {} {
     set display(size,windows) $display(uisize)
     set angband(tileset) [angband_tileset]
     set display(iso) [angband_iso]
+    set display(icons) [display_icons_on]
     display_swatches
 }
 

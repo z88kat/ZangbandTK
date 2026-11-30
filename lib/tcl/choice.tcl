@@ -119,14 +119,23 @@ proc choice_refresh {} {
             }
         }
         default {
+            # The item's tile where it has one, as tall as the pane's text or
+            # as the tile set's own, whichever is the more.
+            set size [icon_row [font metrics panefont -linespace]]
             foreach row $rows {
-                lassign $row n view label name weight glyph gcolour ncolour
+                lassign $row n view label name weight glyph gcolour ncolour tile
                 foreach c [list $gcolour $ncolour] {
                     if {$c ne ""} { $t tag configure fg$c -foreground $c }
                 }
                 set where [expr {$open && $view ne "inventory" ? "  ($view)" : ""}]
-                $t insert end "$label) " label " $glyph " [list glyph fg$gcolour] \
-                    " $name" fg$ncolour $where hint \
+                set img [icon_image $tile $size]
+                $t insert end "$label) " label
+                if {$img ne ""} {
+                    $t image create end -image $img -align center -padx 1
+                } else {
+                    $t insert end " $glyph " [list glyph fg$gcolour]
+                }
+                $t insert end " $name" fg$ncolour $where hint \
                     "\t[choice_weight $weight] lb\n" weight
                 lappend choicepane(valid) 1
             }
@@ -367,3 +376,7 @@ choice_refresh
 foreach event {CHOOSE INVENTORY EQUIPMENT ENTER_GAME LEAVE_BIRTH ENTER_WORLD} {
     bind . <<Angband_$event>> {+ refresh_soon choice_refresh }
 }
+# And drawn again for a new tile set, the icons turned on or off, or a new
+# font for the panes, whose text the icons are sized to.
+bind . <<TilesChanged>> {+ choice_refresh }
+bind . <<FontsChanged>> {+ choice_refresh }

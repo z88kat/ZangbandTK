@@ -299,6 +299,7 @@ proc knowledge_show {} {
         set knowledge(name) ""
         set knowledge(kind) ""
         $w.body.detail.head.glyph itemconfigure glyph -text ""
+        $w.body.detail.head.glyph itemconfigure tile -image ""
         grid remove $w.body.detail.head.glyph
         foreach {field label} $knowledge(fields,$key) {
             set knowledge(v,$field) "—"
@@ -326,7 +327,13 @@ proc knowledge_show {} {
     # would look like one that failed to draw.
     set g $w.body.detail.head.glyph
     if {[dict exists $info glyph]} {
-        $g itemconfigure glyph -text [dict get $info glyph] \
+        # An object's tile, where the windows show icons, and its letter
+        # otherwise.  Monsters and places keep their letters: the icons are
+        # the item lists'.
+        set img [expr {[dict exists $info tile]
+            ? [icon_image [dict get $info tile] [icon_fit 36]] : ""}]
+        $g itemconfigure tile -image $img
+        $g itemconfigure glyph -text [expr {$img eq "" ? [dict get $info glyph] : ""}] \
             -fill [dict get $info colour]
         grid $g
     } else {
@@ -657,6 +664,7 @@ proc knowledge_window {} {
         -relief sunken -borderwidth 2 -highlightthickness 0
     $h.glyph create text 22 22 -tags glyph -anchor center \
         -font [uifont Courier 20 bold]
+    $h.glyph create image 22 22 -tags tile -anchor center
     ttk::label $h.name -textvariable knowledge(name) -font [uifont 18 bold]
     ttk::label $h.kind -textvariable knowledge(kind) -font [uifont 12 italic]
     grid $h.glyph -row 0 -column 0 -rowspan 2 -sticky w -padx {0 10}
@@ -719,3 +727,7 @@ proc knowledge_window {} {
 foreach event {MONSTERLIST ITEMLIST INVENTORY ENTER_GAME LEAVE_BIRTH} {
     bind . <<Angband_$event>> {+ refresh_soon knowledge_fill }
 }
+
+# An object's tile in the header, from a new tile set or with the icons turned
+# on or off.
+bind . <<TilesChanged>> {+ if {[winfo exists .knowledge]} knowledge_show }

@@ -341,8 +341,9 @@ rebuilt on Tcl/Tk 9 and not ported:
   your pets, the shops and the buildings each have theirs. Pointing at an item
   recalls it, pointing at the map says what's there, a click on the map steps
   that way and a double-click walks to the square, and the Choice pane answers
-  the game's prompts with a click. The main window comes back the size you
-  left it, panes and all.
+  the game's prompts with a click. Items show their tiles in every list, as
+  the original's did. The main window comes back the size you left it, panes
+  and all.
 - The original's way in and out: a Choose Game window, a Birth window with a
   portrait for every race and class, the tombstone, the Hall of Fame, a
   character record, and tips at the start.

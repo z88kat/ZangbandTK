@@ -3747,6 +3747,34 @@ static void glyph_put(Tcl_Interp *ip, Tcl_Obj *d, wchar_t ch, uint8_t attr)
 }
 
 /**
+ * A thing's tile, as a row's `tile` field: the {attr char} pair the map draws
+ * it with, which angband_tile icon turns into a picture.  Empty when the game
+ * is drawing letters, or when the set has no tile for it and the map shows its
+ * letter instead -- a list shows the letter then too.
+ *
+ * The x_ values, where glyph_put wants the d_ ones: these are meant to be the
+ * tile's coordinates on the sheet, and are never printed.
+ */
+static Tcl_Obj *tile_obj(uint8_t attr, wchar_t ch)
+{
+	Tcl_Obj *pair = Tcl_NewListObj(0, NULL);
+
+	if (sheet && use_graphics != GRAPHICS_NONE && (attr & 0x80)) {
+		Tcl_ListObjAppendElement(NULL, pair, Tcl_NewIntObj(attr));
+		Tcl_ListObjAppendElement(NULL, pair, Tcl_NewIntObj((int)ch));
+	}
+	return pair;
+}
+
+/**
+ * An item's tile: its flavour's while it shows its flavour, as the map has it.
+ */
+static Tcl_Obj *object_tile(const struct object *obj)
+{
+	return tile_obj(object_attr(obj), object_char(obj));
+}
+
+/**
  * Does an object kind look like its flavour?  The way the map decides it: yes,
  * except for a scroll that has been identified, which has a glyph of its own.
  * That rule is use_flavor_glyph() in ui-object.c, which is static.
@@ -3757,7 +3785,7 @@ static bool kind_shows_flavour(const struct object_kind *kind)
 }
 
 /**
- * An object kind's glyph, chosen the way the map chooses it.
+ * An object kind's glyph, chosen the way the map chooses it, and its tile.
  */
 static void kind_glyph_put(Tcl_Interp *ip, Tcl_Obj *d,
 		const struct object_kind *kind)
@@ -3767,6 +3795,9 @@ static void kind_glyph_put(Tcl_Interp *ip, Tcl_Obj *d,
 	} else {
 		glyph_put(ip, d, kind->d_char, kind->d_attr);
 	}
+	Tcl_ListObjAppendElement(ip, d, Tcl_NewStringObj("tile", -1));
+	Tcl_ListObjAppendElement(ip, d,
+			tile_obj(object_kind_attr(kind), object_kind_char(kind)));
 }
 
 /**
@@ -5418,8 +5449,8 @@ static int objcmd_home(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
  *
  *    angband_flags categories     the four groups, with no character
  *    angband_flags columns        {slot name glyph colour short full
- *                                 runesknown curses} per equipment slot, in
- *                                 the game's order
+ *                                 runesknown curses tile} per equipment slot,
+ *                                 in the game's order
  *    angband_flags rows <group>   {label known values auxs renderer result
  *                                 without curses origin timed} per entry
  *
@@ -5635,12 +5666,14 @@ static int objcmd_flags(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
 					}
 				}
 				Tcl_ListObjAppendElement(ip, row, cl);
+				Tcl_ListObjAppendElement(ip, row, object_tile(obj));
 			} else {
 				Tcl_ListObjAppendElement(ip, row, Tcl_NewStringObj("", -1));
 				Tcl_ListObjAppendElement(ip, row, Tcl_NewStringObj("", -1));
 				Tcl_ListObjAppendElement(ip, row, Tcl_NewStringObj("", -1));
 				Tcl_ListObjAppendElement(ip, row, Tcl_NewStringObj("", -1));
 				Tcl_ListObjAppendElement(ip, row, Tcl_NewBooleanObj(1));
+				Tcl_ListObjAppendElement(ip, row, Tcl_NewListObj(0, NULL));
 				Tcl_ListObjAppendElement(ip, row, Tcl_NewListObj(0, NULL));
 			}
 			Tcl_ListObjAppendElement(ip, list, row);
@@ -6250,6 +6283,13 @@ static int objcmd_gear(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
 			 */
 			Tcl_ListObjAppendElement(ip, row,
 					Tcl_NewStringObj(obj ? object_colour(obj) : "", -1));
+
+			/*
+			 * And its tile, after that for the same reason: {attr char}, or
+			 * empty in letters and for an empty slot.
+			 */
+			Tcl_ListObjAppendElement(ip, row,
+					obj ? object_tile(obj) : Tcl_NewListObj(0, NULL));
 
 			Tcl_ListObjAppendElement(ip, list, row);
 		}
@@ -6983,11 +7023,11 @@ static Tcl_Obj *choice_spell_row(Tcl_Interp *ip, int n, int sidx)
 
 /**
  * One row of the pane:
- *    {n view label name weight glyph glyph-colour name-colour}
+ *    {n view label name weight glyph glyph-colour name-colour tile}
  *
  * The name's colour is the one the game's own item list gives it, its kind's
  * base colour, with an unreadable book in slate (show_obj() in ui-object.c);
- * the symbol's is the map's.
+ * the symbol's is the map's, and so is the tile.
  */
 static Tcl_Obj *choice_row(Tcl_Interp *ip, int n, struct object *obj)
 {
@@ -7021,6 +7061,7 @@ static Tcl_Obj *choice_row(Tcl_Interp *ip, int n, struct object *obj)
 	Tcl_ListObjAppendElement(ip, row, Tcl_NewStringObj(object_colour(obj), -1));
 	Tcl_ListObjAppendElement(ip, row,
 			Tcl_NewStringObj(colour_name[attr % MAX_COLORS], -1));
+	Tcl_ListObjAppendElement(ip, row, object_tile(obj));
 	return row;
 }
 
@@ -8038,10 +8079,10 @@ static struct object *store_row(struct store *store, bool stock, int n)
  *    angband_store             {} outside a store, otherwise {name owner
  *                              purse home gold}
  *    angband_store stock       {n name number weight price glyph colour
- *                              afford}, price for one, 0 at home
+ *                              afford tile}, price for one, 0 at home
  *    angband_store wares       what the store would buy -- or the home take --
  *                              as {n name number weight price glyph colour
- *                              worn}, price offered for one
+ *                              worn tile}, price offered for one
  *    angband_store lore <n>    what the game says about stock item n
  *    angband_store recall stock|wares <n>  show row n in the Recall pane
  *    angband_store price stock|wares <n> <quantity>  what that many of row
@@ -8144,6 +8185,7 @@ static int objcmd_store(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
 			Tcl_ListObjAppendElement(ip, row, Tcl_NewBooleanObj(stock
 					? (home || player->au >= price)
 					: object_is_equipped(player->body, obj)));
+			Tcl_ListObjAppendElement(ip, row, object_tile(obj));
 			Tcl_ListObjAppendElement(ip, rows, row);
 		}
 		mem_free(list);
@@ -10912,12 +10954,15 @@ static int objcmd_tilesets(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
  * One of the current set's tiles, into a photo image for a window to show (T9).
  *
  * Scaled to `size` pixels on its longer side, nearest-neighbour as the panes
- * scale, with the sheet's own alpha -- so a tile drawn over black in a pane
- * is drawn over whatever the window puts behind it.  False, and the photo left
- * alone, when the game is drawing letters rather than tiles, or the glyph is
- * not a tile at all.
+ * scale.  With a `ground` of -1 it keeps the sheet's own alpha -- so a tile
+ * drawn over black in a pane is drawn over whatever the window puts behind it.
+ * Otherwise `ground` is a 0xRRGGBB colour and the tile is laid over it, as the
+ * map lays a tile over the floor: an item in a list on black, the way the map
+ * shows one lying in the dark.  False, and the photo left alone, when the game
+ * is drawing letters rather than tiles, or the glyph is not a tile at all.
  */
-static bool tile_to_photo(Tk_PhotoHandle photo, int a, int c, int size)
+static bool tile_to_photo(Tk_PhotoHandle photo, int a, int c, int size,
+		long ground)
 {
 	Tk_PhotoImageBlock blk;
 	unsigned char *buf;
@@ -10948,9 +10993,22 @@ static bool tile_to_photo(Tk_PhotoHandle photo, int a, int c, int size)
 
 		for (px = 0; px < dw; px++) {
 			int tx = sx + (px * tw) / dw;
+			unsigned char *to = buf + ((size_t)py * dw + px) * 4;
+			const unsigned char *from = sheet + ((size_t)ty * sheet_w + tx) * 4;
 
-			memcpy(buf + ((size_t)py * dw + px) * 4,
-				   sheet + ((size_t)ty * sheet_w + tx) * 4, 4);
+			if (ground < 0) {
+				memcpy(to, from, 4);
+			} else {
+				int k, alpha = from[3];
+
+				for (k = 0; k < 3; k++) {
+					int g = (int)((ground >> (16 - 8 * k)) & 0xff);
+
+					to[k] = (unsigned char)((from[k] * alpha
+						+ g * (255 - alpha) + 127) / 255);
+				}
+				to[3] = 255;
+			}
 		}
 	}
 
@@ -10984,8 +11042,20 @@ static bool tile_to_photo(Tk_PhotoHandle photo, int a, int c, int size)
  *        pixels on its longer side, or the tile's own size.  1, or 0 when
  *        the game is drawing letters, so that a window can show the letter.
  *
+ *    angband_tile icon <tile> <photo> ?size? ?ground?
+ *        any tile, by the {attr char} pair a row gives as its `tile` field --
+ *        an item's, in the lists that show one (tile_put).  Sized as above,
+ *        and laid over `ground`, a "#rrggbb" colour, when one is given.
+ *        1, or 0 when the game is drawing letters.
+ *
+ *    angband_tile size
+ *        the set's own tile as {width height}, or {} when the game is
+ *        drawing letters: what a window sizes its rows and wells from.
+ *
  * The windows showed an "@" where the original showed the character's tile --
- * on the Character window, and on the tombstone (OBS-46).
+ * on the Character window, and on the tombstone (OBS-46) -- and an item's
+ * letter where the original showed its tile, which its "Show icons in
+ * inventory/store list" option turned on.
  */
 static int objcmd_tile(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
 		Tcl_Obj *const objv[])
@@ -10993,30 +11063,87 @@ static int objcmd_tile(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
 	Tk_PhotoHandle photo;
 	const char *what;
 	int size = 0;
+	int a, c;
+	long ground = -1;
+	Tcl_Size first;
 
 	(void)dummy;
 
-	if (objc < 3 || objc > 4) {
-		Tcl_WrongNumArgs(ip, 1, objv, "player photo ?size?");
+	if (objc < 2) {
+		Tcl_WrongNumArgs(ip, 1, objv, "player|icon|size ?argument ...?");
 		return TCL_ERROR;
 	}
 	what = Tcl_GetString(objv[1]);
-	if (!streq(what, "player")) {
-		Tcl_SetObjResult(ip, Tcl_ObjPrintf("expected player, not: %s", what));
+
+	if (streq(what, "size") && objc == 2) {
+		Tcl_Obj *pair = Tcl_NewListObj(0, NULL);
+
+		if (sheet && current_graphics_mode && use_graphics != GRAPHICS_NONE) {
+			Tcl_ListObjAppendElement(ip, pair,
+					Tcl_NewIntObj(current_graphics_mode->cell_width));
+			Tcl_ListObjAppendElement(ip, pair,
+					Tcl_NewIntObj(current_graphics_mode->cell_height));
+		}
+		Tcl_SetObjResult(ip, pair);
+		return TCL_OK;
+	}
+
+	if (streq(what, "player") && objc >= 3 && objc <= 4) {
+		first = 2;
+	} else if (streq(what, "icon") && objc >= 4 && objc <= 6) {
+		Tcl_Obj **parts;
+		Tcl_Size n;
+
+		if (Tcl_ListObjGetElements(ip, objv[2], &n, &parts) != TCL_OK)
+			return TCL_ERROR;
+		/* An empty tile is a row's way of saying "no tile": not an error. */
+		if (n == 0) {
+			Tcl_SetObjResult(ip, Tcl_NewBooleanObj(0));
+			return TCL_OK;
+		}
+		if (n != 2 || Tcl_GetIntFromObj(ip, parts[0], &a) != TCL_OK
+				|| Tcl_GetIntFromObj(ip, parts[1], &c) != TCL_OK) {
+			Tcl_SetObjResult(ip, Tcl_ObjPrintf(
+					"expected a tile as {attr char}, not: %s",
+					Tcl_GetString(objv[2])));
+			return TCL_ERROR;
+		}
+		if (objc == 6 && Tcl_GetString(objv[5])[0]) {
+			const char *g = Tcl_GetString(objv[5]);
+			char *end = NULL;
+
+			if (g[0] == '#' && strlen(g) == 7) ground = strtol(g + 1, &end, 16);
+			if (!end || *end || ground < 0) {
+				Tcl_SetObjResult(ip, Tcl_ObjPrintf(
+						"expected a colour as #rrggbb, not: %s", g));
+				return TCL_ERROR;
+			}
+		}
+		first = 3;
+	} else {
+		Tcl_WrongNumArgs(ip, 1, objv,
+				"player photo ?size? | icon tile photo ?size? ?ground? | size");
 		return TCL_ERROR;
 	}
-	photo = Tk_FindPhoto(ip, Tcl_GetString(objv[2]));
+
+	photo = Tk_FindPhoto(ip, Tcl_GetString(objv[first]));
 	if (!photo) {
 		Tcl_SetObjResult(ip, Tcl_ObjPrintf("no photo image named %s",
-				Tcl_GetString(objv[2])));
+				Tcl_GetString(objv[first])));
 		return TCL_ERROR;
 	}
-	if (objc == 4 && Tcl_GetIntFromObj(ip, objv[3], &size) != TCL_OK)
+	if (objc > first + 1
+			&& Tcl_GetIntFromObj(ip, objv[first + 1], &size) != TCL_OK)
 		return TCL_ERROR;
 
+	if (streq(what, "icon")) {
+		Tcl_SetObjResult(ip, Tcl_NewBooleanObj(
+				tile_to_photo(photo, a, c, size, ground)));
+		return TCL_OK;
+	}
 	Tcl_SetObjResult(ip, Tcl_NewBooleanObj(monster_x_attr && monster_x_char
 			&& tile_to_photo(photo, monster_x_attr[0], monster_x_char[0],
-				size)));
+				size, -1)));
 	return TCL_OK;
 }
 

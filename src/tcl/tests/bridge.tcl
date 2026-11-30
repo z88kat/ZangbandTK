@@ -1311,13 +1311,14 @@ proc second_pass {} {
 	} "1 1 1"
 
 	# A row's tenth field is its symbol's colour, in the map's own form, or
-	# empty for an empty slot.
+	# empty for an empty slot; its eleventh is its tile, checked with the
+	# Display page.
 	check "a gear row carries its symbol's colour" {
 		set bad {}
 		foreach view {inventory equipment} {
 			foreach row [angband_gear $view] {
 				set colour [lindex $row 9]
-				if {[llength $row] != 10} { lappend bad "$view: [llength $row]" }
+				if {[llength $row] != 11} { lappend bad "$view: [llength $row]" }
 				if {$colour ne "" && ![regexp {^#[0-9a-f]{6}$} $colour]} {
 					lappend bad "$view: $colour"
 				}
@@ -1330,12 +1331,12 @@ proc second_pass {} {
 	# answer: a pick is refused rather than kept for a prompt to come.
 	check "the Choice pane is idle between prompts" {
 		set rows [angband_choice list]
-		set eight 1
-		foreach row $rows { if {[llength $row] != 8} { set eight 0 } }
+		set nine 1
+		foreach row $rows { if {[llength $row] != 9} { set nine 0 } }
 		catch {angband_choice pick 0} e
 		list [angband_choice] \
 			[expr {[llength $rows] == [llength [angband_gear inventory]]}] \
-			$eight $e
+			$nine $e
 	} "{0 {} {}} 1 1 {the game is not asking for anything}"
 
 	# An item's menu is the game's item menu: Inspect first, always, with the
@@ -1991,7 +1992,7 @@ proc birth_pass_held {} {
 		set cols [angband_flags columns]
 		if {![llength $cols]} { lappend bad "no columns at all" }
 		foreach c $cols {
-			if {[llength $c] != 8} { lappend bad "width [llength $c]" }
+			if {[llength $c] != 9} { lappend bad "width [llength $c]" }
 			if {[lindex $c 1] eq ""} { lappend bad "slot [lindex $c 0]: no name" }
 			if {[lindex $c 6] ni {0 1}} { lappend bad "slot [lindex $c 0]: runes" }
 		}
@@ -2749,7 +2750,216 @@ proc display_pass {} {
 		list $with [string match "*colour-blind*" $said] $custom $back $own
 	} "8 1 {{} 8} 7 8"
 
+	icons_checks
 	iso_pass
+}
+
+# The original's "Show icons in inventory/store list" (display.tcl): an item's
+# row carries its tile, which angband_tile icon draws, and every window that
+# names an item shows it where it showed the letter -- unless the option is
+# off, or the map is drawn in letters.  Neon (7) has a tile for every item.
+proc icons_checks {} {
+	check "an item's row carries its tile, and in letters it has none" {
+		set was [angband_tileset]
+		angband_choose_tileset 7
+		set tile [lindex [angband_gear inventory] 0 10]
+		image create photo probe_icon
+		set ok [angband_tile icon $tile probe_icon 32 #000000]
+		set size [list [image width probe_icon] [image height probe_icon]]
+		set cell [angband_tile size]
+		angband_choose_tileset 0
+		set none [lindex [angband_gear inventory] 0 10]
+		set text [angband_tile icon $tile probe_icon 32]
+		set nocell [angband_tile size]
+		set empty [angband_tile icon {} probe_icon 32]
+		angband_choose_tileset $was
+		image delete probe_icon
+		list [llength $tile] $ok $size $cell $none $text $nocell $empty
+	} "2 1 {32 32} {32 32} {} 0 {} 0"
+
+	# Over black for a list, as the map lays a tile on the floor, and with the
+	# sheet's own transparency without a ground.
+	check "an icon is laid over its ground, and keeps its transparency without" {
+		set was [angband_tileset]
+		angband_choose_tileset 7
+		set tile [lindex [angband_gear inventory] 0 10]
+		image create photo probe_icon
+		angband_tile icon $tile probe_icon 32
+		set bare [probe_icon transparency get 0 0]
+		angband_tile icon $tile probe_icon 32 #000000
+		set laid [list [probe_icon transparency get 0 0] [probe_icon get 0 0]]
+		catch {angband_tile icon $tile probe_icon 32 black} e
+		catch {angband_tile icon {1 2 3} probe_icon 32} e2
+		angband_choose_tileset $was
+		image delete probe_icon
+		list $bare $laid $e $e2
+	} "1 {0 {0 0 0}} {expected a colour as #rrggbb, not: black}\
+		{expected a tile as {attr char}, not: 1 2 3}"
+
+	# Whole steps, because the sheets are pixel art: up where the space has
+	# room for two or more, down by halves and quarters where it has not.
+	check "an icon is drawn at a whole multiple or fraction of its tile" {
+		lmap {n fit} {32 17 32 32 16 40 8 17 32 20 32 10 8 4} {
+			icon_step $n $fit
+		}
+	} "16 32 32 16 16 8 4"
+
+	check "a list's icons are never smaller than the tile set's own" {
+		set was [angband_tileset]
+		angband_choose_tileset 7
+		set got [list [icon_row 17] [icon_row 70] [icon_fit 20]]
+		settings_set display,itemicons 0
+		lappend got [icon_row 17] [icon_fit 20]
+		settings_set display,itemicons 1
+		angband_choose_tileset $was
+		set got
+	} "32 64 16 0 0"
+
+	check "the Items window shows the tiles, and the letters with the option off" {
+		set was [angband_tileset]
+		angband_choose_tileset 7
+		items_window
+		update
+		set t [items_pack_text]
+		set c [items_doll_canvas]
+		set worn {}
+		foreach row [angband_gear equipment] {
+			if {[lindex $row 2] ne ""} { lappend worn [lindex $row 0] }
+		}
+		set pack [llength [angband_gear inventory]]
+		set on [list [expr {[llength [$t image names]] == $pack}]]
+		# And each name starts clear of its icon, which is wider than the
+		# letter's cell: the image, the tab after it, then the name.
+		set clear 1
+		foreach {key value index} [$t dump -image 1.0 end] {
+			lassign [$t bbox $index] ix iy iw ih
+			set nx [lindex [$t bbox "$index + 2c"] 0]
+			if {$nx eq "" || $nx < $ix + $iw} { set clear 0 }
+		}
+		lappend on $clear
+		set bad 0
+		foreach slot $worn {
+			if {[$c itemcget i$slot -image] eq ""
+					|| [$c itemcget g$slot -text] ne ""} { incr bad }
+		}
+		lappend on $bad
+		settings_set display,itemicons 0
+		event generate . <<TilesChanged>>
+		update
+		set off [list [llength [$t image names]] \
+			[expr {[llength [$t tag ranges glyph]] / 2 == $pack}]]
+		set bad 0
+		foreach slot $worn {
+			if {[$c itemcget i$slot -image] ne ""
+					|| [$c itemcget g$slot -text] eq ""} { incr bad }
+		}
+		lappend off $bad
+		settings_set display,itemicons 1
+		event generate . <<TilesChanged>>
+		update
+		destroy .items
+		angband_choose_tileset $was
+		list $on $off
+	} "{1 1 0} {0 1 0}"
+
+	check "the item prompt's pane shows the tiles, and the letters in letters" {
+		set was [angband_tileset]
+		angband_choose_tileset 7
+		update
+		set n [llength [[choice_text] image names]]
+		angband_choose_tileset 0
+		update
+		set m [llength [[choice_text] image names]]
+		angband_choose_tileset $was
+		update
+		list [expr {$n == [llength [angband_gear inventory]]}] $m
+	} "1 0"
+
+	# The Store window opens only on walking into a shop, which this test does
+	# not, so its two procs are given a table of their own and the pack's rows
+	# in the shape of a shelf's.
+	check "a shop's list shows each item's tile in a column of its own" {
+		set was [angband_tileset]
+		angband_choose_tileset 7
+		# The new set's <<TilesChanged>> forgets every icon, and this table is
+		# not the Store window, which would draw itself again: so before it.
+		update
+		set rows {}
+		foreach row [angband_gear inventory] {
+			lassign $row n label name mention number weight glyph type part \
+				colour tile
+			lappend rows [list $n $name $number $weight 10 $glyph $colour 1 \
+				$tile]
+		}
+		toplevel .probestore
+		ui_treeview Store.Treeview [uifont 12]
+		ttk::treeview .probestore.tv -style Store.Treeview \
+			-columns {item weight price}
+		pack .probestore.tv
+		store_icons .probestore.tv
+		store_fill .probestore.tv $rows stock
+		update
+		set first [lindex [.probestore.tv children {}] 0]
+		# The icon's whole width inside its column: with Tk's own row layout
+		# the room for an expand arrow pushed it half out.
+		lassign [.probestore.tv bbox $first #0] x y w h
+		set mid [expr {$y + $h / 2}]
+		set inside [expr {[.probestore.tv identify element [expr {$x + 2}] $mid]
+			eq "image" && [.probestore.tv identify element \
+				[expr {$x + $::store(icon) - 2}] $mid] eq "image"}]
+		set got [list [.probestore.tv cget -show] \
+			[expr {[.probestore.tv item $first -image] ne ""}] \
+			[expr {[ttk::style lookup Store.Treeview -rowheight] >= 36}] $inside]
+		settings_set display,itemicons 0
+		store_icons .probestore.tv
+		store_fill .probestore.tv $rows stock
+		lappend got [.probestore.tv cget -show] \
+			[.probestore.tv item $first -image] \
+			[expr {[ttk::style lookup Store.Treeview -rowheight]
+				== [font metrics [uifont 12] -linespace] + 6}]
+		settings_set display,itemicons 1
+		destroy .probestore
+		angband_choose_tileset $was
+		set got
+	} "{tree headings} 1 1 1 headings {} 1"
+
+	check "the Flags page's columns and the Knowledge window show tiles" {
+		set was [angband_tileset]
+		angband_choose_tileset 7
+		character_window
+		set ::character(page) flags
+		character_switch
+		update
+		set c [flags_canvas head]
+		set worn 0
+		foreach col [angband_flags columns] {
+			if {[lindex $col 2] ne ""} { incr worn }
+		}
+		set shown 0
+		foreach i [$c find all] {
+			if {[$c type $i] eq "image" && [$c itemcget $i -image] ne ""} {
+				incr shown
+			}
+		}
+		destroy .character
+		knowledge_window
+		set ::knowledge(cat) objects
+		knowledge_switch
+		update
+		set lb .knowledge.f.body.list.lb
+		set kn [list]
+		if {[$lb size]} {
+			knowledge_select 0
+			set g .knowledge.f.body.detail.head.glyph
+			lappend kn [expr {[$g itemcget tile -image] ne ""}] \
+				[$g itemcget glyph -text]
+		} else {
+			lappend kn 1 {}
+		}
+		destroy .knowledge
+		angband_choose_tileset $was
+		list [expr {$shown == $worn}] $kn
+	} "1 {1 {}}"
 }
 
 # --- the isometric view -------------------------------------------------------

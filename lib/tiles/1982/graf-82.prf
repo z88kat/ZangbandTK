@@ -2456,3 +2456,50 @@ monster:<player>:0xA7:0x8B
 ?:[AND [EQU $CLASS High-Mage] [EQU $SEX Female] ]
 monster:<player>:0xA7:0x8C
 ?:1
+
+##### Scrolls, once read #####
+
+object:scroll:Phase Door:0x8C:0x94
+object:scroll:Teleportation:0x8C:0x94
+object:scroll:Teleport Level:0x8C:0x94
+object:scroll:Magic Mapping:0x8C:0x94
+object:scroll:Treasure Detection:0x8C:0x94
+object:scroll:Detect Invisible:0x8C:0x94
+object:scroll:Identify Rune:0x8C:0x94
+object:scroll:Enchant Weapon To-Hit:0x8C:0x94
+object:scroll:Enchant Weapon To-Dam:0x8C:0x94
+object:scroll:Enchant Armour:0x8C:0x94
+object:scroll:*Enchant Weapon*:0x8C:0x94
+object:scroll:*Enchant Armour*:0x8C:0x94
+object:scroll:Remove Curse:0x8C:0x94
+object:scroll:*Remove Curse*:0x8C:0x94
+object:scroll:Summon Monster:0x8C:0x94
+object:scroll:Summon Undead:0x8C:0x94
+object:scroll:Acquirement:0x8C:0x94
+object:scroll:*Acquirement*:0x8C:0x94
+object:scroll:Dispel Undead:0x8C:0x94
+object:scroll:Banishment:0x8C:0x94
+object:scroll:Mass Banishment:0x8C:0x94
+object:scroll:Remove Hunger:0x8C:0x94
+object:scroll:Light:0x8C:0x94
+object:scroll:Word of Recall:0x8C:0x94
+object:scroll:Recharging:0x8C:0x94
+object:scroll:Door Destruction:0x8C:0x94
+object:scroll:Deep Descent:0x8C:0x94
+object:scroll:Blessing:0x8C:0x94
+object:scroll:Holy Chant:0x8C:0x94
+object:scroll:Holy Prayer:0x8C:0x94
+object:scroll:Protection from Evil:0x8C:0x94
+object:scroll:Monster Confusion:0x8C:0x94
+object:scroll:Rune of Protection:0x8C:0x94
+object:scroll:*Destruction*:0x8C:0x94
+object:scroll:Aggravate Monster:0x8C:0x94
+object:scroll:Curse Weapon:0x8C:0x94
+object:scroll:Curse Armour:0x8C:0x94
+object:scroll:Darkness:0x8C:0x94
+object:scroll:Trap Creation:0x8C:0x94
+object:scroll:Logrus:0xA7:0x8D
+object:scroll:Fire:0xA7:0x8D
+object:scroll:Ice:0xA7:0x8D
+object:scroll:Artifact Creation:0xA7:0x8D
+object:scroll:Mundanity:0xA7:0x8D

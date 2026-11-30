@@ -106,6 +106,29 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+Icons in the item lists — 30 November 2026
+------------------------------------------
+
+- **3.148.0.** **The Tk windows show an item's tile where they showed its
+  letter**: in the pack and on the paper doll in the Items window, in the shops
+  and the home, in the Choice pane, on the Flags page's column headings, at the
+  top of the Knowledge window, and on whatever you drag. It's the original
+  ZangbandTk's "Show icons in inventory/store list", and it's on the Display
+  page of the Options window as *Show icons in item lists*, on until you turn
+  it off. No new art was needed: the pictures are the map's. Neon and the 1982
+  set have one for every item. The older sets have none for 55 of the items
+  brought in from Zangband, and Gervais' two and Nomad's none for the statues
+  or the figurine either, so those keep their letters, as they do on the map.
+  A tile is drawn at a whole multiple of its size, or a half or a quarter where
+  the space is small, so it stays sharp, and it's laid on black, as the map
+  lays it on the floor. With the map in letters nothing changes.
+- **3.148.0.** **A scroll you've read has a tile in Neon and the 1982 set.**
+  Once read, a scroll stops looking like its flavour and has a picture of its
+  own, and neither set gave it one, so every read scroll was drawn as a ``?``
+  on the map, and would have been in the lists too. They take the scroll's picture now, in
+  their own colour: white for 39 of them, and one new tile for the five of
+  Zangband's that are another colour. Nothing else on either sheet moved.
+
 The Tk windows lose their double hyphens — 29 November 2026
 -----------------------------------------------------------
 

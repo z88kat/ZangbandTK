@@ -640,6 +640,16 @@ How the window draws is set on the Display page of the Options window
   and choosing the game's or the high-contrast palette switches back.  It can
   be chosen as a tile set of its own as well, and then stays whatever the
   palette.
+* **Item lists** has *Show icons in item lists*, which puts each item's tile
+  where the windows would show its letter: the pack and the paper doll in the
+  Items window, the shops and your home, the Choice pane, the Flags page's
+  column headings and the top of the Knowledge window.  Rows grow to fit the
+  tiles, and the tiles grow with the text in whole steps, so they stay sharp.
+  It's on until you turn it off, and does nothing while the map is in letters.
+  Neon and the 1982 set have a tile for every item.  The older sets have none
+  for 55 of the items brought in from Zangband, among them weapons, armour and
+  four scrolls, and Gervais' two and Nomad's have none for the statues or the
+  figurine either.  Those keep their letters, in the lists and on the map.
 
 Everything on the Display page takes effect at once, and is kept for the next
 session in ``tk-settings.txt``, in the same user folder as your pref files.

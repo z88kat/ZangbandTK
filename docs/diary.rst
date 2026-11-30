@@ -31,6 +31,44 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+30 November 2026 — icons in the lists
+=====================================
+
+Steven asked what the planned "icons in lists" option had been, and then for
+it. It was the original's *Show icons in inventory/store list*: each item's
+tile at the start of its row in the inventory, equipment and store windows, on
+by default. The plan listed it among the front end's own options in October,
+and nobody built it.
+
+The first question was whether there were pictures to show. A tile set's pref
+files map object kinds and flavours onto tiles, because the map needs them, so
+I counted the lines and told Steven nearly every set had nearly everything.
+The count was wrong twice. It read ``object.txt`` and not
+``object.zangband.txt``, and the older sets turn out to have no tiles for 55 of
+the kinds brought in from Zangband. And it treated scrolls like potions, which
+always look like their flavour, where a scroll you've read has a picture of its
+own. Neon and the 1982 set had none, so every read scroll in
+the default tile set was a ``?`` on the map, and nobody had noticed. The test
+for the pack found that one: a priest's Word of Recall came back with no tile.
+Both builders give read scrolls the scroll picture now, emitted last so that
+only one new tile appears and nothing else on either sheet moves.
+
+The rest was code. The bridge already copied a tile into a picture for the
+character's portrait, and an item's tile is the same pair of numbers the map
+draws it with, so every row the windows read now carries that pair, and the
+windows ask for a picture of it.
+
+Two details took some thought. Pixel art scaled by odd amounts turns to mush,
+so a tile is drawn at a whole multiple of its size, or at a half or a quarter
+in the Flags page's small boxes, and a list's rows grow to fit it, as the
+original's did. And every sheet has transparency, which the map fills with the
+floor. A list has no floor, so the tile is laid on black, the colour of the
+cells the letters sat in.
+
+Steven wanted the paper doll included. Its design chose letters on purpose,
+for "the roguelike register", and the option settles that: turned off, it
+gives the design its letters back.
+
 29 November 2026 — the Mac's own keys
 =====================================
 

@@ -1178,6 +1178,25 @@ def build():
             counts['player'] += 1
     lines.append(('?:1', None))
 
+    # Scrolls, once read.  A read scroll stops looking like its flavour and
+    # has a glyph of its own (use_flavor_glyph in ui-object.c), so without a
+    # line here it was drawn as its letter, on the map and in the windows'
+    # lists, until 3.148.0.  Last, so that the five with colours of their
+    # own get new tiles at the end of the sheet and every other tile stays put.
+    lines.append(('\n##### Scrolls, once read #####\n', None))
+    for filename in OBJECTS:
+        for record in read_records(filename, ('type', 'graphics')):
+            if record.get('type') != 'scroll':
+                continue
+            name = object_name(record['name'])
+            ident = object_tile('scroll', name)
+            colour = game_colour(record.get('graphics', ':w').split(':')[-1])
+            if not ident or not colour:
+                continue
+            uses(*ATTRS[colour], 'object')
+            emit('object:scroll:%s' % name, figure(ident, colour))
+            counts['objects'] += 1
+
     sheet.place()
     text = []
     for words, handle in lines:

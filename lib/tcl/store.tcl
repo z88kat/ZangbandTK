@@ -30,6 +30,7 @@ set store(tbuy) ""
 set store(tsell) ""
 set store(note) ""
 set store(home) 0
+set store(icon) 0
 
 set store(refresh) {GOLD INVENTORY EQUIPMENT STORECHANGED}
 
@@ -95,10 +96,35 @@ proc store_refresh {} {
 
     set store(stock) [angband_store stock]
     set store(wares) [angband_store wares]
+    store_icons $w.body.buy.tv $w.body.sell.tv
     store_fill $w.body.buy.tv $store(stock) stock
     store_fill $w.body.sell.tv $store(wares) wares
     store_pick buy
     store_pick sell
+}
+
+# The icons' column, the treeview's own first one, there only while the
+# windows show icons; and rows tall enough for them.
+#
+# A row's layout is Tk's without the room a tree keeps for its expand arrow:
+# these lists have no branches, and that room pushed the icons half out of
+# their column.
+proc store_icons {args} {
+    global store
+    ttk::style layout Store.Treeview.Item {
+        Treeitem.padding -sticky nswe -children {
+            Treeitem.image -side left -sticky {}
+            Treeitem.text -sticky nswe
+        }
+    }
+    set store(icon) [icon_row [font metrics [uifont 12] -linespace]]
+    set show [expr {$store(icon) ? {tree headings} : {headings}}]
+    foreach tv $args {
+        $tv configure -show $show
+        $tv column #0 -width [expr {$store(icon) + 8}] \
+            -minwidth [expr {$store(icon) + 8}]
+    }
+    ui_treeview_min Store.Treeview [expr {$store(icon) ? $store(icon) + 4 : 0}]
 }
 
 # One table, keeping its selection where the same row is still there.
@@ -110,11 +136,12 @@ proc store_fill {tv rows kind} {
     set keep [lindex [$tv selection] 0]
     $tv delete [$tv children {}]
     foreach row $rows {
-        lassign $row n name number weight price glyph colour flag
+        lassign $row n name number weight price glyph colour flag tile
         set tags {}
         if {$kind eq "stock" && !$flag} { lappend tags short }
         if {$kind eq "wares" && $flag} { set name "$name (worn)" }
-        $tv insert {} end -id r$n -tags $tags -values [list $name \
+        $tv insert {} end -id r$n -tags $tags \
+            -image [icon_image $tile $store(icon)] -values [list $name \
             [store_weight $weight] \
             [expr {$store(home) ? "" : ($kind eq "wares" && $nosell ? "\u2014" : $price)}]]
     }
@@ -439,3 +466,7 @@ foreach event {LEAVE_WORLD ENTER_WORLD} {
 foreach event $store(refresh) {
     bind . <<Angband_$event>> {+ refresh_soon store_refresh }
 }
+# And for a new tile set, the icons turned on or off, or a new size of text,
+# which the icons are sized to.
+bind . <<TilesChanged>> {+ store_refresh }
+bind . <<WindowTextChanged>> {+ store_refresh }

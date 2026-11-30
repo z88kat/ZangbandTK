@@ -2120,6 +2120,21 @@ touches (§6 decision 14), so the download page has to say in a line which is wh
 > - **A leak found on the way**: every pane rebuild left its old tile photo behind, megabytes a
 >   resize. `build_cells` deletes it now.
 
+> **Icons in the item lists, 30 November 2026 (3.148.0).** OBS-34's "icons in lists", the
+> original's `show_icons`, is the Display page's *Show icons in item lists*, on by default
+> (`display,itemicons`). Every row naming an item now ends in its `tile`, the {attr char} pair the
+> map draws it with (`tile_obj`, empty in letters or where the set has no tile), and
+> `angband_tile icon` draws it, laid on black; `angband_tile size` gives the set's cell.
+> [display.tcl](../../lib/tcl/display.tcl)'s `icon_image` caches the pictures until
+> `<<TilesChanged>>`, which the option fires too. Shown in the pack, the doll's wells and the drag
+> ghost, the Choice pane, the shops and home (the treeview's `#0` column, rows via
+> `ui_treeview_min`), the Flags headings and the Knowledge header (objects only). Sizes are whole
+> multiples of the cell, or whole fractions in a small box (`icon_step`). Coverage, counted over
+> both object files: Neon and 1982 have a tile for all 262 kinds that need one and all 294
+> flavours, once read scrolls were added to both builders (they had none, so a read scroll was a
+> letter on the map too); Original and Adam Bolt lack 55 Zangband kinds, Gervais, its 2001 set
+> and Nomad 66 (the same, plus the figurine and statues). Animation (OBS-36) is still not built.
+
 > **Sound, 13 October 2026.** The Tk front end was silent with everything else in place: the
 > bundle carried `lib/sounds`, `pref.prf` loaded `sound.prf`, the character had `use_sound` —
 > but the build compiled no sound module, so `init_sound()` found none. On macOS it now builds
