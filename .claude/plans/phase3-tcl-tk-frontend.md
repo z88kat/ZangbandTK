@@ -2135,6 +2135,18 @@ touches (§6 decision 14), so the download page has to say in a line which is wh
 > letter on the map too); Original and Adam Bolt lack 55 Zangband kinds, Gervais, its 2001 set
 > and Nomad 66 (the same, plus the figurine and statues). Animation (OBS-36) is still not built.
 
+> **Animation on hold, 1 December 2026.** Steven put OBS-36's sprites on hold: the engine is
+> small, but with no frames to show it does nothing, and no set here has any. The original
+> shipped little more: five things moved, in two sets (`tk/config/*-sprite` in the archive).
+> Gervais' had deep and shallow water looping four ripple frames at 250 ms, and the Blinking
+> and Quantum dots flicking to blank at 500 ms; Adam Bolt's had the Blinking dot, and two
+> frames each for the Gnome mage and the Mumak. Here Neon could generate frames in
+> `build-neon.py`, 1982 would need them drawn, and nobody has checked whether 4.2's
+> reorganised Gervais sheet still has the ripples. When it comes back, the first step is a
+> trial set of animated tiles, to see whether it's worth building, before any engine work.
+> The shimmer is separate and already works: 4.2's `animate_flicker` (off by default), ticked
+> by `animation_tick` in [main-tcl.c](../../src/main-tcl.c), in letters and in Neon's `cycle:`.
+
 > **Sound, 13 October 2026.** The Tk front end was silent with everything else in place: the
 > bundle carried `lib/sounds`, `pref.prf` loaded `sound.prf`, the character had `use_sound` —
 > but the build compiled no sound module, so `init_sound()` found none. On macOS it now builds

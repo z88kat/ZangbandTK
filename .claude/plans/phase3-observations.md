@@ -1681,6 +1681,11 @@ game turns or to real time. The `Frame Delay Factor` slider and the `allow_anima
 ([OBS-34](#obs-34--the-options-window-11-categories-against-42s-5-and-two-sources-in-one-list))
 suggest real time, which is the right answer for water but debatable for a monster.
 
+> **On hold, 1 December 2026.** Real time, it turns out: the original's `update_sprites()`
+> counts milliseconds from the system clock, and each sprite's delay is in milliseconds (500 or
+> 250 in the shipped data). The feature is on hold until a trial set of animated tiles shows
+> it's worth building; the plan's "Animation on hold" note has the detail.
+
 ---
 
 ## OBS-37 — The Window menu, and "Arrange Windows" is the 800px maths meeting a 5K screen
