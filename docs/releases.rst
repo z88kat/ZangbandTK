@@ -109,6 +109,16 @@ front end reads.
 Map fragments — 3 December 2026
 -------------------------------
 
+- **3.149.1.** **Stand-in tiles stop wearing uniques' faces.** In the four
+  older tile sets, monsters with no art of their own borrow a picture from a
+  similar monster. Some had been borrowing uniques' portraits, so a dark elven
+  shade looked like Farmer Maggot and a chaffinch like The Phoenix. Uniques no
+  longer lend, and the 23 to 29 monsters per set that had one now borrow from
+  an ordinary monster. The script that writes these files reproduces them
+  again, loads each one once (Gervais' 2001 set was about to load its own
+  twice), and its check in the build now fails if a file differs from what it
+  would write.
+
 - **3.149.0.** **Map fragments.** Learning the wilderness on foot is slow and
   it's dangerous, so there's a map for sale. Read a map fragment and the
   nearest town or dungeon mouth you haven't found goes on the world map, with

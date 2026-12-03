@@ -10163,3 +10163,43 @@ revealing part of the overworld map.
   `object:` line. The borrower's output for Adam Bolt's set and Gervais 2001
   had drifted from what is committed, so those two files were given the one
   new line by hand, in the generator's format, rather than regenerated.
+
+**DEC-176 — Uniques lend no tiles, and borrow-tiles.py reproduces what is
+committed (3 December 2026).**
+(Tiles. 3.149.1.)
+
+**Why.** The project owner asked for the drift found under DEC-140 and again
+under DEC-175 to be fixed. A fresh run of `borrow-tiles.py` changed 61 of
+Adam Bolt's borrowed monster tiles and appended a second include of
+`graf-ztk.prf` to Gervais 2001's `graf-2001.prf`.
+
+**Causes.**
+- *Uniques were donors.* The donor pool was every drawn monster. When
+  `03bb1342b` brought 65 of Adam Bolt's Zangband uniques into his sheet, those
+  portraits joined the pool, and the nearest-depth rule moved 61 ordinary
+  monsters onto them: a barracuda as Jaws, a bloodthirster as Mephistopheles.
+  Every set already had 23 to 29 such lines from Angband's own uniques: a dark
+  elven shade as Farmer Maggot, a chaffinch as The Phoenix.
+- *The include check read one file.* Gervais 2001's pref includes
+  `graf-dvg.prf`, which includes `graf-ztk.prf`. The script searched only the
+  top file, so it found nothing and appended a second include.
+- *`--check` could not see either.* It checked that names resolve and cells
+  exist, not that the file was what a run writes.
+
+**What.**
+- *Uniques neither borrow nor lend.* The donor pool is ordinary monsters only.
+  A unique's face on an ordinary monster is the same false claim the existing
+  rule refuses the other way round, and it made the output depend on which
+  uniques have art. No ordinary monster lost its tile; 23 to 29 per set moved
+  to an ordinary donor (the shade to a stiffbeard sorcerer, the chaffinch to a
+  crow). Adam Bolt's 61 drifted lines are back where they were.
+- *Includes are counted through the chain* (`includes_of()`), and the script
+  appends one only when the chain has none.
+- *`--check` reproduces.* The generation is now `borrow()`, which writes
+  nothing, and `--check` compares each file with its output and requires the
+  tileset to load it exactly once. Falsified in a scratch copy: a duplicate
+  include, uniques lending again and a hand-edited line each fail it, and a
+  set with no include gets exactly one on the next run.
+
+Consequence: a hand edit to a generated file now fails `check-build` and CI.
+New lines belong in the script's rules, not in the file.

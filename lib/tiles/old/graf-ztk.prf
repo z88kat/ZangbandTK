@@ -15,13 +15,14 @@
 #
 # Uniques are deliberately absent -- they render as text until they have art of
 # their own, because a borrowed portrait on a named character says something
-# false about that character.  Nothing else here makes a claim that strong: a
-# fish drawn as a snake says only that it is long and legless.
+# false about that character.  For the same reason no unique lends its portrait
+# here.  Nothing else here makes a claim that strong: a fish drawn as a snake
+# says only that it is long and legless.
 
 ##### Monsters #####
 
-# as Fundin Bluecloak (colour differs)
-monster:Fëanorian raider:0x99:0x8B
+# as stiffbeard sorcerer (colour differs)
+monster:Fëanorian raider:0x99:0x8A
 
 # as nether worm mass
 monster:abyss worm mass:0x9E:0x8E
@@ -122,8 +123,8 @@ monster:carnivorous flying monkey:0x91:0x8F
 # as giant roc (colour differs)
 monster:carrion:0x8E:0x9A
 
-# as The Phoenix
-monster:chaffinch:0x8E:0x9B
+# as crow (colour differs)
+monster:chaffinch:0xBD:0x8B
 
 # as griffon
 monster:chaos beastman:0x91:0x8F
@@ -131,8 +132,8 @@ monster:chaos beastman:0x91:0x8F
 # as giant fruit fly
 monster:chaos butterfly:0x90:0x95
 
-# as Baphomet the Minotaur Lord
-monster:chaos shapechanger:0x91:0x95
+# as jabberwock
+monster:chaos shapechanger:0x91:0x9F
 
 # as undead beholder
 monster:chaos spawn:0x98:0x89
@@ -140,8 +141,8 @@ monster:chaos spawn:0x98:0x89
 # as trapper (colour differs)
 monster:chaos tile:0x8E:0x8E
 
-# as Mîm, Betrayer of Turin (colour differs)
-monster:cheerful leprechaun:0x99:0x89
+# as mind flayer (colour differs)
+monster:cheerful leprechaun:0x9C:0x95
 
 # as Maia of Nienna
 monster:cherub:0x8E:0x94
@@ -149,8 +150,8 @@ monster:cherub:0x8E:0x94
 # as nether worm mass
 monster:chthonian:0x9E:0x8E
 
-# as Wormtongue, Agent of Saruman
-monster:clairvoyant:0x9C:0x82
+# as enchantress (colour differs)
+monster:clairvoyant:0x9D:0x80
 
 # as scroll mimic (colour differs)
 monster:cloaker:0x8E:0x90
@@ -176,17 +177,17 @@ monster:crypt thing:0xC3:0x89
 # as neekerbreeker
 monster:culverin:0xBE:0x86
 
-# as Lungorthin, the Balrog of White Fire (colour differs)
-monster:cyberdemon:0x9F:0x82
+# as greater Balrog (colour differs)
+monster:cyberdemon:0xB2:0x9E
 
 # as nruling
 monster:daemonette of slaanesh:0x91:0x96
 
-# as Farmer Maggot
-monster:dark elven shade:0x9B:0x8B
+# as stiffbeard sorcerer (colour differs)
+monster:dark elven shade:0x99:0x8A
 
-# as Eöl, the Dark Elf
-monster:dark elven warlock:0xB2:0x8A
+# as stiffbeard sorcerer (colour differs)
+monster:dark elven warlock:0x99:0x8A
 
 # as black naga
 monster:dark naga:0x9A:0x91
@@ -224,8 +225,8 @@ monster:door mimic:0x82:0x81
 # as sasquatch (colour differs)
 monster:dweller on the threshold:0x95:0x9A
 
-# as Lorgan, Chief of the Easterlings
-monster:dúnadan of Angmar:0x9C:0x9C
+# as necromancer
+monster:dúnadan of Angmar:0x9C:0x9B
 
 # as giant roc
 monster:eagle:0x8E:0x9A
@@ -239,14 +240,14 @@ monster:elder thing:0x91:0x9E
 # as serpent of the brownlands (colour differs)
 monster:electric eel:0x93:0x89
 
-# as Nan, the Giant (no tree is drawn)
-monster:ent:0x8E:0x97
+# as greater titan (no tree is drawn)
+monster:ent:0x92:0x9D
 
-# as Bullroarer the Hobbit (colour differs)
-monster:ewok:0x98:0x9D
+# as eastern dwarf (colour differs)
+monster:ewok:0x98:0x9E
 
-# as Makar, the Warrior
-monster:fallen angel:0xC6:0x9C
+# as Maia of Manwë (colour differs)
+monster:fallen angel:0x8E:0x94
 
 # as great swamp wyrm
 monster:fastitocalon:0x8F:0x9A
@@ -365,8 +366,8 @@ monster:grid bug:0x9A:0x86
 # as cyclops (colour differs)
 monster:gug:0xC0:0x97
 
-# as Bullroarer the Hobbit
-monster:halfling slinger:0x98:0x9D
+# as stiffbeard sorcerer (colour differs)
+monster:halfling slinger:0x99:0x8A
 
 # as serpent of the brownlands (no fish is drawn)
 monster:hammerhead:0x93:0x89
@@ -398,8 +399,8 @@ monster:high priest:0x8D:0x9C
 # as chimaera (colour differs)
 monster:hippocampus:0x91:0x90
 
-# as Nan, the Giant (colour differs)
-monster:hru:0x8E:0x97
+# as greater titan (colour differs)
+monster:hru:0x92:0x9D
 
 # as giant roc
 monster:hunting hawk of julian:0x8E:0x9A
@@ -464,8 +465,8 @@ monster:killer crimson beetle:0x92:0x84
 # as large white snake (no fish is drawn)
 monster:killer whale:0x93:0x8A
 
-# as Ulfast, Son of Ulfang
-monster:knight archer:0x9C:0x8C
+# as rogue (colour differs)
+monster:knight archer:0x9C:0x8E
 
 # as nether wraith
 monster:kouko:0x95:0x8A
@@ -509,20 +510,20 @@ monster:lloigor:0x9E:0x84
 # as dreadlord
 monster:logrus ghost:0x91:0x8A
 
-# as The Mouth of Sauron
-monster:logrus master:0x9D:0x89
+# as master mystic (colour differs)
+monster:logrus master:0x9D:0x85
 
-# as The Phoenix (colour differs)
-monster:lord of change:0x8E:0x9B
+# as winged horror (colour differs)
+monster:lord of change:0xC4:0x85
 
-# as The Mouth of Sauron
-monster:lord of chaos:0x9D:0x89
+# as grand master mystic (colour differs)
+monster:lord of chaos:0x9D:0x87
 
-# as Ungoliant, the Unlight (colour differs)
-monster:lourph:0x94:0x8D
+# as spider of Gorgoroth (colour differs)
+monster:lourph:0xB0:0x81
 
-# as Eöl, the Dark Elf
-monster:malicious leprechaun:0xB2:0x8A
+# as stiffbeard sorcerer (colour differs)
+monster:malicious leprechaun:0x99:0x8A
 
 # as time hound
 monster:mana hound:0x96:0x8A
@@ -569,8 +570,8 @@ monster:nightblade:0x98:0x9E
 # as bile demon (colour differs)
 monster:nightgaunt:0xB1:0x9F
 
-# as Sméagol
-monster:nixie:0x9B:0x9A
+# as dark dwarven lord (colour differs)
+monster:nixie:0x99:0x85
 
 # as xorn (no wall monster is drawn)
 monster:noxious fume:0x95:0x97
@@ -650,8 +651,8 @@ monster:rust monster:0xB1:0x96
 # as lemure
 monster:sand-dweller:0x91:0x97
 
-# as Rogrog the Black Troll (colour differs)
-monster:sea troll:0x94:0x9A
+# as troll chieftain (colour differs)
+monster:sea troll:0xC7:0x82
 
 # as copperhead snake (no fish is drawn)
 monster:seahorse:0x93:0x91
@@ -746,8 +747,8 @@ monster:star vampire:0xA1:0x9F
 # as barbazu
 monster:star-spawn of cthulhu:0xB2:0x9D
 
-# as Rogrog the Black Troll (colour differs)
-monster:storm troll:0x94:0x9A
+# as troll chieftain (colour differs)
+monster:storm troll:0xC7:0x82
 
 # as umber hulk (no wall monster is drawn)
 monster:stunwall:0x94:0x9E
@@ -794,8 +795,8 @@ monster:vampiric mist:0x95:0x97
 # as night lizard
 monster:vlasta:0x93:0x94
 
-# as Shelob, Spider of Darkness (colour differs)
-monster:vore:0x94:0x8B
+# as ancient spider (colour differs)
+monster:vore:0xB0:0x80
 
 # as giant white mouse
 monster:vorpal bunny:0x9D:0x8F
@@ -815,14 +816,14 @@ monster:warp drake:0x97:0x95
 # as enchantress
 monster:warrior of the dawn:0x9D:0x80
 
-# as Huan, Wolfhound of the Valar
-monster:weir:0xB2:0x83
+# as wolf chieftain (colour differs)
+monster:weir:0xBE:0x8E
 
 # as xaren (no wall monster is drawn)
 monster:weird fume:0x95:0x98
 
-# as Draugluin, Sire of All Werewolves (colour differs)
-monster:werewolf of Sauron:0x8F:0x88
+# as hellhound (colour differs)
+monster:werewolf of Sauron:0x8F:0x86
 
 # as serpent of the brownlands (no fish is drawn)
 monster:whale:0x93:0x89
@@ -842,8 +843,8 @@ monster:witch:0x9C:0x9B
 # as acolyte
 monster:woodsman:0x9B:0x98
 
-# as Ar-Pharazôn the Golden
-monster:wyrd sister:0xA1:0x9B
+# as drúadan druid
+monster:wyrd sister:0x99:0x88
 
 # as xorn (no wall monster is drawn)
 monster:xiclotlan:0x95:0x97

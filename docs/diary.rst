@@ -31,6 +31,38 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+3 December 2026 — borrowed faces
+================================
+
+Steven asked for the tile borrower's drift to be fixed. It was the second time
+it had turned up: in October the explosive rune's tiles went in by hand for the
+same reason, and the note then said the cause wasn't investigated.
+
+The cause was in the donor pool. The script gives a monster with no art the
+picture of the nearest monster that shares its base, and the pool was every
+monster the set draws, uniques included. When 65 of Adam Bolt's Zangband
+uniques came into his sheet, their portraits joined the pool, and 61 ordinary
+monsters moved onto them on the next run: a barracuda as Jaws, a
+bloodthirster as Mephistopheles. The script already refused to give a unique
+anyone else's portrait, because a wrong face on a named character is a lie.
+It never asked the opposite question. Every set had twenty-odd lines like a
+dark elven shade drawn as Farmer Maggot, which tells the player that someone
+harmless has turned up. Uniques don't lend now, and no ordinary monster lost
+its tile over it: there was always an ordinary donor, just a little further
+away in depth.
+
+The duplicate include was simpler. Gervais' 2001 set loads its parent's prf,
+and that's what loads the borrowed tiles, but the script only searched the top
+file. It follows the chain now.
+
+The real failure was that the check couldn't see any of it. It made sure each
+name existed and each cell was in the sheet, and a stale file passes both. Now
+it runs the generator without writing and compares, so the next drift fails
+the build the day it happens. Hand edits fail it too, which is what I did for
+the map fragment's line this morning, so that line now comes from the script's
+rules and from nowhere else.
+
+
 3 December 2026 — map fragments
 ===============================
 

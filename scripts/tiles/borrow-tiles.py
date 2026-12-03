@@ -21,17 +21,28 @@ Oberon of Amber, Dworkin and Mandor all come out wearing the Mouth of Sauron's
 face -- which is precisely the drift this project exists to undo.  A letter says
 "no picture yet"; a wrong portrait says something false.
 
-Re-runnable: it rewrites its own output file and adds its include line once.
+Nor do uniques lend.  A unique's portrait on an ordinary monster is the same
+lie told the other way round: a dark elven shade drawn as Farmer Maggot tells
+the player that something harmless has come.  It also made this script's output
+depend on which uniques happen to have art, so that when 65 of Adam Bolt's
+Zangband uniques were brought into his sheet, 61 ordinary monsters quietly
+moved onto their faces the next time anyone ran it -- a barracuda as Jaws, a
+bloodthirster as Mephistopheles.
+
+Re-runnable: it rewrites its own output file, and adds its include line only if
+nothing in the tileset's include chain loads it already.
 
     scripts/tiles/borrow-tiles.py [--dry-run] [--check]
 
---check re-reads what was written and verifies it against the two ways this
-can go wrong silently: lookup_monster() falls back to a substring match, so a
+--check re-reads what was written and verifies it against the ways this can go
+wrong silently: lookup_monster() falls back to a substring match, so a
 misspelled name binds to whatever contains it; and the renderer takes a cell
 index modulo the sheet size, so an out-of-range coordinate draws some other
 picture rather than failing.  Both are checked by construction here -- names
 come from the data files and coordinates are copied from existing lines -- and
-the check is what proves it stayed that way.
+the check is what proves it stayed that way.  It also checks that each file is
+what a fresh run would write, and that its tileset loads it exactly once,
+because a generated file nobody can reproduce is one nobody dares regenerate.
 """
 
 import os
@@ -60,8 +71,9 @@ HEADER = """# %s -- stand-in tiles for the things this project added.
 #
 # Uniques are deliberately absent -- they render as text until they have art of
 # their own, because a borrowed portrait on a named character says something
-# false about that character.  Nothing else here makes a claim that strong: a
-# fish drawn as a snake says only that it is long and legless.
+# false about that character.  For the same reason no unique lends its portrait
+# here.  Nothing else here makes a claim that strong: a fish drawn as a snake
+# says only that it is long and legless.
 """
 
 MONSTERS = ['monster.txt', 'monster.zangband.txt', 'monster.zangbandtk.txt']
@@ -191,6 +203,38 @@ def read_prf_chain(directory, filename, seen=None, skip_generated=True):
                     tiles[kind].update(more[kind])
 
     return tiles
+
+
+def includes_of(directory, filename, target=OUTPUT, seen=None):
+    """
+    How many times the include chain from `filename` loads `target`.
+
+    The whole chain, not just the first file.  Gervais' 2001 set's own prf
+    includes graf-dvg.prf, and that is what includes this script's output, so
+    a search of the top file alone found nothing and appended a second include:
+    the set then loaded every borrowed tile twice.
+    """
+    if seen is None:
+        seen = set()
+
+    path = os.path.join(TILES, directory, filename)
+    if path in seen or not os.path.exists(path):
+        return 0
+    seen.add(path)
+
+    count = 0
+    with open(path, encoding='utf-8', errors='replace') as f:
+        for line in f:
+            line = line.strip()
+            if not line.startswith('%:'):
+                continue
+            name = line[2:].strip()
+            if name == target:
+                count += 1
+            else:
+                count += includes_of(directory, name, target, seen)
+
+    return count
 
 
 def read_tilesets():
@@ -363,9 +407,200 @@ def read_terrain_codes():
             if l.startswith('code:')]
 
 
+def read_data():
+    """Everything borrow() matches against, read once."""
+    monsters = {}
+    for name in MONSTERS:
+        monsters.update(read_monsters(name))
+
+    return {
+        'monsters': monsters,
+        'common': {n: v for n, v in monsters.items() if not v['unique']},
+        'objects': read_objects(),
+        'donors': read_objects(donors=True),
+        'traps': read_traps(),
+        'codes': read_terrain_codes(),
+    }
+
+
+def borrow(ts, data):
+    """
+    What one tileset's generated file should hold.
+
+    Returns (lines, counts, report): the body to write under HEADER, empty if
+    the set needs nothing; how many of each kind were borrowed; and the summary
+    main() prints.  Writing nothing, it is also what check() compares the file
+    on disk against.
+    """
+    common = data['common']
+    tiles = read_prf_chain(ts['directory'], ts['pref'])
+    lines = []
+    counts = {}
+
+    # --- monsters --------------------------------------------------------
+    #
+    # Ordinary monsters only, on both sides.  A unique neither borrows nor
+    # lends: see the module docstring.
+    candidates = [(n, v) for n, v in common.items()
+                  if n.lower() in tiles['monster']]
+    exact_n = alias_n = 0
+    missed = []
+    got = []
+
+    for name, want in sorted(common.items()):
+        if name.lower() in tiles['monster']:
+            continue
+
+        donor, exact, aliased = choose_donor(want, candidates)
+        if not donor:
+            missed.append(name)
+            continue
+
+        attr, char = tiles['monster'][donor[0].lower()]
+        if exact:
+            note = donor[0]
+            exact_n += 1
+        elif aliased:
+            note = '%s (no %s is drawn)' % (donor[0], want['base'])
+            alias_n += 1
+        else:
+            note = '%s (colour differs)' % donor[0]
+        got.append(('# as %s' % note,
+                    'monster:%s:%s:%s' % (name, attr, char)))
+
+    counts['monster'] = len(got)
+    if got:
+        lines.append('\n##### Monsters #####')
+        for comment, line in got:
+            lines += ['', comment, line]
+
+    # --- objects ---------------------------------------------------------
+    #
+    # The same idea, matched on `type:` rather than `base:`, and on `level:`
+    # rather than `depth:`.  These are almost all things this project added --
+    # new foods, a dragon scale mail, a throwing hammer -- and every one of
+    # them is a variant of something already drawn.
+    got, obj_missed = [], []
+    for (tval, name), want in sorted(data['objects'].items()):
+        if ('%s:%s' % (tval, name)).lower() in tiles['object']:
+            continue
+
+        pool = [(k, v) for k, v in data['donors'].items()
+                if k[0] == tval
+                and ('%s:%s' % k).lower() in tiles['object']]
+        if not pool:
+            obj_missed.append('%s:%s' % (tval, name))
+            continue
+
+        same = [c for c in pool if c[1]['color'] == want['color']] or pool
+        best = min(same, key=lambda c: abs(c[1]['level'] - want['level']))
+        attr, char = tiles['object'][('%s:%s' % best[0]).lower()]
+        got.append(('# as %s' % best[0][1],
+                    'object:%s:%s:%s:%s' % (tval, name, attr, char)))
+
+    counts['object'] = len(got)
+    if got:
+        lines.append('\n##### Objects #####')
+        for comment, line in got:
+            lines += ['', comment, line]
+
+    # --- traps -----------------------------------------------------------
+    #
+    # Keyed on the trap's own name because that is what the prf names, and
+    # matched on the code, which is the group trap.txt puts it in.  A trap is
+    # borrowed whole: every lighting state the donor is drawn for, and no
+    # others, because a lighting state the tileset never mapped is not one
+    # this file can invent.
+    traps = data['traps']
+    got, trap_missed = [], []
+    for name, want in sorted(traps.items()):
+        if name in TRAP_SKIP:
+            continue
+        if any(k.startswith(name.lower() + ':') for k in tiles['trap']):
+            continue
+
+        aliased = False
+        pool = [n for n, v in traps.items()
+                if v['code'] == want['code'] and n != name
+                and any(k.startswith(n.lower() + ':')
+                        for k in tiles['trap'])]
+        if not pool:
+            for alias in TRAP_ALIAS.get(want['code'], ()):
+                pool = [n for n, v in traps.items()
+                        if v['code'] == alias
+                        and any(k.startswith(n.lower() + ':')
+                                for k in tiles['trap'])]
+                if pool:
+                    aliased = True
+                    break
+        if not pool:
+            trap_missed.append(name)
+            continue
+
+        donor = sorted(pool)[0]
+        cells = {k.rsplit(':', 1)[1]: v for k, v in tiles['trap'].items()
+                 if k.startswith(donor.lower() + ':')}
+        got.append(('# as %s%s' % (donor,
+                                   ' (nothing like it is drawn)'
+                                   if aliased else ''),
+                    ['trap:%s:%s:%s:%s' % (name, light, c[0], c[1])
+                     for light, c in sorted(cells.items())]))
+
+    counts['trap'] = len(got)
+    if got:
+        lines.append('\n##### Traps #####')
+        for comment, group in got:
+            lines += ['', comment] + group
+
+    # --- terrain ---------------------------------------------------------
+    got, feat_missed = [], []
+    for code in sorted(FEAT_ALIAS):
+        if code not in data['codes']:
+            continue
+        if any(k.startswith(code.lower() + ':') for k in tiles['feat']):
+            continue
+
+        donor = FEAT_ALIAS[code]
+        cells = {k.rsplit(':', 1)[1]: v for k, v in tiles['feat'].items()
+                 if k.startswith(donor.lower() + ':')}
+        if not cells:
+            feat_missed.append(code)
+            continue
+
+        got.append(('# as %s' % donor,
+                    ['feat:%s:%s:%s:%s' % (code, light, c[0], c[1])
+                     for light, c in sorted(cells.items())]))
+
+    counts['feat'] = len(got)
+    if got:
+        lines.append('\n##### Terrain #####')
+        for comment, group in got:
+            lines += ['', comment] + group
+
+    report = ["%-12s %3d monsters (%d on base+colour, %d via an aliased base), "
+              "%d objects, %d traps, %d terrain"
+              % (ts['directory'], counts['monster'], exact_n, alias_n,
+                 counts['object'], counts['trap'], counts['feat'])]
+    for label, left in (('monsters', missed), ('objects', obj_missed),
+                        ('traps', trap_missed), ('terrain', feat_missed)):
+        if left:
+            report.append("             no donor for %d %s: %s%s"
+                          % (len(left), label, ', '.join(sorted(left)[:4]),
+                             ' ...' if len(left) > 4 else ''))
+
+    return lines, counts, report
+
+
+def file_text(ts, lines):
+    """The generated file's whole text, or None if the set needs none."""
+    if not lines:
+        return None
+    return HEADER % (OUTPUT, ts['pref']) + '\n'.join(lines) + '\n'
+
+
 def check(tilesets):
     """
-    Verify what was written, against the two ways this goes wrong in silence.
+    Verify what was written, against the ways this goes wrong in silence.
 
     lookup_monster() falls back to a substring match and lookup_sval() returns
     -1 without complaining, so a name that is wrong binds to the wrong thing or
@@ -376,6 +611,13 @@ def check(tilesets):
     Both are avoided by construction here -- names come from the data files and
     coordinates are copied from lines the tileset already uses -- and this is
     what proves it stayed that way.
+
+    Two more.  The file has to be what a fresh run would write: hand edits and
+    stale output both mean the next person to run the script gets a diff they
+    did not cause, and the last time that happened it was 61 monsters moved
+    onto uniques' faces that nobody could explain.  And the tileset has to load
+    it exactly once -- not at all is every borrowed tile missing, twice is the
+    duplicate include this script used to append to Gervais' 2001 set.
     """
     names = set()
     for filename in MONSTERS:
@@ -386,14 +628,36 @@ def check(tilesets):
 
     known = {'monster': names, 'object': svals, 'trap': trap_names,
              'feat': feat_codes}
+    data = read_data()
     problems = 0
 
     for ts in tilesets:
         directory = ts['directory']
         path = os.path.join(TILES, directory, OUTPUT)
-        if not os.path.exists(path):
+
+        want = file_text(ts, borrow(ts, data)[0])
+        have = (open(path, encoding='utf-8').read()
+                if os.path.exists(path) else None)
+        if have != want:
+            if have is None:
+                what = 'is missing'
+            elif want is None:
+                what = 'should not exist, as the set needs nothing'
+            else:
+                what = 'is not what a fresh run writes'
+            print("  %s: %s %s -- run scripts/tiles/borrow-tiles.py and "
+                  "read the diff" % (directory, OUTPUT, what))
+            problems += 1
+
+        if have is None:
             print("  %-12s nothing borrowed" % directory)
             continue
+
+        loads = includes_of(directory, ts['pref'])
+        if loads != 1:
+            print("  %s: %s loads %s %d times, not once"
+                  % (directory, ts['pref'], OUTPUT, loads))
+            problems += 1
 
         # Every cell any other file in the set uses.  A borrowed coordinate
         # has to be one of these: the whole point is that the picture is
@@ -407,27 +671,26 @@ def check(tilesets):
                     cells.add((coord[0].lower(), coord[1].lower()))
 
         count = 0
-        with open(path, encoding='utf-8') as f:
-            for line in f:
-                m = re.match(r'^(monster|object|trap|feat):(.+):'
-                             r'(0x[0-9A-Fa-f]+):(0x[0-9A-Fa-f]+)\s*$', line)
-                if not m:
-                    continue
-                count += 1
-                kind, key = m.group(1), m.group(2)
+        for line in have.splitlines():
+            m = re.match(r'^(monster|object|trap|feat):(.+):'
+                         r'(0x[0-9A-Fa-f]+):(0x[0-9A-Fa-f]+)\s*$', line)
+            if not m:
+                continue
+            count += 1
+            kind, key = m.group(1), m.group(2)
 
-                # trap: and feat: carry a lighting keyword the data does not.
-                if kind in ('trap', 'feat'):
-                    key = key.rsplit(':', 1)[0]
+            # trap: and feat: carry a lighting keyword the data does not.
+            if kind in ('trap', 'feat'):
+                key = key.rsplit(':', 1)[0]
 
-                if key.lower() not in known[kind]:
-                    print("  %s: no such %s '%s'" % (directory, kind, key))
-                    problems += 1
+            if key.lower() not in known[kind]:
+                print("  %s: no such %s '%s'" % (directory, kind, key))
+                problems += 1
 
-                if (m.group(3).lower(), m.group(4).lower()) not in cells:
-                    print("  %s: %s:%s is not a cell any other line uses"
-                          % (directory, m.group(3), m.group(4)))
-                    problems += 1
+            if (m.group(3).lower(), m.group(4).lower()) not in cells:
+                print("  %s: %s:%s is not a cell any other line uses"
+                      % (directory, m.group(3), m.group(4)))
+                problems += 1
 
         print("  %-12s %d lines checked" % (directory, count))
 
@@ -442,173 +705,18 @@ def main():
     if '--check' in sys.argv:
         return check(read_tilesets())
 
-    monsters = {}
-    for name in MONSTERS:
-        monsters.update(read_monsters(name))
-    objects = read_objects()
-    donors = read_objects(donors=True)
-    traps = read_traps()
-    codes = read_terrain_codes()
+    data = read_data()
 
-    common = {n: v for n, v in monsters.items() if not v['unique']}
-    uniques = [n for n, v in monsters.items() if v['unique']]
-
-    print("%d monsters: %d ordinary, %d unique (left as text)"
-          % (len(monsters), len(common), len(uniques)))
+    print("%d monsters: %d ordinary, %d unique (left as text, and lending "
+          "nothing)"
+          % (len(data['monsters']), len(data['common']),
+             len(data['monsters']) - len(data['common'])))
     print("%d objects, %d traps, %d terrain codes\n"
-          % (len(objects), len(traps), len(codes)))
+          % (len(data['objects']), len(data['traps']), len(data['codes'])))
 
     for ts in read_tilesets():
-        tiles = read_prf_chain(ts['directory'], ts['pref'])
-        lines = []
-        counts = {}
-
-        # --- monsters ----------------------------------------------------
-        candidates = [(n, v) for n, v in monsters.items()
-                      if n.lower() in tiles['monster']]
-        exact_n = alias_n = 0
-        missed = []
-        got = []
-
-        for name, want in sorted(common.items()):
-            if name.lower() in tiles['monster']:
-                continue
-
-            donor, exact, aliased = choose_donor(want, candidates)
-            if not donor:
-                missed.append(name)
-                continue
-
-            attr, char = tiles['monster'][donor[0].lower()]
-            if exact:
-                note = donor[0]
-                exact_n += 1
-            elif aliased:
-                note = '%s (no %s is drawn)' % (donor[0], want['base'])
-                alias_n += 1
-            else:
-                note = '%s (colour differs)' % donor[0]
-            got.append(('# as %s' % note,
-                        'monster:%s:%s:%s' % (name, attr, char)))
-
-        counts['monster'] = len(got)
-        if got:
-            lines.append('\n##### Monsters #####')
-            for comment, line in got:
-                lines += ['', comment, line]
-
-        # --- objects -----------------------------------------------------
-        #
-        # The same idea, matched on `type:` rather than `base:`, and on
-        # `level:` rather than `depth:`.  These are almost all things this
-        # project added -- new foods, a dragon scale mail, a throwing hammer --
-        # and every one of them is a variant of something already drawn.
-        got, obj_missed = [], []
-        for (tval, name), want in sorted(objects.items()):
-            if ('%s:%s' % (tval, name)).lower() in tiles['object']:
-                continue
-
-            pool = [(k, v) for k, v in donors.items()
-                    if k[0] == tval
-                    and ('%s:%s' % k).lower() in tiles['object']]
-            if not pool:
-                obj_missed.append('%s:%s' % (tval, name))
-                continue
-
-            same = [c for c in pool if c[1]['color'] == want['color']] or pool
-            best = min(same, key=lambda c: abs(c[1]['level'] - want['level']))
-            attr, char = tiles['object'][('%s:%s' % best[0]).lower()]
-            got.append(('# as %s' % best[0][1],
-                        'object:%s:%s:%s:%s' % (tval, name, attr, char)))
-
-        counts['object'] = len(got)
-        if got:
-            lines.append('\n##### Objects #####')
-            for comment, line in got:
-                lines += ['', comment, line]
-
-        # --- traps -------------------------------------------------------
-        #
-        # Keyed on the trap's own name because that is what the prf names, and
-        # matched on the code, which is the group trap.txt puts it in.  A trap
-        # is borrowed whole: every lighting state the donor is drawn for, and
-        # no others, because a lighting state the tileset never mapped is not
-        # one this file can invent.
-        got, trap_missed = [], []
-        for name, want in sorted(traps.items()):
-            if name in TRAP_SKIP:
-                continue
-            if any(k.startswith(name.lower() + ':') for k in tiles['trap']):
-                continue
-
-            aliased = False
-            pool = [n for n, v in traps.items()
-                    if v['code'] == want['code'] and n != name
-                    and any(k.startswith(n.lower() + ':')
-                            for k in tiles['trap'])]
-            if not pool:
-                for alias in TRAP_ALIAS.get(want['code'], ()):
-                    pool = [n for n, v in traps.items()
-                            if v['code'] == alias
-                            and any(k.startswith(n.lower() + ':')
-                                    for k in tiles['trap'])]
-                    if pool:
-                        aliased = True
-                        break
-            if not pool:
-                trap_missed.append(name)
-                continue
-
-            donor = sorted(pool)[0]
-            cells = {k.rsplit(':', 1)[1]: v for k, v in tiles['trap'].items()
-                     if k.startswith(donor.lower() + ':')}
-            got.append(('# as %s%s' % (donor,
-                                       ' (nothing like it is drawn)'
-                                       if aliased else ''),
-                        ['trap:%s:%s:%s:%s' % (name, light, c[0], c[1])
-                         for light, c in sorted(cells.items())]))
-
-        counts['trap'] = len(got)
-        if got:
-            lines.append('\n##### Traps #####')
-            for comment, group in got:
-                lines += ['', comment] + group
-
-        # --- terrain -----------------------------------------------------
-        got, feat_missed = [], []
-        for code in sorted(FEAT_ALIAS):
-            if code not in codes:
-                continue
-            if any(k.startswith(code.lower() + ':') for k in tiles['feat']):
-                continue
-
-            donor = FEAT_ALIAS[code]
-            cells = {k.rsplit(':', 1)[1]: v for k, v in tiles['feat'].items()
-                     if k.startswith(donor.lower() + ':')}
-            if not cells:
-                feat_missed.append(code)
-                continue
-
-            got.append(('# as %s' % donor,
-                        ['feat:%s:%s:%s:%s' % (code, light, c[0], c[1])
-                         for light, c in sorted(cells.items())]))
-
-        counts['feat'] = len(got)
-        if got:
-            lines.append('\n##### Terrain #####')
-            for comment, group in got:
-                lines += ['', comment] + group
-
-        print("%-12s %3d monsters (%d on base+colour, %d via an aliased base), "
-              "%d objects, %d traps, %d terrain"
-              % (ts['directory'], counts['monster'], exact_n, alias_n,
-                 counts['object'], counts['trap'], counts['feat']))
-        for label, left in (('monsters', missed), ('objects', obj_missed),
-                            ('traps', trap_missed), ('terrain', feat_missed)):
-            if left:
-                print("             no donor for %d %s: %s%s"
-                      % (len(left), label, ', '.join(sorted(left)[:4]),
-                         ' ...' if len(left) > 4 else ''))
+        lines, counts, report = borrow(ts, data)
+        print('\n'.join(report))
 
         if dry_run:
             continue
@@ -616,25 +724,21 @@ def main():
         # A tileset that needs nothing gets nothing.  Writing a header-only
         # file and chaining it into a set with complete coverage adds an
         # include that can never fire and implies a gap that is not there.
-        if not lines:
-            existing = os.path.join(TILES, ts['directory'], OUTPUT)
-            if os.path.exists(existing):
-                os.remove(existing)
+        out = os.path.join(TILES, ts['directory'], OUTPUT)
+        text = file_text(ts, lines)
+        if text is None:
+            if os.path.exists(out):
+                os.remove(out)
                 print("             removed %s, nothing left to borrow"
                       % OUTPUT)
             continue
 
-        out = os.path.join(TILES, ts['directory'], OUTPUT)
         with open(out, 'w', encoding='utf-8') as f:
-            f.write(HEADER % (OUTPUT, ts['pref']))
-            f.write('\n'.join(lines) + '\n')
+            f.write(text)
 
         # And make sure the tileset actually loads it, once.
-        pref = os.path.join(TILES, ts['directory'], ts['pref'])
-        with open(pref, encoding='utf-8', errors='replace') as f:
-            body = f.read()
-
-        if OUTPUT not in body:
+        if not includes_of(ts['directory'], ts['pref']):
+            pref = os.path.join(TILES, ts['directory'], ts['pref'])
             with open(pref, 'a', encoding='utf-8') as f:
                 f.write("\n# Load ZangbandTK's stand-in tiles (generated)\n"
                         "%%:%s\n" % OUTPUT)
