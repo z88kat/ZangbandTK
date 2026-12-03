@@ -892,6 +892,9 @@ object:none:<unknown treasure>:129:151
 # as Halberd
 object:polearm:Throwing Axe:0x8E:0x86
 
+# as Magic Mapping
+object:scroll:Map Fragment:0x87:0x91
+
 # as Large Metal Shield
 object:shield:Knight's Shield:0x92:0x81
 

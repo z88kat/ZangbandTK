@@ -4181,6 +4181,179 @@ void wild_settle_player(struct chunk *c, struct player *p)
  * ------------------------------------------------------------------------ */
 
 /**
+ * Find the nearest place the player has not found (ZangbandTK).
+ *
+ * The search the inn's true dream and the map fragment share.  A town or a
+ * dungeon mouth counts as found when its block has been seen, which is the test
+ * the world map and the dungeon list use.  The block the player is standing in
+ * is passed over: whatever is there they have found already, and a dream about
+ * the room you are asleep in is not one.
+ *
+ * \param here is a block, not a grid.
+ * \param where is set to the place's block.
+ * \param down is set true if the place is a dungeon mouth rather than a town.
+ * \return the place's name, or NULL if every place has been found.
+ */
+static const char *wild_nearest_unfound(struct wilderness *w, struct loc here,
+										struct loc *where, bool *down)
+{
+	const char *name = NULL;
+	int best_dist = -1;
+	int i;
+
+	for (i = 0; i < w->town_count; i++) {
+		struct wild_town *town = &w->towns[i];
+		int dist;
+
+		if (wild_seen(w, town->block.x, town->block.y)) continue;
+		if (loc_eq(town->block, here)) continue;
+
+		dist = distance(here, town->block);
+		if (best_dist < 0 || dist < best_dist) {
+			best_dist = dist;
+			*where = town->block;
+			*down = false;
+			name = town->name ? town->name : wild_band_name(town->band);
+		}
+	}
+
+	for (i = 0; i < w->dungeon_count; i++) {
+		struct wild_dungeon *mouth = &w->dungeons[i];
+		struct dun_type *type = dun_type_by_index(mouth->type);
+		int dist;
+
+		if (wild_seen(w, mouth->block.x, mouth->block.y)) continue;
+		if (loc_eq(mouth->block, here)) continue;
+
+		dist = distance(here, mouth->block);
+		if (best_dist < 0 || dist < best_dist) {
+			best_dist = dist;
+			*where = mouth->block;
+			*down = true;
+			name = (type && type->name) ? type->name : "a way down";
+		}
+	}
+
+	return name;
+}
+
+/**
+ * Find the nearest block the player has not seen (ZangbandTK).
+ *
+ * \return false if they have seen the whole world.
+ */
+static bool wild_nearest_unseen(struct wilderness *w, struct loc here,
+								struct loc *where)
+{
+	int best_dist = -1;
+	int x, y;
+
+	for (y = 0; y < w->blocks; y++)
+		for (x = 0; x < w->blocks; x++) {
+			int dist;
+
+			if (wild_seen(w, x, y)) continue;
+
+			dist = distance(here, loc(x, y));
+			if (best_dist < 0 || dist < best_dist) {
+				best_dist = dist;
+				*where = loc(x, y);
+			}
+		}
+
+	return best_dist >= 0;
+}
+
+/**
+ * Which way one block lies from another, as a word for a message (ZangbandTK).
+ *
+ * Eight ways, each an eighth of the compass, so "north" is anything within
+ * 22.5 degrees of due north.  Twelve to five is the tangent of 22.5 degrees to
+ * within a percent, and keeps it in integers.  North is up the map.
+ *
+ * \return NULL when the two are the same block.
+ */
+const char *wild_compass(struct loc from, struct loc to)
+{
+	int dx = to.x - from.x, dy = to.y - from.y;
+	int ax = ABS(dx), ay = ABS(dy);
+
+	if (!dx && !dy) return NULL;
+
+	if (ay * 12 <= ax * 5) return (dx > 0) ? "east" : "west";
+	if (ax * 12 <= ay * 5) return (dy > 0) ? "south" : "north";
+	if (dy < 0) return (dx > 0) ? "north-east" : "north-west";
+	return (dx > 0) ? "south-east" : "south-west";
+}
+
+/**
+ * Put a stretch of the world onto the map: what a map fragment shows
+ * (ZangbandTK).
+ *
+ * Crossing the wilderness to find out where things are is slow and it is
+ * dangerous, and a map is the oldest answer to both.  A fragment is centred on
+ * the nearest place the reader has not found -- a town or a way down -- and
+ * covers every block within `radius` of it, so the place arrives with the
+ * country around it: the road that leads in, the river in the way, whether the
+ * last day's walk is forest or mountain.
+ *
+ * The nearest, for the dream's reason (wild_reveal_nearest()): a map of
+ * somewhere on the far side of the world is a curiosity, and one of somewhere
+ * three days' walk away is a plan.  So a stack of fragments read one after
+ * another opens the world outwards from the reader, and each one is worth
+ * reading.
+ *
+ * Once every place is found, a fragment shows the nearest country not yet seen,
+ * which is still worth having to someone about to cross it.  Once all of that
+ * is seen too, it shows nothing, and the caller should leave it unread.
+ *
+ * It marks blocks seen and never towns visited, for the dream's reason too:
+ * seen is "you know it is there", and the magetower carries you only to places
+ * you have stood in.  A map tells you where to walk.  It does not walk for you.
+ *
+ * \param from is a world grid: where the reader is.  In a dungeon that is the
+ *        mouth they went down, which is where they will come out.
+ * \param centre is set to the block the fragment is centred on.
+ * \param name is set to the place's name, or NULL when it shows no place.
+ * \param down is set true if that place is a dungeon mouth.
+ * \return how many blocks it put on the map that were not there already.
+ */
+int wild_map_fragment(struct wilderness *w, struct loc from, int radius,
+					  struct loc *centre, const char **name, bool *down)
+{
+	int size = z_info->wild_block_size;
+	struct loc here = loc(from.x / size, from.y / size);
+	struct loc mid = here;
+	bool place_down = false;
+	const char *place;
+	int x, y, count = 0;
+
+	if (name) *name = NULL;
+	if (down) *down = false;
+	if (!w) return 0;
+
+	place = wild_nearest_unfound(w, here, &mid, &place_down);
+	if (!place && !wild_nearest_unseen(w, here, &mid)) return 0;
+
+	for (y = mid.y - radius; y <= mid.y + radius; y++)
+		for (x = mid.x - radius; x <= mid.x + radius; x++) {
+			struct wild_block *block = wild_block_at(w, x, y);
+
+			if (!block || (block->info & WILD_INFO_SEEN)) continue;
+			if (distance(mid, loc(x, y)) > radius) continue;
+
+			block->info |= WILD_INFO_SEEN;
+			count++;
+		}
+
+	if (centre) *centre = mid;
+	if (name) *name = place;
+	if (down) *down = place_down;
+
+	return count;
+}
+
+/**
  * Put the nearest place the player has not found onto the world map (PLR-41).
  *
  * What a true dream at the inn shows you.  A place counts as found when its block
@@ -4206,49 +4379,13 @@ const char *wild_reveal_nearest(struct wilderness *w, struct loc from, bool *dow
 	int size = z_info->wild_block_size;
 	struct loc here = loc(from.x / size, from.y / size);
 	struct wild_block *block;
-	const char *name = NULL;
+	const char *name;
 	struct loc best = loc(0, 0);
-	int best_dist = -1;
 	bool best_down = false;
-	int i;
 
 	if (!w) return NULL;
 
-	for (i = 0; i < w->town_count; i++) {
-		struct wild_town *town = &w->towns[i];
-		int dist;
-
-		if (wild_seen(w, town->block.x, town->block.y)) continue;
-
-		/* Somewhere else.  A dream about the room you are asleep in is not one. */
-		if (loc_eq(town->block, here)) continue;
-
-		dist = distance(here, town->block);
-		if (best_dist < 0 || dist < best_dist) {
-			best_dist = dist;
-			best = town->block;
-			best_down = false;
-			name = town->name ? town->name : wild_band_name(town->band);
-		}
-	}
-
-	for (i = 0; i < w->dungeon_count; i++) {
-		struct wild_dungeon *mouth = &w->dungeons[i];
-		struct dun_type *type = dun_type_by_index(mouth->type);
-		int dist;
-
-		if (wild_seen(w, mouth->block.x, mouth->block.y)) continue;
-		if (loc_eq(mouth->block, here)) continue;
-
-		dist = distance(here, mouth->block);
-		if (best_dist < 0 || dist < best_dist) {
-			best_dist = dist;
-			best = mouth->block;
-			best_down = true;
-			name = (type && type->name) ? type->name : "a way down";
-		}
-	}
-
+	name = wild_nearest_unfound(w, here, &best, &best_down);
 	if (!name) return NULL;
 
 	block = wild_block_at(w, best.x, best.y);

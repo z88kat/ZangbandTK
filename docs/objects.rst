@@ -228,6 +228,37 @@ Something that took your memory the moment you swallowed it would be an ordinary
 bad mushroom. The five turns are long enough to work out what you've done, and
 not long enough to do anything about it.
 
+Map fragments
+-------------
+
+Finding out what's in the wilderness by walking across it is slow, and it's
+dangerous. A **map fragment** is a torn piece of somebody's map of the world.
+Read one and the nearest town or dungeon mouth you haven't found goes onto your
+world map, along with ten blocks of country around it in every direction: the
+road that leads in, the river in the way, the mountains you'd rather walk round.
+The message says which way it lies from where you're standing, which matters,
+because it's usually somewhere you haven't been near.
+
+You read it like a scroll, so you need light and your eyesight, and fire burns
+it. But anyone can tell a map is a map, so there's nothing to identify. It's a
+Map Fragment from the moment you pick it up.
+
+Read several in a row and the map opens outwards from you, nearest place first.
+That's the order the inn's true dreams find places in, and for the same reason:
+a map of somewhere three days' walk away is a plan. One fragment can turn up two
+places if they're close together. Once every place is found, a fragment shows
+the nearest country you haven't seen instead. If you've seen the whole world,
+it has nothing to show, and you keep it.
+
+Like a dream, it shows you a place and doesn't take you there. A town goes on
+the map, but the magetower won't carry you to it until you've walked in. A
+dungeon mouth goes onto the mages' list straight away, since they only need you
+to have seen one.
+
+Every general store keeps them, at 750 gold each. That's dear on purpose. The
+world is meant to be walked, and a character who could buy a stack of maps
+early would skip it. They also turn up in the dungeon from about level 5.
+
 Eight more from Zangband
 ------------------------
 

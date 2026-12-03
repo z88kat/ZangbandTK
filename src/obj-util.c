@@ -89,6 +89,17 @@ static void flavor_assign_random(uint8_t tval)
 		if (k_info[i].tval != tval || k_info[i].flavor)
 			continue;
 
+		/*
+		 * A kind of a flavoured type that is recognised on sight
+		 * (ZangbandTK).  The map fragment is read like a scroll, needs
+		 * light and sight like one and burns like one, but nobody has to
+		 * read a map to know it is a map.  No flavour, so flavor_init()
+		 * makes it aware from the start; and no draw from the generator
+		 * either, so every other scroll keeps the title it had.
+		 */
+		if (kf_has(k_info[i].kind_flags, KF_UNFLAVORED))
+			continue;
+
 		if (!flavor_count)
 			quit_fmt("Not enough flavors for tval %d.", tval);
 

@@ -3067,6 +3067,27 @@ power:0
 msg:You hear a low-pitched whistling sound.
 effect:TOUCH:MAKE_TRAP:3
 
+# ZangbandTK: the map fragment, for a wilderness that is slow and dangerous to
+# learn on foot.  Read like a scroll, so it wants light and sight and burns like
+# one, but UNFLAVORED: anyone can see a map is a map, so it has no title to
+# learn and is called what it is.  The dice are the radius, in world blocks, of
+# the country it shows around the place it finds (MAP_WORLD).  Dear on purpose:
+# the general store always has them, and the price is what keeps the world
+# something you walk.
+name:& Map Fragment~
+type:scroll
+graphics:?:U
+level:5
+weight:5
+cost:750
+alloc:25:5 to 60
+pile:25:1d2
+power:10
+flags:UNFLAVORED
+effect:MAP_WORLD
+dice:10
+desc:A torn piece of somebody's map of the world.
+
 
 
 

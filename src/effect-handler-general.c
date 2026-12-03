@@ -56,6 +56,7 @@
 #include "source.h"
 #include "target.h"
 #include "trap.h"
+#include "wild.h"
 
 
 /**
@@ -1478,6 +1479,54 @@ bool effect_handler_MAP_AREA(effect_handler_context_t *context)
 
 	/* Notice */
 	context->ident = true;
+
+	return true;
+}
+
+/**
+ * Put a stretch of the world map in front of the player (ZangbandTK).
+ *
+ * The map fragment's effect: the nearest town or way down they have not found,
+ * and every block within the effect's base value of it.  wild_map_fragment()
+ * says how the stretch is chosen.  The message says which way it lies, since
+ * the place is usually beyond the edge of what they have seen and the map is
+ * no use if you cannot tell where to start walking.
+ *
+ * A fragment that would show nothing new is not used up.  That only happens to
+ * someone who has seen the whole world, and the price is too high to take for
+ * telling them so.
+ */
+bool effect_handler_MAP_WORLD(effect_handler_context_t *context)
+{
+	int size = z_info->wild_block_size;
+	int radius = MAX(1, context->value.base);
+	struct loc here = loc(player->wild_grid.x / size,
+						  player->wild_grid.y / size);
+	struct loc centre;
+	const char *name, *way;
+	bool down;
+
+	context->ident = true;
+
+	if (!wild || !wild_map_fragment(wild, player->wild_grid, radius, &centre,
+									 &name, &down)) {
+		msg("The map shows nothing you do not already know.");
+		return false;
+	}
+
+	way = wild_compass(here, centre);
+
+	if (name && way)
+		msg("You find %s %s the map, away to the %s.", name,
+			down ? "marked on" : "on", way);
+	else if (name)
+		msg("You find %s %s the map.", name, down ? "marked on" : "on");
+	else if (way)
+		msg("The map shows country you have not seen, away to the %s.", way);
+	else
+		msg("The map shows country you have not seen.");
+
+	player->upkeep->redraw |= PR_MAP;
 
 	return true;
 }

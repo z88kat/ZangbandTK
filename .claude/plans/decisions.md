@@ -10126,3 +10126,40 @@ here and still paralyse, and that the vision is left out because the nightmare
 is the sanity blast. The DEC-82 heading and the phase 2 plan's note point here.
 The release log's 14 September entry keeps the old reason: it is a log of what
 was said at the time.
+
+**DEC-175 — Map fragments put the nearest unfound place on the world map
+(3 December 2026).**
+(Wilderness, items. 3.149.0.)
+
+**Why.** The project owner: walking the wilderness to discover the world
+"feels like a slog" and is dangerous, and knowing the map helps a lot. He asked
+for map fragments that can be found, or bought in a shop for a high price, each
+revealing part of the overworld map.
+
+**What.**
+- *What it shows.* The nearest town or dungeon mouth the player has not found,
+  and every block within ten of it (`dice:10` on the kind). The nearest, for
+  the reason PLR-41 gave the inn's true dream, which now shares the search
+  (`wild_nearest_unfound()`). When every place is found, the nearest unseen
+  country instead. When the whole world is seen, nothing, and the effect
+  returns false so the fragment is not used up. It marks blocks seen and never
+  towns visited, so the magetower still wants you to walk in. A dungeon mouth
+  goes onto its list at once, as a dreamed one does.
+- *What it is.* A scroll kind, `Map Fragment`, with the new kind flag
+  `UNFLAVORED`: no random title, so aware from birth, and named "a Map
+  Fragment" rather than "a Scroll of Map Fragment". Reading, light, blindness,
+  confusion, fire and the alchemist's buy list all come with the scroll type.
+  A new tval would have needed its own use command and entries in the
+  knowledge, ignore, store and borg code. Skipping the kind takes no draw from
+  the title generator, so existing characters keep their scroll titles.
+- *Where.* `always:` in the general store at 750 gold, six times a scroll of
+  Word of Recall. `alloc:25:5 to 60` in the dungeon. Always stocked means
+  enough gold buys the whole map. Accepted: by the time a character has that
+  much gold, they have walked most of the world anyway.
+- *Effect.* `MAP_WORLD`, appended to list-effects.h. The message names the
+  place and gives one of eight compass points (`wild_compass()`).
+- *Tiles.* Neon and the 1982 set rebuild with a light umber scroll.
+  borrow-tiles.py and audit-tiles.py treat an `UNFLAVORED` kind as needing an
+  `object:` line. The borrower's output for Adam Bolt's set and Gervais 2001
+  had drifted from what is committed, so those two files were given the one
+  new line by hand, in the generator's format, rather than regenerated.

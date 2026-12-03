@@ -488,5 +488,10 @@ travelled near, and colours each place by its band (village, town, city, great
 city), so you can tell from across the map which way to walk for a magic shop.
 Roads you've seen are drawn on it too.
 
+If you'd rather pay than walk, every general store sells map fragments, at 750
+gold each. One puts the nearest town or dungeon mouth you haven't found on the
+world map, with the country around it, and tells you which way it lies. See
+:doc:`objects`.
+
 What you've explored is remembered while you're down in the dungeon, so coming
 back up puts you in a town you already know.

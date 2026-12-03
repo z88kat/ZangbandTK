@@ -79,6 +79,9 @@ thirteen dungeons opening off it.
 - Each dungeon has its own inhabitants and its own kind of treasure. The
   Caverns of Kolvir are trolls and giants and tools; Tir-na Nog'th is wraiths
   and vortices and three times the usual magic.
+- Map fragments, from the general store or the dungeon, put the nearest place
+  you haven't found on the world map, with the country around it
+  (:doc:`objects`).
 
 Towns worth walking to
 ----------------------

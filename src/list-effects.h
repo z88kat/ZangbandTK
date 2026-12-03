@@ -260,3 +260,8 @@ EFFECT(CREATE_ARTIFACT,				false,	NULL,		0,		EFINFO_NONE,	"turns an ordinary wea
  */
 EFFECT(CURSE_EQUIPMENT,				false,	NULL,		0,		EFINFO_NONE,	"may curse a piece of your equipment",	"")
 EFFECT(EVIL_TRAP,					false,	NULL,		0,		EFINFO_NONE,	"curses your equipment, and deep in the dungeon calls down the Ancient and Foul Curse",	"")
+/*
+ * ZangbandTK: the map fragment.  Puts the nearest town or way down you have
+ * not found on the world map, with the country around it.
+ */
+EFFECT(MAP_WORLD,					false,	NULL,		0,		EFINFO_NONE,	"shows you the nearest town or way down you have not found, and the country around it",	"map the world")

@@ -152,6 +152,7 @@ page	The Ancient and Foul Curse	objects#the-ancient-and-foul-curse
 page	The evil rune	objects#the-evil-rune
 page	Activations	objects#activations
 page	The lotus	objects#the-lotus
+page	Map fragments	objects#map-fragments
 page	Eight more from Zangband	objects#eight-more-from-zangband
 page	Two for the woods	objects#two-for-the-woods
 page	Not yet implemented	objects#not-yet-implemented

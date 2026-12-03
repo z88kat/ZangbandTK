@@ -826,6 +826,9 @@ monster:zog:0x8D:0x80
 # as <pile>
 object:none:<curse object>:0x87:0xB6
 
+# as Magic Mapping
+object:scroll:Map Fragment:0x87:0xD9
+
 ##### Traps #####
 
 # as glyph of warding (nothing like it is drawn)

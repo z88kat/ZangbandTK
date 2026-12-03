@@ -190,9 +190,12 @@ def main():
     terrain = [r['code'] for r in records('terrain.txt', start='code',
                                           fields=('mimic',))
                if not r.get('mimic')]
+    # A kind of a flavoured type flagged UNFLAVORED -- the map fragment -- has
+    # no flavour for a flavor: line to reach, so it needs an object: line.
     objects = [(r['type'], obj_name(r['name']))
-               for r in records('object.txt', fields=('type',))
-               if r.get('type') and r['type'] not in FLAVOURED]
+               for r in records('object.txt', fields=('type', 'flags'))
+               if r.get('type') and (r['type'] not in FLAVOURED
+                                     or 'UNFLAVORED' in r.get('flags', ''))]
     flavours = {int(l.split(':')[1]) for l
                 in open(os.path.join(DATA, 'flavor.txt'), encoding='utf-8')
                 if l.startswith(('flavor:', 'fixed:'))}

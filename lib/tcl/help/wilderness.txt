@@ -159,6 +159,10 @@ T	p0	The world is 129 blocks across and a screen is eighty columns, so the map p
 T	p0	\n
 T	p0	It shows only what you’ve seen. A new character knows the country around their town and nothing else, and the map fills in behind them as they travel. A block is sixteen grids and you can see twenty, so walking through a block reveals it and its neighbours. What you’ve uncovered is saved with the character.
 T	p0	\n
+T	p0	A map fragment uncovers a stretch at once: the nearest town or dungeon mouth you haven’t found, and the country for ten blocks around it. The general store sells them, and they’re not cheap. See 
+L	p0 link	4	objects	Objects
+T	p0	.
+T	p0	\n
 T	p0	In the dungeon, 
 T	p0 code	M
 T	p0	 is the usual level map. There’s no sky to see the world from down there.
@@ -171,7 +175,7 @@ T	p0	\n
 T	p0	You don’t know the world. Angband hands you the whole town level as soon as you arrive, which is fair when the town level is all there is. Doing the same here would hand you the coastline, the forests and the mountain ranges before you’d taken a step. So beyond the town’s edge the ordinary rules apply: you learn the world by looking at it, and daylight lets you see a long way across open ground but tells you nothing about what’s behind the trees.
 T	p0	\n
 T	p0	Trees are the one piece of terrain here that Angband had no equivalent for: you can walk into them, and you can’t see through them. Standing in a wood you see your own surroundings and very little else, which is what a wood is for. They’re slow going too. A step into trees takes a tenth more time than one across grass, and a monster standing among them is harder to hit with an arrow. A Ranger learns to ignore both, and so can boots and launchers (see 
-L	p0 link	4	objects	Objects
+L	p0 link	5	objects	Objects
 T	p0	).
 T	p0	\n
 T	p0	The time of day counts too. Daylight is what reveals the country; at night you see as far as your lamp and no further, so the world stops being a map and becomes a corridor. The status line says 
@@ -192,7 +196,7 @@ T	p0	\n
 T	p0	The clock keeps running underground. Only the message and the relighting are held back while you’re below; time itself passes at the same rate wherever you are. So a long dungeon trip changes what you climb out into, and surfacing into darkness after going down in daylight is normal, not a fault.
 T	p0	\n
 T	p0	Waiting it out isn’t realistic: 5,000 turns of resting is not a plan. That’s what the inn is for. It sells you a bed only after dark, and takes you straight to dawn for 25 gold. See 
-L	p0 link	5	towns	Towns and Services
+L	p0 link	6	towns	Towns and Services
 T	p0	.
 T	p0	\n
 M	leaving-the-town
@@ -201,7 +205,7 @@ T	h2	\n
 T	p0	You leave through a gate. There are four, one on each side, and each is two tiles wide with a door on it.
 T	p0	\n
 T	p0	The town is laid out by Angband 4.2’s own town code: the same clearing, the same streets, ruins and rubble, and the same rock standing around it. Your home village is the size of Angband’s town, but it has only four shops: a general store, an alchemist, a bookseller and your home (see 
-L	p0 link	6	towns	Towns and Services
+L	p0 link	7	towns	Towns and Services
 T	p0	). That rock earns its keep in a world in a way it never had to as a level of its own. It’s what keeps the wilderness out of the market square, and it’s what stops you seeing half a county from the staircase.
 T	p0	\n
 T	p0	What ZangbandTK adds is the gates. The clearing used to break through the rock wherever it happened to reach the edge, leaving ragged holes several tiles across that anything could wander in by. The rock is closed up everywhere but four gateways, cut at the ends of streets rather than at corners.
@@ -220,7 +224,7 @@ T	p0	\n
 T	p0	Dungeon mouths are the other way down. They’re scattered across the world, drawn as a 
 T	p0 code	>
 T	p0	 like any staircase, and each leads into a dungeon of its own with its own range of depths. 
-L	p0 link	7	dungeon	Exploring the Dungeon
+L	p0 link	8	dungeon	Exploring the Dungeon
 T	p0	 has the details, but the main thing is that a dungeon has a bottom, and getting past it means finding another one. Roads help: every mouth has a road to it from the nearest town, because a dungeon nobody can find is a dungeon nobody uses.
 T	p0	\n
 T	p0	Coming back up puts you where you went down. The world remembers where you left it, so a character who walked three days into the hills before finding a way underground comes back up in the hills, not in the town.
@@ -234,7 +238,7 @@ T	h2	\n
 T	p0	Three kinds of townsfolk are missing, and always were. Of Zangband’s six, the three it gave any behaviour to are built (villagers, monsters and abandoned towns), and ZangbandTK adds beasts as a fourth. The elf, dwarf and lizardfolk types exist in Zangband’s source only as unused constants, so there’s nothing to port and nothing was lost (DEC-31).
 T	p0	\n
 T	p0	Each dungeon has its own depth range, floor, shape, inhabitants and kind of treasure (see 
-L	p0 link	8	dungeon	Exploring the Dungeon
+L	p0 link	9	dungeon	Exploring the Dungeon
 T	p0	), but the inhabitants are named by the kinds of creature that live there (trolls, wraiths, vortices), not by individual monsters. Zangband set a habitat flag per dungeon on each of its nine hundred monsters; this says the same thing in a dozen lines per dungeon, and covers the monsters Angband brought as well, but it can’t say that one particular creature belongs in one particular place.
 T	p0	\n
 T	p0	The terrain is coarser than Zangband’s. Zangband distinguished about thirty kinds of country, including impassable jungle, snow and lava; ZangbandTK currently has seven. Snow in particular implies a climate axis the parameter space doesn’t have yet.

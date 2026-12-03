@@ -31,6 +31,47 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+3 December 2026 — map fragments
+===============================
+
+Steven said walking the wilderness to discover the world feels like a slog, and
+a dangerous one, and asked for map fragments: found, or bought for a high price,
+each revealing part of the world map.
+
+Three decisions shaped it. The first was which part. A random patch of a
+129-block world is usually somewhere you'll never go, so a fragment centres on
+the nearest town or dungeon mouth you haven't found, and shows ten blocks of
+country around it. The inn's true dream already chose places that way, so the
+search moved out of the dream into a function both of them call, and the dream's
+test still passes unchanged. The message gives a compass direction, because the
+place is usually beyond what you've seen, and a map that doesn't say where to
+start walking isn't much use.
+
+The second was what kind of thing it is. A new item type would have meant a new
+way to use one, and new lines in the knowledge menu, the ignore menu, the shops
+and the borg. It's a scroll instead: read it, it needs light, fire burns it, and
+the alchemist will buy it. But a scroll gets a random title to learn, and
+nobody needs to read a map to know it's a map, and "a Scroll of Map Fragment"
+isn't English. So there's a new kind flag, ``UNFLAVORED``. The flavour code
+skips such a kind, which leaves it known from birth, and the name code calls it
+what it is. Skipping it takes no draw from the title generator, so every other
+scroll keeps its title in an existing game.
+
+The third was the price. A general store keeps it on the shelf at 750 gold,
+six scrolls of Word of Recall. Always in stock means a rich character can buy the
+whole map, and I think that's fine: by then they've walked most of it.
+
+Tiles took longer than the code. Neon and the 1982 set emit a line for every
+scroll, so rebuilding them gave the fragment a light umber scroll and moved
+Zangband's five coloured scrolls along one slot. The older sets get their
+stand-ins from ``borrow-tiles.py``, which skipped every scroll as flavoured. It
+knows about the flag now, and so does the audit, which fails when a set has no
+tile for the fragment. Rerunning the borrower also changed the tiles of about
+sixty monsters in Adam Bolt's set to borrow from uniques imported since, and tried to
+include Gervais 2001's file twice. That's drift in the script, not part of this
+change, so those two files carry only the fragment's line, written the way the
+generator writes it.
+
 30 November 2026 — icons in the lists
 =====================================
 

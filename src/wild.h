@@ -342,6 +342,9 @@ bool wild_find_coast(struct wilderness *w, struct loc from, int reach,
 					 struct loc *out);
 const char *wild_reveal_nearest(struct wilderness *w, struct loc from,
 								bool *down);
+const char *wild_compass(struct loc from, struct loc to);
+int wild_map_fragment(struct wilderness *w, struct loc from, int radius,
+					  struct loc *centre, const char **name, bool *down);
 bool wild_dungeon_found(struct wilderness *w, int idx);
 
 /** Somewhere the magetower will carry the player (WLD-16c). */

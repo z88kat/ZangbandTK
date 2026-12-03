@@ -106,6 +106,21 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+Map fragments — 3 December 2026
+-------------------------------
+
+- **3.149.0.** **Map fragments.** Learning the wilderness on foot is slow and
+  it's dangerous, so there's a map for sale. Read a map fragment and the
+  nearest town or dungeon mouth you haven't found goes on the world map, with
+  the country for ten blocks around it, and the message says which way it
+  lies. When every place is found it shows the nearest country you haven't
+  seen; when you've seen everything it isn't used up. Every general store keeps
+  them at 750 gold each, and they turn up in the dungeon from level 5. It reads
+  like a scroll, needing light and sight and burning in fire, but it's known on
+  sight and called what it is. Like the inn's true dream, it shows you a town
+  without putting it on the magetower's list. Every tile set draws it.
+  :doc:`objects` has the details.
+
 Icons in the item lists — 30 November 2026
 ------------------------------------------
 

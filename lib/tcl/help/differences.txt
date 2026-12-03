@@ -150,248 +150,251 @@ T	li2	•\t
 L	li2 link	48	objects#the-lotus	The lotus
 T	li2	\n
 T	li2	•\t
-L	li2 link	49	objects#eight-more-from-zangband	Eight more from Zangband
+L	li2 link	49	objects#map-fragments	Map fragments
 T	li2	\n
 T	li2	•\t
-L	li2 link	50	objects#two-for-the-woods	Two for the woods
+L	li2 link	50	objects#eight-more-from-zangband	Eight more from Zangband
 T	li2	\n
 T	li2	•\t
-L	li2 link	51	objects#not-yet-implemented	Not yet implemented
-T	li2	\n
-T	li1	•\t
-L	li1 link	52	wilderness	The Wilderness
-T	li1	\n
-T	li2	•\t
-L	li2 link	53	wilderness#the-world	The world
+L	li2 link	51	objects#two-for-the-woods	Two for the woods
 T	li2	\n
 T	li2	•\t
-L	li2 link	54	wilderness#terrain	Terrain
-T	li2	\n
-T	li2	•\t
-L	li2 link	55	wilderness#deep-water	Deep water
-T	li2	\n
-T	li2	•\t
-L	li2 link	56	wilderness#rivers-and-lakes	Rivers and lakes
-T	li2	\n
-T	li2	•\t
-L	li2 link	57	wilderness#travel	Travel
-T	li2	\n
-T	li2	•\t
-L	li2 link	58	wilderness#what-lives-there	What lives there
-T	li2	\n
-T	li2	•\t
-L	li2 link	59	wilderness#what-you-leave-behind	What you leave behind
-T	li2	\n
-T	li2	•\t
-L	li2 link	60	wilderness#what-you-wounded	What you wounded
-T	li2	\n
-T	li2	•\t
-L	li2 link	61	wilderness#the-world-map	The world map
-T	li2	\n
-T	li2	•\t
-L	li2 link	62	wilderness#what-you-know	What you know
-T	li2	\n
-T	li2	•\t
-L	li2 link	63	wilderness#day-and-night	Day and night
-T	li2	\n
-T	li2	•\t
-L	li2 link	64	wilderness#leaving-the-town	Leaving the town
-T	li2	\n
-T	li2	•\t
-L	li2 link	65	wilderness#going-down	Going down
-T	li2	\n
-T	li2	•\t
-L	li2 link	66	wilderness#where-this-is-narrower-than-zangband	Where this is narrower than Zangband
+L	li2 link	52	objects#not-yet-implemented	Not yet implemented
 T	li2	\n
 T	li1	•\t
-L	li1 link	67	towns	Towns and Services
+L	li1 link	53	wilderness	The Wilderness
 T	li1	\n
 T	li2	•\t
-L	li2 link	68	towns#where-places-stand	Where places stand
+L	li2 link	54	wilderness#the-world	The world
 T	li2	\n
 T	li2	•\t
-L	li2 link	69	towns#the-size-bands	The size bands
+L	li2 link	55	wilderness#terrain	Terrain
 T	li2	\n
 T	li2	•\t
-L	li2 link	70	towns#which-shops-a-place-keeps	Which shops a place keeps
+L	li2 link	56	wilderness#deep-water	Deep water
 T	li2	\n
 T	li2	•\t
-L	li2 link	71	towns#how-good-a-shop-is	How good a shop is
+L	li2 link	57	wilderness#rivers-and-lakes	Rivers and lakes
 T	li2	\n
 T	li2	•\t
-L	li2 link	72	towns#your-home-village	Your home village
+L	li2 link	58	wilderness#travel	Travel
 T	li2	\n
 T	li2	•\t
-L	li2 link	73	towns#your-house	Your house
+L	li2 link	59	wilderness#what-lives-there	What lives there
 T	li2	\n
 T	li2	•\t
-L	li2 link	74	towns#what-they-are-called	What they are called
+L	li2 link	60	wilderness#what-you-leave-behind	What you leave behind
 T	li2	\n
 T	li2	•\t
-L	li2 link	75	towns#who-lives-there	Who lives there
+L	li2 link	61	wilderness#what-you-wounded	What you wounded
 T	li2	\n
 T	li2	•\t
-L	li2 link	76	towns#services	Services
+L	li2 link	62	wilderness#the-world-map	The world map
 T	li2	\n
 T	li2	•\t
-L	li2 link	77	towns#work	Work
+L	li2 link	63	wilderness#what-you-know	What you know
 T	li2	\n
 T	li2	•\t
-L	li2 link	78	towns#what-you-dream-at-the-inn	What you dream at the inn
+L	li2 link	64	wilderness#day-and-night	Day and night
 T	li2	\n
 T	li2	•\t
-L	li2 link	79	towns#the-magetower	The magetower
+L	li2 link	65	wilderness#leaving-the-town	Leaving the town
 T	li2	\n
 T	li2	•\t
-L	li2 link	80	towns#walls-and-gates	Walls and gates
+L	li2 link	66	wilderness#going-down	Going down
 T	li2	\n
 T	li2	•\t
-L	li2 link	81	towns#roads	Roads
-T	li2	\n
-T	li2	•\t
-L	li2 link	82	towns#finding-your-way	Finding your way
+L	li2 link	67	wilderness#where-this-is-narrower-than-zangband	Where this is narrower than Zangband
 T	li2	\n
 T	li1	•\t
-L	li1 link	83	quests	Quests
+L	li1 link	68	towns	Towns and Services
 T	li1	\n
 T	li2	•\t
-L	li2 link	84	quests#where-work-comes-from	Where work comes from
+L	li2 link	69	towns#where-places-stand	Where places stand
 T	li2	\n
 T	li2	•\t
-L	li2 link	85	quests#what-you-may-be-asked	What you may be asked
+L	li2 link	70	towns#the-size-bands	The size bands
 T	li2	\n
 T	li2	•\t
-L	li2 link	86	quests#carrying-and-reporting	Carrying and reporting
+L	li2 link	71	towns#which-shops-a-place-keeps	Which shops a place keeps
 T	li2	\n
 T	li2	•\t
-L	li2 link	87	quests#giving-up	Giving up
+L	li2 link	72	towns#how-good-a-shop-is	How good a shop is
 T	li2	\n
 T	li2	•\t
-L	li2 link	88	quests#what-the-game-is-won-by	What the game is won by
+L	li2 link	73	towns#your-home-village	Your home village
+T	li2	\n
+T	li2	•\t
+L	li2 link	74	towns#your-house	Your house
+T	li2	\n
+T	li2	•\t
+L	li2 link	75	towns#what-they-are-called	What they are called
+T	li2	\n
+T	li2	•\t
+L	li2 link	76	towns#who-lives-there	Who lives there
+T	li2	\n
+T	li2	•\t
+L	li2 link	77	towns#services	Services
+T	li2	\n
+T	li2	•\t
+L	li2 link	78	towns#work	Work
+T	li2	\n
+T	li2	•\t
+L	li2 link	79	towns#what-you-dream-at-the-inn	What you dream at the inn
+T	li2	\n
+T	li2	•\t
+L	li2 link	80	towns#the-magetower	The magetower
+T	li2	\n
+T	li2	•\t
+L	li2 link	81	towns#walls-and-gates	Walls and gates
+T	li2	\n
+T	li2	•\t
+L	li2 link	82	towns#roads	Roads
+T	li2	\n
+T	li2	•\t
+L	li2 link	83	towns#finding-your-way	Finding your way
 T	li2	\n
 T	li1	•\t
-L	li1 link	89	realms	The Realms of Magic
+L	li1 link	84	quests	Quests
 T	li1	\n
 T	li2	•\t
-L	li2 link	90	realms#the-seven	The seven
+L	li2 link	85	quests#where-work-comes-from	Where work comes from
 T	li2	\n
 T	li2	•\t
-L	li2 link	91	realms#choosing-them	Choosing them
+L	li2 link	86	quests#what-you-may-be-asked	What you may be asked
 T	li2	\n
 T	li2	•\t
-L	li2 link	92	realms#life	Life
+L	li2 link	87	quests#carrying-and-reporting	Carrying and reporting
 T	li2	\n
 T	li2	•\t
-L	li2 link	93	realms#sorcery	Sorcery
+L	li2 link	88	quests#giving-up	Giving up
 T	li2	\n
 T	li2	•\t
-L	li2 link	94	realms#trump	Trump
-T	li2	\n
-T	li2	•\t
-L	li2 link	95	realms#chaos	Chaos
-T	li2	\n
-T	li2	•\t
-L	li2 link	96	realms#arcane	Arcane
-T	li2	\n
-T	li2	•\t
-L	li2 link	97	realms#nature	Nature
-T	li2	\n
-T	li2	•\t
-L	li2 link	98	realms#death	Death
-T	li2	\n
-T	li2	•\t
-L	li2 link	99	realms#casting	Casting
-T	li2	\n
-T	li2	•\t
-L	li2 link	100	realms#who-can-choose-what	Who can choose what
-T	li2	\n
-T	li2	•\t
-L	li2 link	101	realms#what-has-changed-and-what-has-not	What has changed, and what has not
+L	li2 link	89	quests#what-the-game-is-won-by	What the game is won by
 T	li2	\n
 T	li1	•\t
-L	li1 link	102	mutations	Mutations
+L	li1 link	90	realms	The Realms of Magic
 T	li1	\n
 T	li2	•\t
-L	li2 link	103	mutations#the-four-kinds	The four kinds
+L	li2 link	91	realms#the-seven	The seven
 T	li2	\n
 T	li2	•\t
-L	li2 link	104	mutations#how-you-get-them	How you get them
+L	li2 link	92	realms#choosing-them	Choosing them
 T	li2	\n
 T	li2	•\t
-L	li2 link	105	mutations#how-you-get-rid-of-them	How you get rid of them
+L	li2 link	93	realms#life	Life
 T	li2	\n
 T	li2	•\t
-L	li2 link	106	mutations#a-note-on-the-descriptions	A note on the descriptions
+L	li2 link	94	realms#sorcery	Sorcery
 T	li2	\n
 T	li2	•\t
-L	li2 link	107	mutations#if-you-are-carrying-a-great-many	If you are carrying a great many
+L	li2 link	95	realms#trump	Trump
+T	li2	\n
+T	li2	•\t
+L	li2 link	96	realms#chaos	Chaos
+T	li2	\n
+T	li2	•\t
+L	li2 link	97	realms#arcane	Arcane
+T	li2	\n
+T	li2	•\t
+L	li2 link	98	realms#nature	Nature
+T	li2	\n
+T	li2	•\t
+L	li2 link	99	realms#death	Death
+T	li2	\n
+T	li2	•\t
+L	li2 link	100	realms#casting	Casting
+T	li2	\n
+T	li2	•\t
+L	li2 link	101	realms#who-can-choose-what	Who can choose what
+T	li2	\n
+T	li2	•\t
+L	li2 link	102	realms#what-has-changed-and-what-has-not	What has changed, and what has not
 T	li2	\n
 T	li1	•\t
-L	li1 link	108	virtues	Virtues
+L	li1 link	103	mutations	Mutations
 T	li1	\n
 T	li2	•\t
-L	li2 link	109	virtues#the-eighteen	The eighteen
+L	li2 link	104	mutations#the-four-kinds	The four kinds
 T	li2	\n
 T	li2	•\t
-L	li2 link	110	virtues#how-they-move	How they move
+L	li2 link	105	mutations#how-you-get-them	How you get them
 T	li2	\n
 T	li2	•\t
-L	li2 link	111	virtues#what-reads-them	What reads them
+L	li2 link	106	mutations#how-you-get-rid-of-them	How you get rid of them
 T	li2	\n
 T	li2	•\t
-L	li2 link	112	virtues#where-to-see-them	Where to see them
+L	li2 link	107	mutations#a-note-on-the-descriptions	A note on the descriptions
 T	li2	\n
 T	li2	•\t
-L	li2 link	113	virtues#where-this-came-from	Where this came from
+L	li2 link	108	mutations#if-you-are-carrying-a-great-many	If you are carrying a great many
 T	li2	\n
 T	li1	•\t
-L	li1 link	114	pets	Pets and Allies
+L	li1 link	109	virtues	Virtues
 T	li1	\n
 T	li2	•\t
-L	li2 link	115	pets#whose-side-a-monster-is-on	Whose side a monster is on
+L	li2 link	110	virtues#the-eighteen	The eighteen
 T	li2	\n
 T	li2	•\t
-L	li2 link	116	pets#telling-them-apart	Telling them apart
+L	li2 link	111	virtues#how-they-move	How they move
 T	li2	\n
 T	li2	•\t
-L	li2 link	117	pets#saved-games	Saved games
+L	li2 link	112	virtues#what-reads-them	What reads them
 T	li2	\n
 T	li2	•\t
-L	li2 link	118	pets#how-they-fight	How they fight
+L	li2 link	113	virtues#where-to-see-them	Where to see them
 T	li2	\n
 T	li2	•\t
-L	li2 link	119	pets#giving-orders	Giving orders
-T	li2	\n
-T	li2	•\t
-L	li2 link	120	pets#between-levels	Between levels
-T	li2	\n
-T	li2	•\t
-L	li2 link	121	pets#what-they-cost	What they cost
-T	li2	\n
-T	li2	•\t
-L	li2 link	122	pets#what-they-earn-you	What they earn you
-T	li2	\n
-T	li2	•\t
-L	li2 link	123	pets#losing-one	Losing one
-T	li2	\n
-T	li2	•\t
-L	li2 link	124	pets#getting-one	Getting one
+L	li2 link	114	virtues#where-this-came-from	Where this came from
 T	li2	\n
 T	li1	•\t
-L	li1 link	125	nightmare	Nightmare Mode
+L	li1 link	115	pets	Pets and Allies
 T	li1	\n
 T	li2	•\t
-L	li2 link	126	nightmare#choosing-it	Choosing it
+L	li2 link	116	pets#whose-side-a-monster-is-on	Whose side a monster is on
 T	li2	\n
 T	li2	•\t
-L	li2 link	127	nightmare#knowing-you-are-in-it	Knowing you are in it
+L	li2 link	117	pets#telling-them-apart	Telling them apart
 T	li2	\n
 T	li2	•\t
-L	li2 link	128	nightmare#what-it-changes	What it changes
+L	li2 link	118	pets#saved-games	Saved games
 T	li2	\n
 T	li2	•\t
-L	li2 link	129	nightmare#and-four-things-it-does-not-do	And four things it does not do
+L	li2 link	119	pets#how-they-fight	How they fight
 T	li2	\n
 T	li2	•\t
-L	li2 link	130	nightmare#a-note-on-the-spoiler	A note on the spoiler
+L	li2 link	120	pets#giving-orders	Giving orders
+T	li2	\n
+T	li2	•\t
+L	li2 link	121	pets#between-levels	Between levels
+T	li2	\n
+T	li2	•\t
+L	li2 link	122	pets#what-they-cost	What they cost
+T	li2	\n
+T	li2	•\t
+L	li2 link	123	pets#what-they-earn-you	What they earn you
+T	li2	\n
+T	li2	•\t
+L	li2 link	124	pets#losing-one	Losing one
+T	li2	\n
+T	li2	•\t
+L	li2 link	125	pets#getting-one	Getting one
+T	li2	\n
+T	li1	•\t
+L	li1 link	126	nightmare	Nightmare Mode
+T	li1	\n
+T	li2	•\t
+L	li2 link	127	nightmare#choosing-it	Choosing it
+T	li2	\n
+T	li2	•\t
+L	li2 link	128	nightmare#knowing-you-are-in-it	Knowing you are in it
+T	li2	\n
+T	li2	•\t
+L	li2 link	129	nightmare#what-it-changes	What it changes
+T	li2	\n
+T	li2	•\t
+L	li2 link	130	nightmare#and-four-things-it-does-not-do	And four things it does not do
+T	li2	\n
+T	li2	•\t
+L	li2 link	131	nightmare#a-note-on-the-spoiler	A note on the spoiler
 T	li2	\n

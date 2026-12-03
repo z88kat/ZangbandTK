@@ -139,6 +139,9 @@ static const char *obj_desc_get_basename(const struct object *obj, bool aware,
 			return (show_flavor ? "& # Potion~" : "& Potion~");
 
 		case TV_SCROLL:
+			/* A map fragment is called what it is (ZangbandTK) */
+			if (kf_has(obj->kind->kind_flags, KF_UNFLAVORED))
+				return obj->kind->name;
 			return (show_flavor ? "& Scroll~ titled #" : "& Scroll~");
 
 		case TV_MAGIC_BOOK:
@@ -363,7 +366,8 @@ static size_t obj_desc_name(char *buf, size_t max, size_t end,
 	else if ((obj->known->ego && !(mode & ODESC_NOEGO)) || (obj->ego && store))
 		strnfcat(buf, max, &end, " %s", obj->ego->name);
 	else if (aware && !obj->artifact &&
-			 (obj->kind->flavor || obj->kind->tval == TV_SCROLL)) {
+			 (obj->kind->flavor || (obj->kind->tval == TV_SCROLL &&
+				!kf_has(obj->kind->kind_flags, KF_UNFLAVORED)))) {
 		if (terse)
 			strnfcat(buf, max, &end, " '%s'", obj->kind->name);
 		else

@@ -24,6 +24,7 @@
 #include "init.h"
 #include "mon-lore.h"
 #include "obj-gear.h"
+#include "obj-knowledge.h"
 #include "mon-make.h"
 #include "obj-desc.h"
 #include "obj-make.h"
@@ -6228,6 +6229,220 @@ static int test_a_true_dream_shows_the_nearest_place(void *state) {
 }
 
 /**
+ * A map fragment shows the nearest place you have not found, and the country
+ * around it, and does not carry you there.
+ *
+ * The dream's test, for a stretch rather than a block, and then all the way
+ * down: places first, nearest first; then country not yet seen; then nothing,
+ * which is the case the effect leaves unread.  Each step has to put something
+ * new on the map, or a stack of fragments read in a row would waste some.
+ */
+static int test_a_map_fragment_shows_the_nearest_place(void *state) {
+	struct wilderness *w = wild_new(129, 4409 * 7);
+	int size = z_info->wild_block_size;
+	int radius = 10;
+	struct loc from, centre = loc(0, 0);
+	const char *name = NULL;
+	bool down = false;
+	int i, x, y, count, seen = 0, nearest = -1, places = 0, guard = 0;
+
+	wild_generate(w);
+
+	for (i = 0; i < w->blocks * w->blocks; i++)
+		w->map[i].info &= ~WILD_INFO_SEEN;
+	for (i = 0; i < w->town_count; i++)
+		w->towns[i].visited = 0;
+
+	from = loc(w->towns[0].block.x * size + size / 2,
+			   w->towns[0].block.y * size + size / 2);
+
+	for (i = 1; i < w->town_count; i++) {
+		int d = distance(w->towns[0].block, w->towns[i].block);
+		if (nearest < 0 || d < nearest) nearest = d;
+	}
+	for (i = 0; i < w->dungeon_count; i++) {
+		int d = distance(w->towns[0].block, w->dungeons[i].block);
+		if (nearest < 0 || d < nearest) nearest = d;
+	}
+	require(nearest >= 0);
+
+	count = wild_map_fragment(w, from, radius, &centre, &name, &down);
+	notnull(name);
+
+	/* It is the nearest place there was... */
+	eq(distance(w->towns[0].block, centre), nearest);
+
+	/* ...with every block within the radius of it, and nothing else. */
+	for (y = 0; y < w->blocks; y++)
+		for (x = 0; x < w->blocks; x++) {
+			bool in = distance(centre, loc(x, y)) <= radius;
+
+			eq(wild_seen(w, x, y), in);
+			if (in) seen++;
+		}
+	eq(count, seen);
+	require(count > 0);
+
+	/* Knowing where it is is not having been there. */
+	for (i = 0; i < w->town_count; i++)
+		eq(w->towns[i].visited, 0);
+
+	/*
+	 * Keep reading.  Every fragment adds something, the places come first, and
+	 * when they run out the fragments go on showing country.  Fewer fragments
+	 * than places, often: one whose stretch takes in a second place finds both.
+	 */
+	places = 1;
+	while (guard++ < 5000) {
+		count = wild_map_fragment(w, from, radius, &centre, &name, &down);
+		if (!count) break;
+		if (name) {
+			/* No place after the first unnamed stretch. */
+			eq(places, guard);
+			places++;
+		}
+	}
+	require(guard < 5000);
+	require(places <= w->town_count - 1 + w->dungeon_count);
+
+	/* Every town and every way down is on the map. */
+	for (i = 0; i < w->town_count; i++)
+		require(wild_seen(w, w->towns[i].block.x, w->towns[i].block.y));
+	for (i = 0; i < w->dungeon_count; i++)
+		require(wild_seen(w, w->dungeons[i].block.x, w->dungeons[i].block.y));
+
+	/* The world is all on the map, and a fragment has nothing left to show. */
+	for (i = 0; i < w->blocks * w->blocks; i++)
+		require(w->map[i].info & WILD_INFO_SEEN);
+	eq(wild_map_fragment(w, from, radius, &centre, &name, &down), 0);
+	null(name);
+
+	wild_free(w);
+
+	ok;
+}
+
+/* Which way a place lies, as the fragment's message puts it. */
+static int test_the_compass_has_eight_points(void *state) {
+	struct loc here = loc(50, 50);
+
+	null(wild_compass(here, here));
+	require(streq(wild_compass(here, loc(60, 50)), "east"));
+	require(streq(wild_compass(here, loc(40, 50)), "west"));
+	require(streq(wild_compass(here, loc(50, 40)), "north"));
+	require(streq(wild_compass(here, loc(50, 60)), "south"));
+	require(streq(wild_compass(here, loc(60, 40)), "north-east"));
+	require(streq(wild_compass(here, loc(40, 40)), "north-west"));
+	require(streq(wild_compass(here, loc(60, 60)), "south-east"));
+	require(streq(wild_compass(here, loc(40, 60)), "south-west"));
+
+	/* Twelve along and five up is still east; six up is not. */
+	require(streq(wild_compass(here, loc(62, 45)), "east"));
+	require(streq(wild_compass(here, loc(62, 44)), "north-east"));
+
+	ok;
+}
+
+/**
+ * A map fragment is a map on sight, and the general store always has them.
+ *
+ * Unflavoured is the part worth pinning: it is a scroll to the game, so the
+ * flavour code would give it a title to learn unless told otherwise, and the
+ * name code would call it "a Scroll of Map Fragment".  Every other scroll must
+ * keep its title, since skipping one kind must not starve or reshuffle the rest.
+ */
+static int test_a_map_fragment_is_known_and_sold(void *state) {
+	int sval = lookup_sval(TV_SCROLL, "Map Fragment");
+	struct object_kind *kind;
+	struct object *obj;
+	struct store *general = NULL;
+	char name[80];
+	int i, price;
+	bool stocked = false;
+
+	require(sval > 0);
+	kind = lookup_kind(TV_SCROLL, sval);
+	notnull(kind);
+
+	require(kf_has(kind->kind_flags, KF_UNFLAVORED));
+	null(kind->flavor);
+	require(kind->aware);
+	notnull(kind->effect);
+	eq(kind->effect->index, EF_MAP_WORLD);
+
+	for (i = 0; i < z_info->k_max; i++)
+		if (k_info[i].name && k_info[i].tval == TV_SCROLL && &k_info[i] != kind)
+			notnull(k_info[i].flavor);
+
+	obj = object_new();
+	object_prep(obj, kind, 0, MINIMISE);
+	obj->number = 2;
+	obj->known = object_new();
+	object_set_base_known(player, obj);
+	object_touch(player, obj);
+	obj->known->number = 2;
+	object_desc(name, sizeof(name), obj, ODESC_PREFIX | ODESC_FULL, player);
+	printf("MAP FRAGMENT \"%s\"\n", name);
+	require(streq(name, "2 Map Fragments"));
+
+	for (i = 0; i < z_info->store_max; i++)
+		if (stores[i].feat == FEAT_STORE_GENERAL) general = &stores[i];
+	notnull(general);
+	for (i = 0; i < (int) general->always_num; i++)
+		if (general->always_table[i] == kind) stocked = true;
+	require(stocked);
+
+	/* Dear: six scrolls of Word of Recall, before the owner's cut. */
+	obj->number = 1;
+	price = price_item(general, obj, false, 1);
+	printf("MAP FRAGMENT costs %d in the general store\n", price);
+	require(price >= 750);
+
+	object_delete(NULL, NULL, &obj->known);
+	object_delete(NULL, NULL, &obj);
+
+	ok;
+}
+
+/**
+ * Reading one puts the country on the map, and reading one that has nothing to
+ * show leaves it unread.
+ */
+static int test_reading_a_map_fragment(void *state) {
+	int n = wild->blocks * wild->blocks;
+	uint8_t *saved = mem_zalloc(n);
+	bool ident = false;
+	int i, before = 0, after = 0;
+
+	for (i = 0; i < n; i++) saved[i] = wild->map[i].info;
+
+	/* Home and its ring, and nothing else. */
+	for (i = 0; i < n; i++)
+		wild->map[i].info &= ~WILD_INFO_SEEN;
+	wild_mark_seen(wild, player->wild_grid);
+	for (i = 0; i < n; i++)
+		if (wild->map[i].info & WILD_INFO_SEEN) before++;
+
+	require(effect_simple(EF_MAP_WORLD, source_player(), "10", 0, 0, 0, 0, 0,
+						  &ident));
+	require(ident);
+	for (i = 0; i < n; i++)
+		if (wild->map[i].info & WILD_INFO_SEEN) after++;
+	require(after > before);
+
+	/* All of it known: nothing to show, and the fragment is kept. */
+	for (i = 0; i < n; i++)
+		wild->map[i].info |= WILD_INFO_SEEN;
+	require(!effect_simple(EF_MAP_WORLD, source_player(), "10", 0, 0, 0, 0, 0,
+						   &ident));
+
+	for (i = 0; i < n; i++) wild->map[i].info = saved[i];
+	mem_free(saved);
+
+	ok;
+}
+
+/**
  * The lotus is a mushroom you cannot tell from any other until you eat one
  * (PLR-40).
  *
@@ -6901,6 +7116,10 @@ struct test tests[] = {
 	{ "the-unicorn-makes-you-whole", test_the_unicorn_makes_you_whole },
 	{ "the-inn-dreams-by-the-law", test_the_inn_dreams_by_the_law },
 	{ "a-true-dream-shows-the-nearest-place", test_a_true_dream_shows_the_nearest_place },
+	{ "a-map-fragment-shows-the-nearest-place", test_a_map_fragment_shows_the_nearest_place },
+	{ "the-compass-has-eight-points", test_the_compass_has_eight_points },
+	{ "a-map-fragment-is-known-and-sold", test_a_map_fragment_is_known_and_sold },
+	{ "reading-a-map-fragment", test_reading_a_map_fragment },
 	{ "the-lotus-is-an-unknown-mushroom", test_the_lotus_is_an_unknown_mushroom },
 	{ "the-lotus-forgets-the-world", test_the_lotus_forgets_the_world },
 	{ "the-lotus-leaves-a-way-home", test_the_lotus_leaves_a_way_home },

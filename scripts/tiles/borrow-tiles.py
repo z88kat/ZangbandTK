@@ -285,12 +285,17 @@ def obj_name(fmt):
     return ''.join(out)
 
 
-def read_objects():
+def read_objects(donors=False):
     """(tval, name) -> {color, level}, for every object kind that has a tval.
 
     Flavoured kinds are excluded.  Before it is identified a potion is its
     flavour and nothing else, so those are covered by flavor: lines, which
     every shipped tileset already has in full.
+
+    Except a kind flagged UNFLAVORED.  The map fragment is a scroll with no
+    flavour, so no flavor: line ever reaches it and it needs an object: line of
+    its own, like a ration.  With `donors`, every kind is returned, flavoured
+    or not, because the scrolls the sets do draw by name are what it borrows.
     """
     flavoured = set()
     kind = None
@@ -307,13 +312,15 @@ def read_objects():
             line = line.rstrip('\n')
             if line.startswith('name:'):
                 name = obj_name(line[5:].strip())
-                current = {'color': None, 'level': 0, 'type': None}
+                current = {'color': None, 'level': 0, 'type': None,
+                           'flags': set()}
             elif name is None:
                 continue
             elif line.startswith('type:'):
                 current['type'] = line[5:].strip()
-                if current['type'] not in flavoured:
-                    out[(current['type'], name)] = current
+                out[(current['type'], name)] = current
+            elif line.startswith('flags:'):
+                current['flags'] |= {f.strip() for f in line[6:].split('|')}
             elif line.startswith('graphics:'):
                 current['color'] = line.split(':')[-1].strip()
             elif line.startswith('level:'):
@@ -322,7 +329,10 @@ def read_objects():
                 except ValueError:
                     pass
 
-    return out
+    if donors:
+        return out
+    return {k: v for k, v in out.items()
+            if v['type'] not in flavoured or 'UNFLAVORED' in v['flags']}
 
 
 def read_traps():
@@ -436,6 +446,7 @@ def main():
     for name in MONSTERS:
         monsters.update(read_monsters(name))
     objects = read_objects()
+    donors = read_objects(donors=True)
     traps = read_traps()
     codes = read_terrain_codes()
 
@@ -497,7 +508,7 @@ def main():
             if ('%s:%s' % (tval, name)).lower() in tiles['object']:
                 continue
 
-            pool = [(k, v) for k, v in objects.items()
+            pool = [(k, v) for k, v in donors.items()
                     if k[0] == tval
                     and ('%s:%s' % k).lower() in tiles['object']]
             if not pool:

@@ -254,6 +254,10 @@ town and nothing else, and the map fills in behind them as they travel. A block
 is sixteen grids and you can see twenty, so walking through a block reveals it
 and its neighbours. What you've uncovered is saved with the character.
 
+A map fragment uncovers a stretch at once: the nearest town or dungeon mouth
+you haven't found, and the country for ten blocks around it. The general store
+sells them, and they're not cheap. See :doc:`objects`.
+
 In the dungeon, ``M`` is the usual level map. There's no sky to see the world
 from down there.
 
