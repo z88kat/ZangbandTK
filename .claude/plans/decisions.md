@@ -10203,3 +10203,14 @@ Adam Bolt's borrowed monster tiles and appended a second include of
 
 Consequence: a hand edit to a generated file now fails `check-build` and CI.
 New lines belong in the script's rules, not in the file.
+
+**Follow-up: one owner for Gervais 2001's copy.** The 3.149.1 push failed CI's
+tile job. `build-gervais2001.py` copies the Gervais prefs into the 2001 set,
+`graf-ztk.prf` among them, and its `--check` wants that file to be Gervais'
+byte for byte. The regenerated one named `graf-2001.prf` in its header, so the
+two checks could not both pass. The borrower now leaves that set to the
+Gervais 2001 script (`COPIED_SETS`), and its `--check` requires only that the
+copy still matches Gervais'. The file is a copy again. The duplicate include it
+used to append there came from the same mistake: it was never this script's
+file. The same push's Mac failure was GitHub's (no macOS arm64 runner took the
+Cocoa job), as was the one on `d424f0bd1`.

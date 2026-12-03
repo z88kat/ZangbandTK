@@ -62,6 +62,15 @@ the build the day it happens. Hand edits fail it too, which is what I did for
 the map fragment's line this morning, so that line now comes from the script's
 rules and from nowhere else.
 
+CI failed it within the hour, and it was right to. Gervais' 2001 set doesn't
+have a borrowed-tiles file of its own: its build script copies Gervais', and
+checks that the copy is exact. My regenerated one named the 2001 set's own prf
+in its header, one line, so the two scripts disagreed. That disagreement is
+also why the borrower kept wanting to add a second include there. The file was
+never its to write. It leaves that set to the script that owns it now, and only
+checks that the copy still matches. I had run every tile check I knew about
+locally, but not the one the Linux job runs last.
+
 
 3 December 2026 — map fragments
 ===============================

@@ -90,6 +90,20 @@ MONSTERS = ['monster.txt', 'monster.zangband.txt', 'monster.zangbandtk.txt']
 # portrait on a named character asserts something false about that character.
 # A fish drawn as a snake asserts only that it is long and legless, which it
 # is -- and the alternative is not a better picture, it is no picture.
+# Sets whose generated file another script writes, as a copy of a set this one
+# generates: directory -> (the set it copies, the script that copies it).
+#
+# build-gervais2001.py copies the Gervais prefs into the 2001 set unchanged,
+# this file among them, and its --check holds the copy to Gervais' byte for
+# byte.  Two scripts writing one file is two checks that cannot both pass:
+# this one wrote the 2001 set's own prf into the header, that one wanted
+# Gervais', and CI's tile job failed on the difference.  So this one leaves the
+# 2001 set alone and checks only that the copy is still a copy -- after a run
+# that changes Gervais' file, run that script too.
+COPIED_SETS = {
+    'gervais-2001': ('gervais', 'build-gervais2001.py'),
+}
+
 # Traps that are not pictures.  'no trap' is the absence of one and 'door
 # lock' is a property of a door, not something drawn on the floor beside it.
 TRAP_SKIP = ('no trap', 'door lock')
@@ -635,10 +649,22 @@ def check(tilesets):
         directory = ts['directory']
         path = os.path.join(TILES, directory, OUTPUT)
 
-        want = file_text(ts, borrow(ts, data)[0])
         have = (open(path, encoding='utf-8').read()
                 if os.path.exists(path) else None)
-        if have != want:
+
+        if directory in COPIED_SETS:
+            source, script = COPIED_SETS[directory]
+            original = os.path.join(TILES, source, OUTPUT)
+            want = (open(original, encoding='utf-8').read()
+                    if os.path.exists(original) else None)
+            if have != want:
+                print("  %s: %s is not a copy of %s's -- run "
+                      "scripts/tiles/%s" % (directory, OUTPUT, source, script))
+                problems += 1
+        else:
+            want = file_text(ts, borrow(ts, data)[0])
+
+        if have != want and directory not in COPIED_SETS:
             if have is None:
                 what = 'is missing'
             elif want is None:
@@ -715,6 +741,12 @@ def main():
           % (len(data['objects']), len(data['traps']), len(data['codes'])))
 
     for ts in read_tilesets():
+        if ts['directory'] in COPIED_SETS:
+            source, script = COPIED_SETS[ts['directory']]
+            print("%-12s left to %s, which copies %s's"
+                  % (ts['directory'], script, source))
+            continue
+
         lines, counts, report = borrow(ts, data)
         print('\n'.join(report))
 

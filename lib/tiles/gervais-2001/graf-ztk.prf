@@ -11,7 +11,7 @@
 # are borrowed whole -- every lighting state the donor has and no others.
 #
 # These are placeholders.  Replacing one with real art means deleting its line
-# here and adding a proper mapping to graf-2001.prf.
+# here and adding a proper mapping to graf-dvg.prf.
 #
 # Uniques are deliberately absent -- they render as text until they have art of
 # their own, because a borrowed portrait on a named character says something
