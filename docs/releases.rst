@@ -106,6 +106,16 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+ARM Linux — 4 December 2026
+---------------------------
+
+- **3.149.2.** **ZangbandTK for 64-bit ARM Linux builds again.** The
+  isometric view compared a character on the screen, which is a ``wchar_t``,
+  with one held in an ``int``. On ARM Linux a ``wchar_t`` is unsigned, so GCC
+  warned about the comparison, and the release build stops on a warning.
+  Nothing but the release builds ZangbandTK for ARM Linux, so it was the first
+  to see it.
+
 Map fragments — 3 December 2026
 -------------------------------
 

@@ -839,7 +839,12 @@ static bool iso_map_text(const term_data *t, int x, int y)
 	grid.y = (y - row_top_map[tm->sidebar_mode]) / tile_height + tm->offset_y;
 	if (!square_in_bounds(cave, grid)) return false;
 	iso_map_says(grid, &a, &c, &ta, &tc);
-	return tm->scr->a[y][x] == a && tm->scr->c[y][x] == c;
+	/*
+	 * c was a wchar_t before iso_map_says() widened it, so it goes back to
+	 * one for the compare: wchar_t is unsigned on AArch64 Linux, and GCC's
+	 * -Wsign-compare stopped the ARM Tk release build here.
+	 */
+	return tm->scr->a[y][x] == a && tm->scr->c[y][x] == (wchar_t) c;
 }
 
 /*
