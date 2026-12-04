@@ -5,7 +5,7 @@ Release log
 .. note::
 
    **3.1.1 was the first release**, tagged on 18 August 2026 — a macOS disk image
-   and a source archive. The most recent is **3.139.0**, of 25 November, and all of them are on
+   and a source archive. The most recent is **3.149.2**, of 4 December, and all of them are on
    the `Releases page`_. Those up to 3.94.3 are marked as pre-releases;
    3.111.3 and everything after it aren't.
 
@@ -106,8 +106,8 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
-ARM Linux — 4 December 2026
----------------------------
+ARM Linux, and 3.149.2 — 4 December 2026
+----------------------------------------
 
 - **3.149.2.** **ZangbandTK for 64-bit ARM Linux builds again.** The
   isometric view compared a character on the screen, which is a ``wchar_t``,
@@ -115,6 +115,11 @@ ARM Linux — 4 December 2026
   warned about the comparison, and the release build stops on a warning.
   Nothing but the release builds ZangbandTK for ARM Linux, so it was the first
   to see it.
+- **3.149.2 is the release** of everything from here down to 3.138.0.
+  3.139.0 was tagged on 25 November but never published. Its ARM Linux build
+  of ZangbandTK failed as above, and its x86-64 one failed the portrait check
+  that 3.144.1 fixed, so the step that publishes a release never ran. There's
+  no 3.139.0 download, and 3.138.0 was the newest until now.
 
 Map fragments — 3 December 2026
 -------------------------------
@@ -375,7 +380,8 @@ The Lords of Chaos, as Zangband wrote them — 27 November 2026
 A command card, and 3.139.0 — 25 November 2026
 ----------------------------------------------
 
-- **3.139.0** is the release of everything from here down to 3.138.0. The
+- **3.139.0** was tagged as the release of everything from here down to
+  3.138.0, but never published; 3.149.2 is that release, and more. The
   version number didn't move in between: none of the 84 commits after 21
   October bumped it, as each feature and fix should have, so every build from
   those five weeks called itself 3.138.0.

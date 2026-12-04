@@ -31,6 +31,32 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+4 December 2026 — the release that never went out
+=================================================
+
+Steven asked what was left to do. The first thing I found wasn't on anyone's
+list: the newest release on GitHub was 3.138.0, from October. 3.139.0 had been
+tagged on 25 November, and the site had called it the newest ever since, but
+its release run failed on both Linux builds of ZangbandTK and never reached the
+step that publishes. Every push since had been green, so nobody looked.
+
+The two failures had different stories. The x86-64 one was the portrait check,
+and 3.144.1 had already fixed it three days later without knowing it had also
+sunk a release: one Beastman in 112 had a black corner, and the release run
+happened to roll one. The ARM one was still there. On ARM Linux ``wchar_t`` is
+unsigned, the isometric view compared one with an ``int``, and the release
+build stops on a warning. The ARM64 workflow's comments say it leaves the Tk
+front end out, and that a release target would be the reason to add it. The
+target arrived and nobody added it, so the release was the first build to try.
+
+I couldn't get the release's Docker image here, so I made clang believe
+``wchar_t`` was unsigned instead. The old line failed with the error CI had
+printed and the new one didn't, and nothing else among the 223 files the Tk
+build compiles did either. Then a rehearsal of the release on GitHub, which
+builds every download and publishes nothing, before the tag. A second tag with
+no release behind it would have been worse than the first.
+
+
 3 December 2026 — borrowed faces
 ================================
 
