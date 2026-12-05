@@ -167,6 +167,8 @@ T	p0	\n
 T	pre0 prelast	The cave spider does a runner, looking for a new owner.\n
 T	p0	A pet that leaves is gone from the game. It isn’t standing on the level you left, it hasn’t gone wild, and it hasn’t turned against you. There’s nothing to go back for, and persistent levels make no difference. That’s what the message is telling you, and it’s why it’s worded the way it is.
 T	p0	\n
+T	p0	Walking across the wilderness isn’t a level change, however far you go. When the world scrolls beneath you, nobody rolls.
+T	p0	\n
 T	p0	One in twenty sounds small, but it compounds:
 T	p0	\n
 T	th0	After this many level changes  a given pet is still with you\n

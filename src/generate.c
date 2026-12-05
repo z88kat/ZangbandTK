@@ -2039,13 +2039,13 @@ static void lift_window_monsters(struct chunk *c, struct player *p,
 		struct monster *mon = cave_monster(c, i);
 		struct monster *keep;
 		struct object *obj;
-		struct loc world;
+		struct loc world_grid;
 
 		if (!mon->race) continue;
 
-		world = loc(p->wild_offset.x + mon->grid.x,
+		world_grid = loc(p->wild_offset.x + mon->grid.x,
 					p->wild_offset.y + mon->grid.y);
-		if (!wild_area_holds(&room, world)) continue;
+		if (!wild_area_holds(&room, world_grid)) continue;
 
 		if (window_carried_count == window_carried_size) {
 			window_carried_size = window_carried_size ?
@@ -2071,7 +2071,7 @@ static void lift_window_monsters(struct chunk *c, struct player *p,
 
 		keep = &window_carried[window_carried_count++];
 		memcpy(keep, mon, sizeof(*mon));
-		keep->grid = world;
+		keep->grid = world_grid;
 
 		/*
 		 * A mimic's disguise is an object on the floor, and belongs to the
@@ -2157,8 +2157,9 @@ static void land_window_monsters(struct chunk *c, struct player *p,
 	for (pass = 0; pass < 2; pass++) {
 		for (i = 0; i < window_carried_count; i++) {
 			struct monster *mon = &window_carried[i];
-			struct loc world = mon->grid;
-			struct loc grid = loc(world.x - offset.x, world.y - offset.y);
+			struct loc world_grid = mon->grid;
+			struct loc grid = loc(world_grid.x - offset.x,
+				world_grid.y - offset.y);
 			int old_group = mon->group_info[PRIMARY_GROUP].index;
 			enum monster_group_role role =
 				mon->group_info[PRIMARY_GROUP].role;
@@ -2274,7 +2275,7 @@ static void land_window_monsters(struct chunk *c, struct player *p,
 				 */
 				struct object *obj;
 
-				wild_remember_unique(wild, mon, world);
+				wild_remember_unique(wild, mon, world_grid);
 				if (monster_is_pet(mon)) note_left_behind(mon, PET_LEFT_NO_ROOM);
 				for (obj = mon->held_obj; obj; obj = obj->next) {
 					if (obj->artifact && !obj_is_known_artifact(obj))

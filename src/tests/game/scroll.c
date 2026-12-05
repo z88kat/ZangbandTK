@@ -77,14 +77,14 @@ static struct loc world_of(struct loc grid) {
 }
 
 /** Where on the live surface a world grid is. */
-static struct loc local_of(struct loc world) {
-	return loc(world.x - player->wild_offset.x, world.y - player->wild_offset.y);
+static struct loc local_of(struct loc wpos) {
+	return loc(wpos.x - player->wild_offset.x, wpos.y - player->wild_offset.y);
 }
 
 /** Whether a world grid lies inside a window's border ring. */
-static bool inside(struct loc world, struct loc origin) {
-	return world.x > origin.x && world.x < origin.x + cave->width - 1
-		&& world.y > origin.y && world.y < origin.y + cave->height - 1;
+static bool inside(struct loc wpos, struct loc origin) {
+	return wpos.x > origin.x && wpos.x < origin.x + cave->width - 1
+		&& wpos.y > origin.y && wpos.y < origin.y + cave->height - 1;
 }
 
 /**
@@ -185,11 +185,11 @@ static bool dropped_grid(struct loc next, struct loc *out) {
 
 	for (grid.y = 1; grid.y < cave->height - 1; grid.y++)
 		for (grid.x = 1; grid.x < cave->width - 1; grid.x++) {
-			struct loc world = world_of(grid);
+			struct loc wpos = world_of(grid);
 
 			if (!usable(grid)) continue;
-			if (world.x >= next.x && world.x < next.x + cave->width &&
-					world.y >= next.y && world.y < next.y + cave->height)
+			if (wpos.x >= next.x && wpos.x < next.x + cave->width &&
+					wpos.y >= next.y && wpos.y < next.y + cave->height)
 				continue;
 
 			*out = grid;
@@ -314,7 +314,7 @@ static int count_monsters(void) {
  */
 static int test_a_hurt_monster_stays_where_it_stood(void *state) {
 	char why[120];
-	struct loc next, grid, world;
+	struct loc next, grid, wpos;
 	struct monster *mon;
 
 	require(arrange_a_scroll(&next));
@@ -324,7 +324,7 @@ static int test_a_hurt_monster_stays_where_it_stood(void *state) {
 	mon->maxhp = 30;
 	mon->hp = 11;
 	mon->m_timed[MON_TMD_FEAR] = 7;
-	world = world_of(grid);
+	wpos = world_of(grid);
 
 	scroll();
 
@@ -332,7 +332,7 @@ static int test_a_hurt_monster_stays_where_it_stood(void *state) {
 	eq(player->wild_offset.x, next.x);
 	eq(player->wild_offset.y, next.y);
 
-	mon = square_monster(cave, local_of(world));
+	mon = square_monster(cave, local_of(wpos));
 	require(mon);
 	ptreq(mon->race, lookup_monster("rock lizard"));
 	eq(mon->hp, 11);
@@ -352,7 +352,7 @@ static int test_a_hurt_monster_stays_where_it_stood(void *state) {
  */
 static int test_a_group_lands_as_a_group(void *state) {
 	char why[120];
-	struct loc next, grid, world[4];
+	struct loc next, grid, wpos[4];
 	struct monster *leader, *mon;
 	struct monster_group *group;
 	struct mon_group_list_entry *entry;
@@ -363,7 +363,7 @@ static int test_a_group_lands_as_a_group(void *state) {
 	require(shared_grid_near(player->grid, next, &grid));
 	leader = put("wild dog", grid, 0);
 	require(leader);
-	world[0] = world_of(grid);
+	wpos[0] = world_of(grid);
 
 	info.index = leader->group_info[PRIMARY_GROUP].index;
 	info.role = MON_GROUP_MEMBER;
@@ -371,12 +371,12 @@ static int test_a_group_lands_as_a_group(void *state) {
 		require(shared_grid_near(grid, next, &grid));
 		require(place_new_monster(cave, grid, lookup_monster("wild dog"),
 								  false, false, info, 0));
-		world[i] = world_of(grid);
+		wpos[i] = world_of(grid);
 	}
 
 	scroll();
 
-	leader = square_monster(cave, local_of(world[0]));
+	leader = square_monster(cave, local_of(wpos[0]));
 	require(leader);
 	eq(leader->group_info[PRIMARY_GROUP].role, MON_GROUP_LEADER);
 	index = leader->group_info[PRIMARY_GROUP].index;
@@ -385,7 +385,7 @@ static int test_a_group_lands_as_a_group(void *state) {
 	eq(group->leader, leader->midx);
 
 	for (i = 1; i < 4; i++) {
-		mon = square_monster(cave, local_of(world[i]));
+		mon = square_monster(cave, local_of(wpos[i]));
 		require(mon);
 		ptreq(mon->race, lookup_monster("wild dog"));
 		eq(mon->group_info[PRIMARY_GROUP].index, index);
@@ -407,7 +407,7 @@ static int test_a_group_lands_as_a_group(void *state) {
  */
 static int test_the_target_and_health_bar_follow_it(void *state) {
 	char why[120];
-	struct loc next, grid, world;
+	struct loc next, grid, wpos;
 	struct monster *mon;
 
 	require(arrange_a_scroll(&next));
@@ -417,11 +417,11 @@ static int test_the_target_and_health_bar_follow_it(void *state) {
 	mflag_on(mon->mflag, MFLAG_VISIBLE);
 	require(target_set_monster(mon));
 	health_track(player->upkeep, mon);
-	world = world_of(grid);
+	wpos = world_of(grid);
 
 	scroll();
 
-	mon = square_monster(cave, local_of(world));
+	mon = square_monster(cave, local_of(wpos));
 	require(mon);
 	ptreq(target_get_monster(), mon);
 	ptreq(player->upkeep->health_who, mon);
@@ -444,7 +444,7 @@ static int test_the_target_and_health_bar_follow_it(void *state) {
  */
 static int test_a_scroll_costs_no_pets(void *state) {
 	char why[120];
-	struct loc next, near, far, world;
+	struct loc next, near, far, wpos;
 	struct monster *mon;
 	uint16_t chance = z_info->pet_leave_chance;
 	int i, pets = 0;
@@ -454,7 +454,7 @@ static int test_a_scroll_costs_no_pets(void *state) {
 	mon = put("wild dog", near, 0);
 	require(mon);
 	monster_set_allegiance(mon, MON_ALLEGIANCE_PET);
-	world = world_of(near);
+	wpos = world_of(near);
 
 	require(dropped_grid(next, &far));
 	mon = put("wild dog", far, 0);
@@ -466,7 +466,7 @@ static int test_a_scroll_costs_no_pets(void *state) {
 	z_info->pet_leave_chance = chance;
 
 	/* The near one where it stood */
-	mon = square_monster(cave, local_of(world));
+	mon = square_monster(cave, local_of(wpos));
 	require(mon);
 	require(monster_is_pet(mon));
 
@@ -490,7 +490,7 @@ static int test_a_scroll_costs_no_pets(void *state) {
  */
 static int test_what_it_carries_comes_with_it(void *state) {
 	char why[120];
-	struct loc next, grid, world;
+	struct loc next, grid, wpos;
 	struct monster *mon;
 	struct object *obj;
 
@@ -499,11 +499,11 @@ static int test_what_it_carries_comes_with_it(void *state) {
 	mon = put("rock lizard", grid, 0);
 	require(mon);
 	hand_it_an_apple(mon);
-	world = world_of(grid);
+	wpos = world_of(grid);
 
 	scroll();
 
-	mon = square_monster(cave, local_of(world));
+	mon = square_monster(cave, local_of(wpos));
 	require(mon);
 	obj = mon->held_obj;
 	require(obj);
@@ -526,7 +526,7 @@ static int test_what_it_carries_comes_with_it(void *state) {
  */
 static int test_a_mimic_keeps_its_disguise(void *state) {
 	char why[120];
-	struct loc next, grid, world;
+	struct loc next, grid, wpos;
 	struct monster *mon;
 	struct object *obj;
 	const struct object_kind *kind;
@@ -539,11 +539,11 @@ static int test_a_mimic_keeps_its_disguise(void *state) {
 	require(mon->mimicked_obj);
 	require(monster_is_camouflaged(mon));
 	kind = mon->mimicked_obj->kind;
-	world = world_of(grid);
+	wpos = world_of(grid);
 
 	scroll();
 
-	grid = local_of(world);
+	grid = local_of(wpos);
 	mon = square_monster(cave, grid);
 	require(mon);
 	require(monster_is_camouflaged(mon));
@@ -567,7 +567,7 @@ static int test_a_mimic_keeps_its_disguise(void *state) {
  * it: a free item for walking away from a monster you never saw.
  */
 static int test_a_dropped_mimic_leaves_no_potion(void *state) {
-	struct loc next, grid, world;
+	struct loc next, grid, wpos;
 	struct monster *mon;
 	struct wild_relic *relic;
 
@@ -576,12 +576,12 @@ static int test_a_dropped_mimic_leaves_no_potion(void *state) {
 	mon = put("potion mimic", grid, ORIGIN_DROP);
 	require(mon);
 	require(mon->mimicked_obj);
-	world = world_of(grid);
+	wpos = world_of(grid);
 
 	scroll();
 
 	for (relic = wild->relics; relic; relic = relic->next)
-		require(!loc_eq(relic->grid, world));
+		require(!loc_eq(relic->grid, wpos));
 
 	ok;
 }
@@ -628,7 +628,7 @@ static int test_shared_country_is_not_restocked(void *state) {
 static int test_a_rebuild_in_place_changes_nobody(void *state) {
 	char why[120];
 	struct loc *grids;
-	struct monster_race **races;
+	struct monster_race **old_races;
 	int16_t *hps;
 	int i, n = 0, before;
 
@@ -649,14 +649,14 @@ static int test_a_rebuild_in_place_changes_nobody(void *state) {
 	before = count_monsters();
 	require(before >= 3);
 	grids = mem_zalloc(before * sizeof(*grids));
-	races = mem_zalloc(before * sizeof(*races));
+	old_races = mem_zalloc(before * sizeof(*old_races));
 	hps = mem_zalloc(before * sizeof(*hps));
 	for (i = 1; i < cave_monster_max(cave); i++) {
 		struct monster *mon = cave_monster(cave, i);
 
 		if (!mon->race) continue;
 		grids[n] = world_of(mon->grid);
-		races[n] = mon->race;
+		old_races[n] = mon->race;
 		hps[n] = mon->hp;
 		n++;
 	}
@@ -668,13 +668,13 @@ static int test_a_rebuild_in_place_changes_nobody(void *state) {
 		struct monster *mon = square_monster(cave, local_of(grids[i]));
 
 		require(mon);
-		ptreq(mon->race, races[i]);
+		ptreq(mon->race, old_races[i]);
 		eq(mon->hp, hps[i]);
 	}
 	eq(cave_check_integrity(cave, player->cave, why, sizeof(why)), 0);
 
 	mem_free(grids);
-	mem_free(races);
+	mem_free(old_races);
 	mem_free(hps);
 	ok;
 }
@@ -696,7 +696,7 @@ static int test_a_rebuild_in_place_changes_nobody(void *state) {
  */
 static int test_a_hurt_unique_stays_where_it_stood(void *state) {
 	char why[120];
-	struct loc next, grid, world;
+	struct loc next, grid, wpos;
 	struct monster *mon;
 	struct monster_race *race = lookup_monster("Grip, Farmer Maggot's Dog");
 	struct wild_unique *seen;
@@ -714,11 +714,11 @@ static int test_a_hurt_unique_stays_where_it_stood(void *state) {
 	mon->hp = mon->maxhp / 2;
 	require(mon->hp < mon->maxhp);
 	hp = mon->hp;
-	world = world_of(grid);
+	wpos = world_of(grid);
 
 	scroll();
 
-	mon = square_monster(cave, local_of(world));
+	mon = square_monster(cave, local_of(wpos));
 	require(mon);
 	ptreq(mon->race, race);
 	eq(mon->hp, hp);
