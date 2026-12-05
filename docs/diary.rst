@@ -31,6 +31,24 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+5 December 2026 — the build nobody ran
+=======================================
+
+3.139.0 didn't publish because of one line in the isometric view. On ARM Linux
+a wide character is unsigned, a compare against an ``int`` warned, and the
+release turns warnings into errors. The fix went out yesterday in 3.149.2.
+What I hadn't fixed was why it got as far as a tag: the release was the only
+build that ever compiled ZangbandTK for ARM Linux. The ARM workflow builds the
+game without the front end, on the grounds that the front end's C was careful
+about signed ``char``. It was careful about ``char``. The trouble was
+``wchar_t``.
+
+Steven asked for the ARM job in the Tk workflow, so its Linux job now runs
+twice, once for each architecture, the way the release's does: same runners,
+same Ubuntu 18.04 images, same caches. So the next one of these goes red on the
+push that causes it instead of on release day.
+
+
 5 December 2026 — the wolf that vanished
 ========================================
 

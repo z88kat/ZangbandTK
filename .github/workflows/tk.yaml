@@ -4,7 +4,8 @@ name: Tk
 # .claude/plans/phase3-tcl-tk-frontend.md made all three the deliverable and
 # had macOS go first, with Linux and Windows to land once there was a front
 # end worth keeping green on them rather than a toolchain.  They landed on
-# 15 October 2026, and the jobs below are the three of them.
+# 15 October 2026, and the jobs below are the three of them.  Linux runs
+# twice, for x86-64 and for ARM, because the release ships both (DEC-178).
 #
 # It builds the toolchain, then the front end, then the application bundle, and
 # runs both test suites -- the ones that need no window, and the scripted
@@ -220,10 +221,36 @@ jobs:
   # change here before a release does.  The runner only holds the container:
   # every step that builds or starts the game runs inside it.  One job where
   # the Mac has two: on a cache hit the toolchain steps have nothing to do.
+  #
+  # Twice, for x86-64 and for 64-bit ARM, as release.yaml's linux-tk job is,
+  # leg for leg: the same runners, the same 18.04 image for each, the same
+  # cache keys, so either workflow restores what the other built.  The ARM leg
+  # runs on GitHub's ARM runner in an ARM container, so nothing is emulated.
+  # It is here because the release was the only thing that built ZangbandTK
+  # for ARM Linux, and 3.139.0 never published: on AArch64 Linux wchar_t is
+  # unsigned, a compare in src/tcl/iso.c tripped -Wsign-compare, and -Werror
+  # stopped the build.  arm64.yaml compiles the game there but not the front
+  # end, so no push saw it until the tag did.
   linux:
-    name: Linux (X11) and AppImage
-    runs-on: ubuntu-22.04
+    name: Linux (X11) and AppImage, ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86-64
+            runner: ubuntu-22.04
+            platform: linux/amd64
+            elf: x86-64
+            suffix: ''
+          - arch: ARM
+            runner: ubuntu-22.04-arm
+            platform: linux/arm64
+            elf: ARM aarch64
+            suffix: -arm
+    runs-on: ${{ matrix.runner }}
     env:
+      # Which of the two images scripts/in-oldest-linux builds in.
+      OLDEST_LINUX_PLATFORM: ${{ matrix.platform }}
       # The game refuses to start in a locale that is not UTF-8.
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
@@ -318,19 +345,27 @@ jobs:
           scripts/in-oldest-linux \
             xvfb-run -a -s "-screen 0 1600x1200x24" scripts/run-tcl-bridge-test build
 
+      # Named as the release names it: the ARM one has -arm on the end.
       - name: Package the AppImage
+        id: package
         run: |
           version=$(sed -n 's/^#define VERSION_STRING[[:space:]]*"\(.*\)"/\1/p' src/buildid.h)
-          scripts/in-oldest-linux scripts/pkg_linux_tcltk build "ZangbandTK-$version"
+          appimage="ZangbandTK-$version-linux64-tk${{ matrix.suffix }}.AppImage"
+          scripts/in-oldest-linux scripts/pkg_linux_tcltk build "ZangbandTK-$version" "$appimage"
+          echo "appimage=$appimage" >> "$GITHUB_OUTPUT"
 
       # The AppImage's own contents, started through its own AppRun, asked
       # where Tcl, Tk and the front end's scripts came from -- the check the
       # bridge session cannot make, since it runs the build tree.  On 18.04,
       # so it is also the proof that the oldest system it promises to start on
-      # does; and every file in it checked against that promise.
+      # does; and every file in it checked against that promise.  The game in
+      # it is checked to be this leg's architecture, so an ARM leg that quietly
+      # built x86-64 goes red rather than green for the wrong reason.
       - name: The AppImage runs on what it carries
         run: |
-          ./ZangbandTK-*-linux64-tk.AppImage --appimage-extract >/dev/null
+          ./${{ steps.package.outputs.appimage }} --appimage-extract >/dev/null
+          file squashfs-root/usr/bin/zangbandtk
+          file squashfs-root/usr/bin/zangbandtk | grep -q "${{ matrix.elf }}"
           scripts/check-glibc-floor squashfs-root
           scripts/in-oldest-linux xvfb-run -a -s "-screen 0 1600x1200x24" \
             scripts/run-tcl-package-test squashfs-root squashfs-root/AppRun
@@ -338,8 +373,8 @@ jobs:
       - name: Upload the AppImage
         uses: actions/upload-artifact@v4
         with:
-          name: ZangbandTK-AppImage
-          path: ZangbandTK-*-linux64-tk.AppImage
+          name: ZangbandTK-AppImage${{ matrix.suffix }}
+          path: ${{ steps.package.outputs.appimage }}
           retention-days: 7
 
   # Windows, built with MinGW-w64 under MSYS2 as the release's 64-bit Windows

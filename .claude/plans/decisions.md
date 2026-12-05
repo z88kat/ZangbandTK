@@ -10291,3 +10291,45 @@ written. Sixty runs on random seeds pass.
 **Still to do.** nds-followup.md §2: measure the per-step cost on the DS, where
 a rebuild happens at every step.
 
+**DEC-178 — tk.yaml builds ZangbandTK for ARM Linux on every push (5 December
+2026).**
+(CI. No version. Revises the last part of DEC-165 and DEC-155's paragraph on
+the Tk front end.)
+
+**Why.** The 3.139.0 release never published. Its ARM Linux build of
+ZangbandTK stopped at `src/tcl/iso.c`, where a `wchar_t` was compared with an
+`int`: on AArch64 Linux `wchar_t` is unsigned, GCC's `-Wsign-compare` fired,
+and the release builds with `-Werror`. 3.149.2 fixed the line. What let it
+reach a tag was that nothing else built the front end there. arm64.yaml builds
+the game without it, on DEC-155's argument that the front end's C was careful
+about `char` and that an ARM Tk job should wait for an ARM Tk download. The
+download came in DEC-165, which kept the push workflows x86-64 only. And the
+hazard turned out not to be `char` at all. The project owner asked for the ARM
+job in tk.yaml.
+
+**What.** tk.yaml's `linux` job is a two-leg matrix, x86-64 and ARM, matching
+release.yaml's `linux-tk` leg for leg: the ARM leg runs on ubuntu-22.04-arm
+with `OLDEST_LINUX_PLATFORM=linux/arm64`, so it builds in the ARM Ubuntu 18.04
+image and nothing is emulated. Its cache keys are the release's, which already
+include `runner.arch`, so each workflow restores what the other built. The ARM
+AppImage is named `-linux64-tk-arm.AppImage`, as the release names it, and
+uploaded as `ZangbandTK-AppImage-arm`. Every step the x86-64 leg has, the ARM
+leg has too: the prefix and Xft check, the build at `-Werror`, the Tcl tests,
+the bridge session under Xvfb, the package test and the glibc floor. And one
+step the push job did not have before: the game inside the AppImage is checked
+to be the leg's own architecture, with `file`, as the release checks it.
+
+The check names change from "Linux (X11) and AppImage" to the same with
+", x86-64" or ", ARM" on the end. Nothing requires them by name: master has no
+branch protection and no rulesets.
+
+**Not done.** linux.yaml's Zangband AppImage and terminal tarball are still
+built for ARM only by the release. They compile the same game arm64.yaml
+already builds at `-Werror` on aarch64, so the gap there is the packaging, not
+the compiler; the front end was the one part with C nothing else compiled.
+
+**Checked.** The workflow parses, with the four jobs and three triggers it had,
+and the matrix expands to the two legs. The ARM caches the leg will look for
+exist on master, filled by the 3.149.2 release rehearsal (run 47317705433).
+The first push run is the test of the leg itself.
+

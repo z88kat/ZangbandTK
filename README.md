@@ -157,10 +157,11 @@ The original's interface, rebuilt on Tcl/Tk 9 rather than ported. It is **in the
 tree and CI builds it on every push**: [src/main-tcl.c](src/main-tcl.c) and
 [src/tcl/](src/tcl/), with Tcl and Tk 9.0.4 vendored under [tcltk/](tcltk/) and
 one script that builds them. The [Tk workflow](.github/workflows/tk.yaml)
-compiles the front end on macOS, Linux and Windows, runs the Tcl-side tests,
-starts the real game with the real front end and drives it from a script, and
-packages it: `ZangbandTK.app`, an AppImage and a zip, each started once more to
-check it runs on the Tcl and Tk it carries rather than the build machine's.
+compiles the front end on macOS, Linux (x86-64 and ARM) and Windows, runs the
+Tcl-side tests, starts the real game with the real front end and drives it from
+a script, and packages it: `ZangbandTK.app`, two AppImages and a zip, each
+started once more to check it runs on the Tcl and Tk it carries rather than the
+build machine's.
 
 The releases have shipped it since 3.138.0, beside the Zangband downloads:
 `ZangbandTK-<version>-osx-tk.dmg`, `-win64-tk.zip`, `-linux64-tk.AppImage`

@@ -43,19 +43,15 @@ name: ARM64
 # or do not -- and the borg is deliberately not run here for exactly the
 # reason it is pinned to one platform there.
 #
-# **The Tk front end is not built here, and that is a judgement, not an
-# omission.**  tk.yaml is path-filtered and builds the vendored Tcl/Tk 9.0.4
-# toolchain from source on three platforms already; a fourth arm64 Linux arm
-# would need its own cache key (the existing Linux key hardcodes
-# ubuntu-22.04), Xvfb, and the bridge session, for a front end whose 25 Tcl
-# scripts have no architecture at all and whose C is already careful about
-# the one hazard that matters: main-tcl.c uses `unsigned char` for every
-# pixel buffer and casts to `unsigned char` at every ctype call, which is the
-# correct spelling and the one that is signedness-proof.  The place in it
-# with genuine ARM exposure is the hand-rolled PNG decoder, and that is byte
-# arithmetic on little-endian hardware either way.  If the Tk front end is
-# ever shipped as an arm64 Linux download, that changes -- the right trigger
-# is a release target, not this file.
+# **The Tk front end is built for aarch64 in tk.yaml, not here.**  This job
+# once left it out on the argument that its C was careful about `char`, and
+# that an arm64 Tk build should wait for an arm64 Tk download.  The download
+# came (DEC-165), and the argument did not hold: the front end's C compares
+# wchar_t, which aarch64 Linux also makes unsigned, and 3.139.0's release
+# stopped on exactly that at -Werror, the first build that had ever compiled
+# it there.  tk.yaml's Linux job now has an ARM leg, built as the release
+# builds it, in the Ubuntu 18.04 container with its Tcl/Tk and SDL2 (DEC-178).
+# This job stays the plain build with the unit suite.
 
 on:
   push:
