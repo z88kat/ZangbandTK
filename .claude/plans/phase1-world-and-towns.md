@@ -204,6 +204,12 @@ This is the cheap half of WLD-04a and it is deliberate rather than a shortcut: i
 store small, it needs no monster serialisation, and it produces the behaviour the model asks
 for.
 
+*Revised by DEC-177 (5 December 2026).* Re-rolling was right for monsters the player has
+left behind and wrong for the ones in sight: the window rebuilds every forty steps, and the
+monster being fought vanished. A scroll now carries every monster standing in country the old
+and new windows share, and populates only the new country. This rule still governs the rest:
+ordinary monsters the window leaves behind are forgotten, hurt uniques remembered.
+
 **WLD-05 — ~~A bounded cache holds live blocks, evicting by distance from the player~~.
 Withdrawn: the premise no longer holds, as with WLD-06.**
 

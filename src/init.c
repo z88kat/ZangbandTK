@@ -7817,6 +7817,7 @@ void cleanup_angband(void)
 	 * than allocated each time, so something has to give it back.
 	 */
 	pets_in_transit_free();
+	window_carried_free();
 
 	/* Free the chunk list */
 	for (i = 0; i < chunk_list_max; i++) {

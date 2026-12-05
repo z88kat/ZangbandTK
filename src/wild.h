@@ -34,6 +34,7 @@
 #include "z-type.h"
 
 struct chunk;
+struct monster;
 struct monster_race;
 struct object;
 struct player;
@@ -114,10 +115,13 @@ struct wild_relic {
 /**
  * A unique the player met in the wilderness and did not finish (WLD-04b).
  *
- * Only uniques. Ordinary monsters are re-rolled with the country, which reads
- * as their having recovered and moved on -- which is what would have happened.
- * A named monster is different: if you nearly killed it and walked away, it has
- * to still be out there, and it has to be the one you wounded.
+ * Only uniques, and only ones left behind.  A scroll of the window carries
+ * whatever stands in the country the new window shares with the old (DEC-177);
+ * this is for the ones it leaves.  An ordinary monster left behind is forgotten,
+ * and the country rolls another when the player comes back, which reads as its
+ * having recovered and moved on.  A named monster is different: if you nearly
+ * killed it and walked away, it has to still be out there, and it has to be the
+ * one you wounded.
  */
 struct wild_unique {
 	struct monster_race *race;	/**< Which one */
@@ -125,6 +129,18 @@ struct wild_unique {
 	int16_t hp;					/**< How badly hurt, when you left */
 	int32_t turn;				/**< The turn you left it */
 	struct wild_unique *next;
+};
+
+/**
+ * A rectangle of the world, in world grids (DEC-177).
+ *
+ * What a scroll of the window hands the populating code: the part of the new
+ * window that the old one covered too, whose monsters were carried across
+ * rather than taken down, so it is not populated a second time.
+ */
+struct wild_area {
+	struct loc origin;	/**< World grid of the top-left corner */
+	int wid, hgt;		/**< Size, in grids; zero for no area at all */
 };
 
 /**
@@ -370,6 +386,7 @@ void wild_ensure(uint32_t seed);
 void wild_cleanup(void);
 int wild_world_grids(void);
 int wild_view_blocks(void);
+struct loc wild_window_for(struct wilderness *w, struct loc centre);
 struct chunk *wild_surface(struct wilderness *w, struct player *p,
 						   struct loc centre, struct loc *offset);
 bool wild_is_surface(const struct chunk *c);
@@ -383,6 +400,8 @@ void wild_harvest(struct wilderness *w, struct player *p, struct chunk *c,
 				  struct loc offset);
 void wild_restore(struct wilderness *w, struct player *p, struct chunk *c,
 				  struct loc offset);
+void wild_remember_unique(struct wilderness *w, const struct monster *mon,
+						  struct loc world_grid);
 int wild_relic_count(const struct wilderness *w);
 int wild_unique_count(const struct wilderness *w);
 
@@ -394,7 +413,7 @@ struct loc wild_town_start(struct wilderness *w, struct player *p);
 void wild_town_known(struct wilderness *w, struct player *p, struct chunk *c,
 					 struct loc offset);
 void wild_town_people(struct wilderness *w, struct player *p, struct chunk *c,
-					  struct loc offset);
+					  struct loc offset, const struct wild_area *kept);
 void wild_town_gates_tick(struct wilderness *w, struct chunk *c,
 						  struct loc offset);
 void wild_town_free(void);
@@ -406,6 +425,7 @@ int wild_block_danger(const struct wild_block *block);
 int wild_danger(struct wilderness *w, int x, int y);
 int wild_density(struct wilderness *w, int x, int y);
 void wild_populate(struct wilderness *w, struct player *p, struct chunk *c,
-				   struct loc offset);
+				   struct loc offset, const struct wild_area *kept);
+bool wild_area_holds(const struct wild_area *area, struct loc world_grid);
 
 #endif /* INCLUDED_WILD_H */

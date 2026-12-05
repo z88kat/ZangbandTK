@@ -106,6 +106,22 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+Wilderness monsters — 5 December 2026
+-------------------------------------
+
+- **3.149.3.** **Monsters stay where they are when the world scrolls.** The
+  wilderness is a window onto the world, rebuilt every forty steps or so as you
+  walk, and every rebuild replaced every monster in it. The wolf you were
+  fighting vanished, and something else stood where it had been. Now whatever
+  stands in country the old window and the new one share comes across on the
+  same spot, as hurt, asleep or frightened as it was, with its pack, carrying
+  what it carried, and still your target. Only country that's new to the
+  window gets new monsters. Three smaller things went with it: every scroll
+  gave each pet the one-in-twenty chance of leaving that belongs to a level
+  change, and now doesn't; a pet nearby stays where it was instead of being
+  gathered to your heels; and a mimic the window left behind no longer leaves
+  its disguise in the world as a real potion to come back for.
+
 ARM Linux, and 3.149.2 — 4 December 2026
 ----------------------------------------
 

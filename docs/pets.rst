@@ -269,6 +269,9 @@ left, it hasn't gone wild, and it hasn't turned against you. There's nothing to
 go back for, and persistent levels make no difference. That's what the message
 is telling you, and it's why it's worded the way it is.
 
+Walking across the wilderness isn't a level change, however far you go. When
+the world scrolls beneath you, nobody rolls.
+
 One in twenty sounds small, but it compounds:
 
 .. list-table::

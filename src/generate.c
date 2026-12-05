@@ -43,13 +43,17 @@
 #include "obj-pile.h"
 #include "mon-move.h"
 #include "mon-spell.h"
+#include "mon-timed.h"
+#include "mon-util.h"
 #include "monster.h"
 #include "obj-tval.h"
 #include "obj-util.h"
 #include "object.h"
+#include "player-calcs.h"
 #include "player-history.h"
 #include "player-quest.h"
 #include "player-util.h"
+#include "target.h"
 #include "trap.h"
 #include "wild.h"
 #include "z-queue.h"
@@ -1575,11 +1579,18 @@ bool pet_stays_with_you(void)
  * told only that "some pets could not follow", has been given the shape of the
  * information and not the information: which two do they now not have?
  */
-static void report_pets(int arrived)
+static void report_pets(int arrived, bool scrolling)
 {
 	int i;
 
-	if (arrived == 1) {
+	/*
+	 * Not on a scroll of the wilderness window (DEC-177).  Nobody went down
+	 * anything: the pets that come this way were left a long way behind, and
+	 * they have caught up.  The ones nearer than that never moved at all.
+	 */
+	if (scrolling) {
+		/* Nothing to announce */
+	} else if (arrived == 1) {
 		msg("Your pet follows you down.");
 	} else if (arrived > 1) {
 		msg("Your %d pets follow you down.", arrived);
@@ -1650,7 +1661,7 @@ static int cmp_pet_distance(const void *a, const void *b)
  * stored under the persistent-levels option does not keep a group entry
  * pointing at a monster that has gone.
  */
-static void collect_pets(struct chunk *c, struct player *p)
+static void collect_pets(struct chunk *c, struct player *p, bool scrolling)
 {
 	int i;
 
@@ -1707,8 +1718,12 @@ static void collect_pets(struct chunk *c, struct player *p)
 		 * The name is taken before the deletion, because after it there is no
 		 * monster to name. Deleting here is safe: this loop walks indices and
 		 * does not hold a pointer across the call.
+		 *
+		 * Not on a scroll of the wilderness window (DEC-177), which is not a
+		 * level: crossing an invisible line in open country every forty steps
+		 * gave every pet a one-in-twenty chance of bolting each time.
 		 */
-		if (!pet_stays_with_you()) {
+		if (!scrolling && !pet_stays_with_you()) {
 			note_left_behind(mon, PET_LEFT_GONE);
 			delete_monster_idx(c, i);
 			continue;
@@ -1786,7 +1801,8 @@ static void collect_pets(struct chunk *c, struct player *p)
  * downstairs with six animals and arrives with four should be told which two,
  * however many lines that takes.
  */
-static void place_carried_pets(struct chunk *c, struct player *p)
+static void place_carried_pets(struct chunk *c, struct player *p,
+							   bool scrolling)
 {
 	struct loc *grids;
 	int i, next = 0, found = 0, arrived = 0;
@@ -1797,7 +1813,7 @@ static void place_carried_pets(struct chunk *c, struct player *p)
 	 * collection time and there is nothing to place.
 	 */
 	if (!pets_in_transit_count) {
-		report_pets(0);
+		report_pets(0, scrolling);
 		return;
 	}
 
@@ -1933,7 +1949,7 @@ static void place_carried_pets(struct chunk *c, struct player *p)
 	mem_free(grids);
 	pets_in_transit_count = 0;
 
-	report_pets(arrived);
+	report_pets(arrived, scrolling);
 }
 
 /**
@@ -1958,15 +1974,374 @@ void pets_in_transit_free(void)
 	pets_left_behind_size = 0;
 }
 
+/**
+ * ------------------------------------------------------------------------
+ * ZangbandTK (DEC-177): a scroll of the wilderness window keeps its monsters
+ * ------------------------------------------------------------------------
+ *
+ * The surface is rebuilt whenever the player nears the edge of the window,
+ * about every forty steps.  It used to be rebuilt with a fresh population, so
+ * every monster in sight was replaced at once: the wolf you were fighting
+ * vanished, and something else stood where it had been.  WLD-04b had ruled
+ * that ordinary monsters are scenery and re-rolling them looks the same as
+ * their wandering off, which is true of the ones left behind and not of the
+ * one at your elbow.
+ *
+ * So a scroll lifts every monster standing on country the new window shares
+ * with the old, before the old one comes down, and sets each back on the same
+ * world grid afterwards: hurt as it was, asleep or afraid as it was, carrying
+ * what it carried, in its group, still your pet if it was.  The new window is
+ * populated only where it is new.  What the new window has no room for goes
+ * the way everything on the surface went before: forgotten, unless it is a
+ * unique the player has hurt (WLD-04b), or the player's pet, which catches up.
+ *
+ * The bookkeeping is the pets' (PLR-26): a monster belongs to a chunk by its
+ * index, its held objects' indices, its group and the grid that names it, and
+ * all four have to move.
+ */
+
+/**
+ * The monsters a scroll is carrying, and how many.
+ *
+ * File-static and filled and emptied inside one call of prepare_next_level(),
+ * as the pets in transit are, so a save can never see one.  While a monster is
+ * out of any chunk its grid holds where in the world it stands.
+ */
+static struct monster *window_carried;
+static int window_carried_count;
+static int window_carried_size;
+
+/** Which of them the player had targeted, and whose health was showing. */
+static int window_carried_target = -1;
+static int window_carried_health = -1;
+
+/**
+ * Lift the monsters the new window will have room for off the old one.
+ *
+ * \param c is the surface about to be taken down.
+ * \param next is where in the world the new window will start
+ * (wild_window_for()).
+ */
+static void lift_window_monsters(struct chunk *c, struct player *p,
+								 struct loc next)
+{
+	/* The new window's insides: nothing stands on the border ring */
+	struct wild_area room = { loc(next.x + 1, next.y + 1),
+							  c->width - 2, c->height - 2 };
+	struct monster *target = target_get_monster();
+	int i;
+
+	window_carried_count = 0;
+	window_carried_target = -1;
+	window_carried_health = -1;
+
+	for (i = 1; i < cave_monster_max(c); i++) {
+		struct monster *mon = cave_monster(c, i);
+		struct monster *keep;
+		struct object *obj;
+		struct loc world;
+
+		if (!mon->race) continue;
+
+		world = loc(p->wild_offset.x + mon->grid.x,
+					p->wild_offset.y + mon->grid.y);
+		if (!wild_area_holds(&room, world)) continue;
+
+		if (window_carried_count == window_carried_size) {
+			window_carried_size = window_carried_size ?
+				window_carried_size * 2 : 64;
+			window_carried = mem_realloc(window_carried,
+				window_carried_size * sizeof(*window_carried));
+		}
+
+		/*
+		 * What it is carrying comes off both object lists, without being
+		 * freed, as a pet's does in collect_pets(): the known twin first,
+		 * because delist_object() will not release a real object while its
+		 * known counterpart is still listed.
+		 */
+		for (obj = mon->held_obj; obj; obj = obj->next) {
+			if (obj->known) delist_object(p->cave, obj->known);
+			delist_object(c, obj);
+		}
+
+		if (mon == target) window_carried_target = window_carried_count;
+		if (mon == p->upkeep->health_who)
+			window_carried_health = window_carried_count;
+
+		keep = &window_carried[window_carried_count++];
+		memcpy(keep, mon, sizeof(*mon));
+		keep->grid = world;
+
+		/*
+		 * A mimic's disguise is an object on the floor, and belongs to the
+		 * floor: it stays to go down with the old surface (wild_harvest()
+		 * leaves disguises alone, or every unmasked mimic would leave a free
+		 * potion in the world's memory).  The mimic takes a copy, on no list,
+		 * and puts it down where it lands -- the same potion, so a player who
+		 * has walked past it once does not see it change.
+		 */
+		if (mon->mimicked_obj) {
+			struct object *disguise = object_new();
+
+			object_copy(disguise, mon->mimicked_obj);
+			disguise->oidx = 0;
+			disguise->known = NULL;
+			disguise->mimicking_m_idx = 0;
+			disguise->grid = loc(0, 0);
+			keep->mimicked_obj = disguise;
+		}
+	}
+
+	/*
+	 * Then unhooked, without being freed, and only once every copy is taken.
+	 * Taking a group's leader out of its group promotes a member in its place,
+	 * and a member copied after that would land as a second leader.
+	 *
+	 * The copy still holds the old index, which is how the original is found
+	 * here.  The racial counter is left alone: the monster still exists, and a
+	 * unique carried with its count released could be rolled again by the new
+	 * window before it lands (see collect_pets()).
+	 */
+	for (i = 0; i < window_carried_count; i++) {
+		struct monster *mon = cave_monster(c, window_carried[i].midx);
+
+		monster_remove_from_groups(c, mon);
+		square_set_mon(c, mon->grid, 0);
+		memset(mon, 0, sizeof(*mon));
+		c->mon_cnt--;
+	}
+}
+
+/**
+ * Whether a carried monster can be set down on this grid.
+ */
+static bool window_grid_takes(struct chunk *c, struct loc grid,
+							  const struct monster *mon)
+{
+	if (!square_in_bounds_fully(c, grid)) return false;
+	if (square_monster(c, grid) || square_isplayer(c, grid)) return false;
+
+	/*
+	 * The world draws every grid the same way each time, so the ground it
+	 * stood on a moment ago is the ground here, and a ghost in a wall goes
+	 * back in its wall.  Asked anyway, for whatever the surface does change:
+	 * a town gate shut since.
+	 */
+	if (monster_passes_walls(mon)) return true;
+	if (monster_is_aquatic(mon->race) && !square_iswater(c, grid)) return false;
+	return square_is_monster_walkable(c, grid);
+}
+
+/**
+ * Set the lifted monsters down on the new window.
+ *
+ * \param offset is where in the world the new window starts.
+ */
+static void land_window_monsters(struct chunk *c, struct player *p,
+								 struct loc offset)
+{
+	int *group_from, *group_to, groups = 0;
+	int pass, i;
+
+	if (!window_carried_count) return;
+
+	/* Old group index to new, for the groups the carried monsters were in */
+	group_from = mem_zalloc(window_carried_count * sizeof(*group_from));
+	group_to = mem_zalloc(window_carried_count * sizeof(*group_to));
+
+	/*
+	 * Leaders first, so each group is started again by the monster that led
+	 * it rather than by whichever member happens to come first.
+	 */
+	for (pass = 0; pass < 2; pass++) {
+		for (i = 0; i < window_carried_count; i++) {
+			struct monster *mon = &window_carried[i];
+			struct loc world = mon->grid;
+			struct loc grid = loc(world.x - offset.x, world.y - offset.y);
+			int old_group = mon->group_info[PRIMARY_GROUP].index;
+			enum monster_group_role role =
+				mon->group_info[PRIMARY_GROUP].role;
+			struct object *disguise = mon->mimicked_obj;
+			int16_t midx = 0;
+			int g;
+
+			/* A monster on its own leads a group of one */
+			if ((role == MON_GROUP_LEADER) != (pass == 0)) continue;
+
+			/*
+			 * A fresh identity in the new chunk, as a carried pet gets: a
+			 * zero index puts place_monster() on its not-loading path.  The
+			 * group is the one the rest of its old group joined, if any did
+			 * yet, in the role it had (the zero role is leader, so it has to
+			 * be put back); failing that it starts its own and leads it.  The
+			 * summon group and the monster's own target are dropped, since
+			 * both name things in the old chunk.
+			 */
+			mon->midx = 0;
+			mon->mimicked_obj = NULL;
+			memset(mon->group_info, 0, sizeof(mon->group_info));
+			for (g = 0; g < groups; g++) {
+				if (group_from[g] == old_group) {
+					mon->group_info[PRIMARY_GROUP].index = group_to[g];
+					mon->group_info[PRIMARY_GROUP].role = role;
+					break;
+				}
+			}
+			mon->target.midx = 0;
+			mon->target.grid = loc(0, 0);
+			mflag_off(mon->mflag, MFLAG_HANDLED);
+
+			/*
+			 * The player's command over it ended when the old surface was
+			 * left (on_leave_level() clears TMD_COMMAND), so the monster's
+			 * half goes too, or it would stand waiting for orders.
+			 */
+			mon->m_timed[MON_TMD_COMMAND] = 0;
+
+			/* place_monster() counts it back in */
+			if (mon->original_race) mon->original_race->cur_num--;
+			else mon->race->cur_num--;
+
+			/* Where it stood; failing that, beside it */
+			if (!window_grid_takes(c, grid, mon)) {
+				struct loc near;
+
+				if (scatter_ext(c, &near, 1, grid, 2, false,
+								square_isempty) == 1 &&
+						window_grid_takes(c, near, mon)) {
+					grid = near;
+				} else {
+					grid = loc(-1, -1);
+				}
+			}
+
+			if (grid.x >= 0) midx = place_monster(c, grid, mon, 0);
+
+			if (midx > 0) {
+				struct monster *placed = cave_monster(c, midx);
+				struct object *obj;
+
+				/* Its belongings join the new chunk's lists, as a pet's do */
+				for (obj = placed->held_obj; obj; obj = obj->next) {
+					obj->held_m_idx = placed->midx;
+					list_object(c, obj);
+					if (obj->known) {
+						obj->known->oidx = obj->oidx;
+						p->cave->objects[obj->oidx] = obj->known;
+					}
+				}
+
+				/* The first of its old group here: the rest follow it */
+				if (old_group && (g == groups)) {
+					group_from[groups] = old_group;
+					group_to[groups] =
+						placed->group_info[PRIMARY_GROUP].index;
+					groups++;
+				}
+
+				/*
+				 * A mimic not yet found out puts its disguise back down, as
+				 * mon_create_mimicked_object() does with a new one.  If the
+				 * floor will not take it the mimicry is over, as it is there.
+				 */
+				if (disguise) {
+					bool dummy = true;
+
+					/* Named first, so that it cannot merge into a pile */
+					disguise->mimicking_m_idx = midx;
+					if (monster_is_camouflaged(placed) &&
+							floor_carry(c, grid, disguise, &dummy)) {
+						list_object(c, disguise);
+						placed->mimicked_obj = disguise;
+					} else {
+						disguise->mimicking_m_idx = 0;
+						object_delete(c, NULL, &disguise);
+						mflag_off(placed->mflag, MFLAG_CAMOUFLAGE);
+					}
+					disguise = NULL;
+				}
+
+				if (i == window_carried_target) target_keep_monster(placed);
+				if (i == window_carried_health)
+					health_track(p->upkeep, placed);
+			} else {
+				/*
+				 * Nowhere to put it after all.  A hurt unique is remembered,
+				 * as one left behind is, and a pet is named, as one with no
+				 * room on arrival is.  Its belongings are off every list and
+				 * nothing else will reach them.
+				 */
+				struct object *obj;
+
+				wild_remember_unique(wild, mon, world);
+				if (monster_is_pet(mon)) note_left_behind(mon, PET_LEFT_NO_ROOM);
+				for (obj = mon->held_obj; obj; obj = obj->next) {
+					if (obj->artifact && !obj_is_known_artifact(obj))
+						mark_artifact_created(obj->artifact, false);
+				}
+				object_pile_free(NULL, NULL, mon->held_obj);
+				mon->held_obj = NULL;
+				if (disguise) object_delete(c, NULL, &disguise);
+			}
+		}
+	}
+
+	mem_free(group_from);
+	mem_free(group_to);
+	window_carried_count = 0;
+	window_carried_target = -1;
+	window_carried_health = -1;
+}
+
+/**
+ * Release the carrying buffer (called from cleanup).
+ */
+void window_carried_free(void)
+{
+	mem_free(window_carried);
+	window_carried = NULL;
+	window_carried_count = 0;
+	window_carried_size = 0;
+}
+
 void prepare_next_level(struct player *p)
 {
 	bool persist = OPT(p, birth_levels_persist) || p->upkeep->arena_level;
 	struct chunk *kept_known = NULL;
 	struct loc kept_offset = loc(0, 0);
 
+	/*
+	 * Whether this is the wilderness window scrolling rather than a level
+	 * change (DEC-177), and if so, the stretch of the world the old window
+	 * already had a population for.
+	 */
+	bool scrolling = false;
+	struct wild_area kept = { { 0, 0 }, 0, 0 };
+
 	/* Deal with any existing current level */
 	if (character_dungeon) {
 		assert (p->cave);
+
+		scrolling = p->upkeep->scroll_world && cave && wild_is_surface(cave)
+			&& wild && (p->depth == 0) && !p->upkeep->arena_level;
+
+		/*
+		 * ZangbandTK (DEC-177): the monsters the new window has room for are
+		 * lifted before anything else touches the old one -- before the pets,
+		 * so a pet standing in shared country stays where it stood instead of
+		 * being gathered to the player's heels, and before wild_harvest(), so
+		 * a hurt unique that is coming along is not also remembered as left.
+		 * (wild_restore() would throw such a record away, unable to place a
+		 * second copy, but there is no reason to write it.)
+		 */
+		if (scrolling) {
+			lift_window_monsters(cave, p,
+								 wild_window_for(wild, p->wild_grid));
+			kept.origin = loc(p->wild_offset.x + 1, p->wild_offset.y + 1);
+			kept.wid = cave->width - 2;
+			kept.hgt = cave->height - 2;
+		}
 
 		/*
 		 * ZangbandTK (PLR-26): the pets come too.
@@ -1976,7 +2351,7 @@ void prepare_next_level(struct player *p)
 		 * player has taken with them, and the non-persistent path is about to
 		 * free everything it can see.
 		 */
-		collect_pets(cave, p);
+		collect_pets(cave, p, scrolling);
 
 		/*
 		 * Take what the player left lying on the surface into the world's
@@ -2174,7 +2549,14 @@ void prepare_next_level(struct player *p)
 		cave->turn = turn;
 
 		/*
-		 * What the player left here comes back first (WLD-04, WLD-04b).  A
+		 * What was standing in sight a moment ago is still standing there
+		 * (DEC-177).  First of all, so that it has its own grid back before
+		 * anything else can be put on it.
+		 */
+		land_window_monsters(cave, p, offset);
+
+		/*
+		 * What the player left here comes back next (WLD-04, WLD-04b).  A
 		 * remembered unique has to reclaim its slot in the race's count before
 		 * wild_populate() can roll a fresh copy of it -- otherwise the random
 		 * roll wins, placement of the wounded one fails, and the damage the
@@ -2182,9 +2564,12 @@ void prepare_next_level(struct player *p)
 		 */
 		wild_restore(wild, p, cave, offset);
 
-		/* Then the town's people, and the country's own (CNT-05). */
-		wild_populate(wild, p, cave, offset);
-		wild_town_people(wild, p, cave, offset);
+		/*
+		 * Then the town's people, and the country's own (CNT-05) -- on a
+		 * scroll, only in the country the old window did not cover.
+		 */
+		wild_populate(wild, p, cave, offset, scrolling ? &kept : NULL);
+		wild_town_people(wild, p, cave, offset, scrolling ? &kept : NULL);
 
 		event_signal_flag(EVENT_GEN_LEVEL_END, true);
 	} else if (persist) {
@@ -2353,7 +2738,7 @@ void prepare_next_level(struct player *p)
 	 * finished, because the scatter is around the player's arrival grid and
 	 * there is no arrival grid before `player_place()`.
 	 */
-	place_carried_pets(cave, p);
+	place_carried_pets(cave, p, scrolling);
 
 	/* The dungeon is ready */
 	character_dungeon = true;

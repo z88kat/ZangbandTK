@@ -543,7 +543,7 @@ static int populate_until_inhabited(int margin, int at_least,
 	int rounds = 0, count = count_beyond_town(margin, NULL);
 
 	while (rounds < WILD_POPULATE_TRIES && (rounds < at_least || !count)) {
-		wild_populate(wild, player, cave, player->wild_offset);
+		wild_populate(wild, player, cave, player->wild_offset, NULL);
 		rounds++;
 		count = count_beyond_town(margin, NULL);
 	}
@@ -2708,7 +2708,7 @@ static int test_a_towns_streets_follow_its_inhabitants(void *state) {
 	/* Villagers: filling the streets adds people. */
 	folk_tally(&p0, &b0, &o0);
 	for (i = 0; i < 8; i++)
-		wild_town_people(wild, player, cave, player->wild_offset);
+		wild_town_people(wild, player, cave, player->wild_offset, NULL);
 	folk_tally(&p1, &b1, &o1);
 
 	require(p1 - p0 > 10);
@@ -2718,7 +2718,7 @@ static int test_a_towns_streets_follow_its_inhabitants(void *state) {
 	wild->towns[0].folk = WILD_FOLK_BEAST;
 	folk_tally(&p0, &b0, &o0);
 	for (i = 0; i < 8; i++)
-		wild_town_people(wild, player, cave, player->wild_offset);
+		wild_town_people(wild, player, cave, player->wild_offset, NULL);
 	folk_tally(&p1, &b1, &o1);
 
 	if (b1 - b0 <= p1 - p0)
@@ -2732,7 +2732,7 @@ static int test_a_towns_streets_follow_its_inhabitants(void *state) {
 	wild->towns[0].folk = WILD_FOLK_ABANDONED;
 	folk_tally(&p0, &b0, &o0);
 	for (i = 0; i < 8; i++)
-		wild_town_people(wild, player, cave, player->wild_offset);
+		wild_town_people(wild, player, cave, player->wild_offset, NULL);
 	folk_tally(&p1, &b1, &o1);
 
 	eq(p1, p0);
@@ -5714,7 +5714,7 @@ static int test_the_sea_has_fish_in_it(void *state) {
 		c = wild_surface(wild, player, player->wild_grid, &offset);
 		notnull(c);
 
-		wild_populate(wild, player, c, offset);
+		wild_populate(wild, player, c, offset, NULL);
 
 		for (grid.y = 0; grid.y < c->height; grid.y++)
 			for (grid.x = 0; grid.x < c->width; grid.x++) {

@@ -4,4 +4,5 @@ TESTPROGS += game/basic game/carry game/generations game/integrity \
 	game/roundtrip \
 	game/mage \
 	game/wild \
+	game/scroll \
 	game/treesight

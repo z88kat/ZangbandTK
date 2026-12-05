@@ -208,9 +208,15 @@ when the world scrolls beneath you.
 What you wounded
 ----------------
 
-Ordinary monsters aren't remembered. Walk far enough away and the country is
-repopulated from scratch, which comes to the same thing as the ones you left
-having recovered and moved on, because that's what they'd have done.
+What's around you stays put when the world scrolls. The wolf you were fighting
+is still there, as hurt as you left it, and so is the rest of its pack and
+whatever was creeping up behind you. Only the country that comes newly into
+the window is stocked afresh.
+
+Ordinary monsters you walk away from aren't remembered. Once the window has
+moved on without them they're gone, and if you come back the country is
+repopulated from scratch, which comes to the same thing as their having
+recovered and moved on, because that's what they'd have done.
 
 Named monsters are remembered if you hurt them. Bring a unique to within an
 inch of its life, walk away, and it's still out there: the same one, still
@@ -218,10 +224,8 @@ hurt, though it'll have healed by the time you find it again and it won't be
 where you left it. It'll also be awake and no longer afraid, so the second
 meeting is generally worse than the first.
 
-One you never touched isn't remembered, and doesn't need to be. It's
-indistinguishable from one the country rolls up fresh, and remembering it would
-only pin it to wherever it last stood. If it had been following you, that's
-your elbow.
+One you never touched isn't remembered once you've left it behind, and doesn't
+need to be. It's indistinguishable from one the country rolls up fresh.
 
 While you're underground, nothing is holding a wounded unique's place in the
 world, so it's free to turn up in the dungeon instead. If it does, it's gone

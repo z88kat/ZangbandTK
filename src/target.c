@@ -198,6 +198,23 @@ bool target_set_monster(struct monster *mon)
 
 
 /**
+ * Point the target at a monster carried to a new chunk (ZangbandTK, DEC-177).
+ *
+ * A scroll of the wilderness window rebuilds the chunk and carries its monsters
+ * across, but the old chunk's teardown clears the target with everything else.
+ * target_set_monster() cannot put it back: it asks whether the monster is in
+ * view, and nothing is in view on a chunk the player's sight has not been
+ * worked out for yet.  target_okay() asks that again at every use, so nothing
+ * is lost by not asking here.
+ */
+void target_keep_monster(struct monster *mon)
+{
+	target_set = true;
+	target.midx = mon->midx;
+	target.grid = mon->grid;
+}
+
+/**
  * Set the target to a location
  */
 void target_set_location(int y, int x)

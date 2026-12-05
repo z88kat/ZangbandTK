@@ -3316,15 +3316,15 @@ static bool wild_folk_ok(struct monster_race *race)
  *
  * They cannot come across in the blit -- monsters live in a chunk's own arrays
  * and are addressed by index -- so they are placed here instead, on the surface,
- * within the town they belong to.  Which means they are re-rolled whenever the
- * window is rebuilt: a different crowd each time you come home.  That is the
- * same gap everything else on the surface has, and WLD-04 closes it for all of
- * them together.
+ * within the town they belong to.  A town the player comes back to has a
+ * different crowd, but a scroll of the window carries the people already in
+ * the streets (DEC-177), and \p kept is the part of the town they were in.
+ * Only the rest of the town is peopled, and with its share of the crowd.
  *
  * As in town_gen(), the count depends on the hour.
  */
 void wild_town_people(struct wilderness *w, struct player *p, struct chunk *c,
-					  struct loc offset)
+					  struct loc offset, const struct wild_area *kept)
 {
 	int residents = is_daytime() ?
 		z_info->town_monsters_day : z_info->town_monsters_night;
@@ -3354,6 +3354,29 @@ void wild_town_people(struct wilderness *w, struct player *p, struct chunk *c,
 
 		/* A city has more people in its streets than a village does. */
 		want = residents + residents * w->towns[idx].band / 2;
+
+		/*
+		 * On a scroll, the part of the town the old window showed has its
+		 * people already, carried across.  The rest gets its share of the
+		 * crowd: the share of the town on the surface that is new to it.
+		 */
+		if (kept) {
+			struct loc g;
+			int shown = 0, fresh = 0;
+
+			for (g.y = MAX(org.y, 0); g.y < MIN(org.y + hgt, c->height); g.y++)
+				for (g.x = MAX(org.x, 0); g.x < MIN(org.x + wid, c->width);
+					 g.x++) {
+					shown++;
+					if (!wild_area_holds(kept, loc(offset.x + g.x,
+												   offset.y + g.y)))
+						fresh++;
+				}
+
+			if (!fresh) continue;
+			want = (want * fresh + shown / 2) / shown;
+			if (!want) continue;
+		}
 
 		/*
 		 * A town held by monsters is not held by many of them, and they are
@@ -3387,6 +3410,9 @@ void wild_town_people(struct wilderness *w, struct player *p, struct chunk *c,
 
 			if (!square_in_bounds_fully(c, grid)) continue;
 			if (!square_isempty(c, grid)) continue;
+			if (wild_area_holds(kept, loc(offset.x + grid.x,
+										  offset.y + grid.y)))
+				continue;
 
 			/* Not on the doorstep: leave the player room to arrive. */
 			if (distance(grid, p->grid) < 3) continue;
@@ -3613,8 +3639,22 @@ void wild_harvest(struct wilderness *w, struct player *p, struct chunk *c,
 			while (obj) {
 				struct object *next = obj->next;
 				struct wild_relic *relic;
-				struct object *keep = object_new();
+				struct object *keep;
 
+				/*
+				 * A mimic's disguise is part of the mimic, not something
+				 * left lying about (DEC-177).  Taken as a relic, it came back
+				 * as a real item: every mimic out in the country left the
+				 * player a free potion or a pile of coins when the window
+				 * scrolled.  It goes with the surface, as it does with a
+				 * dungeon level.
+				 */
+				if (obj->mimicking_m_idx) {
+					obj = next;
+					continue;
+				}
+
+				keep = object_new();
 				object_copy(keep, obj);
 
 				/*
@@ -3651,41 +3691,60 @@ void wild_harvest(struct wilderness *w, struct player *p, struct chunk *c,
 	}
 
 	/*
-	 * And the uniques (WLD-04b).  Recorded rather than copied: a monster is a
-	 * good deal more entangled than an object -- an index in the chunk, a slot
-	 * in a group, a pile of held objects -- and none of that needs preserving.
-	 * What has to survive is which one it was, where it was, and how badly the
-	 * player hurt it.  Everything else can be built again.
+	 * And the uniques (WLD-04b).  On a scroll, the monsters the new window
+	 * shares were lifted off before this ran (DEC-177), so what is here has
+	 * been left behind.  Recorded rather than copied: what has to survive is
+	 * which one it was, where it was, and how badly the player hurt it, until
+	 * the player comes back.  Everything else can be built again.
 	 *
 	 * The chunk's own teardown decrements each race's cur_num as it goes, so
 	 * the unique is properly un-placed and can be placed again on return.
 	 */
 	for (i = 1; i < cave_monster_max(c); i++) {
 		struct monster *mon = cave_monster(c, i);
-		struct wild_unique *seen;
 
 		if (!mon->race) continue;
-		if (!rf_has(mon->race->flags, RF_UNIQUE)) continue;
-
-		/*
-		 * Only ones the player actually hurt.  An untouched unique is
-		 * indistinguishable from a freshly rolled one, so remembering it buys
-		 * nothing -- and it costs a good deal, because a remembered unique is
-		 * put back near where it was left, and where it was left is next to
-		 * the player if it happened to be following them.  Farmer Maggot
-		 * therefore reappeared at the player's elbow every time the window
-		 * scrolled, which is not what WLD-04b was for.
-		 */
-		if (mon->hp >= mon->maxhp) continue;
-
-		seen = mem_zalloc(sizeof *seen);
-		seen->race = mon->race;
-		seen->grid = loc(offset.x + mon->grid.x, offset.y + mon->grid.y);
-		seen->hp = mon->hp;
-		seen->turn = turn;
-		seen->next = w->uniques;
-		w->uniques = seen;
+		wild_remember_unique(w, mon,
+							 loc(offset.x + mon->grid.x, offset.y + mon->grid.y));
 	}
+}
+
+/**
+ * Remember a unique the player has hurt, if this is one (WLD-04b).
+ *
+ * Anything else is left to the country to roll again, and so is an unhurt
+ * unique.  Called by wild_harvest() for the monsters on a surface being taken
+ * down, and by a scroll of the window for one it carried and then found no
+ * room for (DEC-177).
+ *
+ * \param world_grid is where in the world the monster was standing.
+ */
+void wild_remember_unique(struct wilderness *w, const struct monster *mon,
+						  struct loc world_grid)
+{
+	struct wild_unique *seen;
+
+	if (!w || !mon->race) return;
+	if (!rf_has(mon->race->flags, RF_UNIQUE)) return;
+
+	/*
+	 * Only ones the player actually hurt.  An untouched unique is
+	 * indistinguishable from a freshly rolled one, so remembering it buys
+	 * nothing -- and it costs a good deal, because a remembered unique is put
+	 * back near where it was left, and where it was left is next to the player
+	 * if it happened to be following them.  Farmer Maggot therefore reappeared
+	 * at the player's elbow every time the window scrolled, which is not what
+	 * WLD-04b was for.
+	 */
+	if (mon->hp >= mon->maxhp) return;
+
+	seen = mem_zalloc(sizeof *seen);
+	seen->race = mon->race;
+	seen->grid = world_grid;
+	seen->hp = mon->hp;
+	seen->turn = turn;
+	seen->next = w->uniques;
+	w->uniques = seen;
 }
 
 static void wild_restore_uniques(struct wilderness *w, struct player *p,
@@ -3865,6 +3924,20 @@ int wild_unique_count(const struct wilderness *w)
  * ------------------------------------------------------------------------ */
 
 /**
+ * Is this world grid inside the area?  An absent or empty area holds nothing.
+ */
+bool wild_area_holds(const struct wild_area *area, struct loc world_grid)
+{
+	if (!area || area->wid <= 0 || area->hgt <= 0)
+		return false;
+
+	return world_grid.x >= area->origin.x &&
+		world_grid.x < area->origin.x + area->wid &&
+		world_grid.y >= area->origin.y &&
+		world_grid.y < area->origin.y + area->hgt;
+}
+
+/**
  * How dangerous a block is, as an equivalent dungeon depth.
  *
  * Zangband's own figure, from set_mon_gen() in
@@ -3978,12 +4051,16 @@ static bool wild_water_monster_ok(struct monster_race *race)
  * Half of them are asleep, as in
  * [wild3.c:1450](../../archive/zangband/src/wild3.c#L1450).
  *
- * They are re-rolled whenever the window is rebuilt, so the country behind you
- * is not the country you walked through.  That is the same gap everything else
- * on the surface has, and WLD-04 closes it for all of them together.
+ * A scroll of the window carries across every monster on the part of the
+ * country the new window shares with the old (DEC-177), and \p kept is that
+ * part: only the grids outside it are rolled for.  Rolling the whole window
+ * again put a second population on top of the one carried, and before anything
+ * was carried it replaced every monster near the player, the one they were
+ * fighting included, every forty steps or so.  NULL for a window built from
+ * nothing, which is everything but a scroll.
  */
 void wild_populate(struct wilderness *w, struct player *p, struct chunk *c,
-				   struct loc offset)
+				   struct loc offset, const struct wild_area *kept)
 {
 	int size = z_info->wild_block_size;
 	uint32_t rarity = is_daytime() ?
@@ -4014,6 +4091,11 @@ void wild_populate(struct wilderness *w, struct player *p, struct chunk *c,
 				bool water = square_iswater(c, grid);
 
 				if (water != sea) continue;
+
+				/* Its monsters came across with the scroll. */
+				if (wild_area_holds(kept, loc(offset.x + grid.x,
+											  offset.y + grid.y)))
+					continue;
 
 				/*
 				 * The sea gets a density of its own rather than the block's.
@@ -4639,28 +4721,17 @@ static bool wild_axis_settled(int centre, int origin, int span, int margin,
 }
 
 /**
- * Build the live wilderness surface around a world position (WLD-24).
+ * Where the window built around this world grid will start, in world grids.
  *
- * The overworld is one continuous surface, not a set of levels: a town and the
- * forest beyond it are the same map, and walking between them is walking, not a
- * level change.  Blocks are the unit of *generation* — each is laid out from
- * its own seed — but the level the player stands on tiles a window of them
- * together.
- *
- * \param p is the player, needed to lay the town out on first use.
- * \param centre is the world grid the window is built around.
- * \param offset returns the world grid of the surface's top-left corner, so the
- * caller can convert between world and level coordinates.
+ * Worked out without building anything, so that a scroll can know before it
+ * takes the old surface down which of its monsters the new one will have room
+ * for (DEC-177).  wild_surface() asks this too, so the two cannot disagree.
  */
-struct chunk *wild_surface(struct wilderness *w, struct player *p,
-						   struct loc centre, struct loc *offset)
+struct loc wild_window_for(struct wilderness *w, struct loc centre)
 {
 	int size = z_info->wild_block_size;
-	int view = wild_view_blocks();
-	int span = view * size;
+	int span = wild_view_blocks() * size;
 	int half = span / 2;
-	struct chunk *c;
-	struct loc grid;
 	int world_max = w->blocks * size;
 	int ox, oy;
 
@@ -4689,6 +4760,34 @@ struct chunk *wild_surface(struct wilderness *w, struct player *p,
 		if (wild_axis_settled(centre.y, wild_window.y, span, margin, world_max))
 			oy = wild_window.y;
 	}
+
+	return loc(ox, oy);
+}
+
+/**
+ * Build the live wilderness surface around a world position (WLD-24).
+ *
+ * The overworld is one continuous surface, not a set of levels: a town and the
+ * forest beyond it are the same map, and walking between them is walking, not a
+ * level change.  Blocks are the unit of *generation* — each is laid out from
+ * its own seed — but the level the player stands on tiles a window of them
+ * together.
+ *
+ * \param p is the player, needed to lay the town out on first use.
+ * \param centre is the world grid the window is built around.
+ * \param offset returns the world grid of the surface's top-left corner, so the
+ * caller can convert between world and level coordinates.
+ */
+struct chunk *wild_surface(struct wilderness *w, struct player *p,
+						   struct loc centre, struct loc *offset)
+{
+	int size = z_info->wild_block_size;
+	int view = wild_view_blocks();
+	int span = view * size;
+	struct chunk *c;
+	struct loc grid;
+	struct loc origin = wild_window_for(w, centre);
+	int ox = origin.x, oy = origin.y;
 
 	/*
 	 * How far the window moved, so the display can follow it.  The panel is

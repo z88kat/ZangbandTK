@@ -31,6 +31,47 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+5 December 2026 — the wolf that vanished
+========================================
+
+Steven asked whether the wilderness could stop replacing its monsters every
+time the map around you is rebuilt. It could, and the plan was already written
+down: the DS notes had it, because on the DS the window rebuilds at every step
+and the townspeople jump about at every step. On the desktop it happens every
+forty steps, which is rare enough to have been ruled acceptable. WLD-04b said
+ordinary monsters are scenery, and scenery that's rolled again looks like
+scenery that moved on. That's true of what you've walked away from. It isn't
+true of the wolf you're fighting.
+
+The pets already knew how to move a monster from one level to another, so I
+borrowed that. A monster belongs to its level four ways at once, by its index,
+its group, the grid that names it and its belongings' places in the object
+lists, and the pet code moves all four. What was new was groups. A pet travels
+alone, and a pack doesn't. The first version landed packs with four leaders.
+Taking a leader out of its group promotes a member, in the old level, before
+that member had been copied, and the zero role is "leader", so a member whose
+role I cleared and didn't put back was promoted too. Copying everything first
+and unhooking afterwards fixed the first, and keeping the role the second. The
+group test caught both.
+
+Mimics were the other odd case. A mimic's disguise is a real object on the
+floor, and it turned out the world had been treating every disguise it left
+behind as something you'd dropped, so the potion came back on your next visit
+with nobody pretending to be it. That's fixed too, and a mimic that comes
+across puts the same disguise back down.
+
+One thing I tried to prove and couldn't. Monsters are lifted off before the
+world takes note of what's left behind, so a hurt unique that comes along
+isn't also remembered as abandoned. Doing it the other way round turns out to
+be harmless, because the world throws away a record it can't place. I left it
+in the right order and wrote down that a test can't tell.
+
+The tests found a pre-existing weakness on the way. They put the player in a
+wood, and a pet that has to catch you up after a scroll wants bare floor near
+you, of which a wood has none. That's how pets were already placed. It
+matters less now, since a pet nearby doesn't have to catch up at all.
+
+
 4 December 2026 — the release that never went out
 =================================================
 

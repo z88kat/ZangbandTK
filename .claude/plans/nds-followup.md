@@ -46,6 +46,12 @@ locked up. In melonDS a fresh character died generating the surface with "Out of
 50 KB monster table. The window cost about 70 KB of long-lived blocks, and the per-step
 whole-level work (noise, scent, view, lighting) went from 1,296 grids to 11,664.
 
+**Built in 3.149.3 (DEC-177), on every platform.** Monsters in country the old and new
+windows share are carried across a rebuild, and only the new country is populated; town
+people in proportion to the town's newly shown grids. Groups, held objects and mimics are
+handled as DEC-177 says. What is left is the last item below: the DS cost per step. The
+plan as written:
+
 **The fix to build: carry monsters across a rebuild.** On every platform, not just the
 DS; the desktop reshuffles too, every forty steps instead of every one.
 

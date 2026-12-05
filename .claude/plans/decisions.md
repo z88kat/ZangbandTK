@@ -10214,3 +10214,80 @@ copy still matches Gervais'. The file is a copy again. The duplicate include it
 used to append there came from the same mistake: it was never this script's
 file. The same push's Mac failure was GitHub's (no macOS arm64 runner took the
 Cocoa job), as was the one on `d424f0bd1`.
+
+**DEC-177 — A scroll of the wilderness window keeps its monsters (5 December
+2026).**
+(World. 3.149.3. Revises WLD-04b; narrows DEC-68.)
+
+**Why.** The project owner asked whether the wilderness could stop replacing
+its monsters every time the window is rebuilt. The window is 144 grids square
+and rebuilt about every forty steps, and every rebuild rolled a fresh
+population over the whole of it. WLD-04b had ruled that ordinary monsters are
+scenery, and that re-rolling them reads as their having moved on. That holds
+for the ones left behind. It does not hold for the one you are fighting, which
+vanished mid-fight. nds-followup.md §2 had already planned this fix for the DS,
+where the window rebuilds on every step.
+
+**What.**
+- *Carried, not remembered.* Before the old surface comes down,
+  `lift_window_monsters()` (generate.c) copies every monster standing in the
+  new window's interior out of the old chunk, whole: hit points, timed effects,
+  allegiance, held objects. `land_window_monsters()` puts each back on the
+  same world grid after the rebuild, before `wild_restore()` and the
+  population. The bookkeeping is the pets' (PLR-26): held objects come off and
+  go back on both object lists, the racial count is held through generation
+  and handed over just before `place_monster()`.
+- *Where it can't stand.* `window_grid_takes()` asks the usual questions: a
+  fish needs water, a wall needs a monster that passes walls. Failing that, a
+  free grid within two. Failing that, the monster goes as a left-behind one
+  would: a hurt unique is remembered (`wild_remember_unique()`, split out of
+  `wild_harvest()`), a pet is named, held objects are freed and an unknown
+  artifact among them released.
+- *Groups.* Leaders land first and each restarts its group; members join the
+  group their old leader started, in their old role. Copies are all taken
+  before anything is unhooked, because removing a leader from its group
+  promotes a member in the old chunk, and a member copied after that landed as
+  a second leader. The zero role is `MON_GROUP_LEADER`, so a role wiped and not
+  put back does the same. Both were caught by `a-group-lands-as-a-group`.
+- *Mimics.* The disguise is a floor object and stays with the old chunk; the
+  mimic carries a copy, off every list, and puts it down where it lands, so a
+  potion it was pretending to be does not change. `wild_harvest()` now skips
+  disguises: taken as relics, every mimic the window left behind became a real
+  item in the world's memory.
+- *Population only where new.* `wild_populate()` and `wild_town_people()`
+  take the old window's interior (`struct wild_area`) and skip grids inside
+  it. A town partly in the old window gets people in proportion to its newly
+  shown grids, and on those grids only. Without this the shared country would
+  restock behind the player at every scroll.
+- *Target and health bar* follow their monster (`target_keep_monster()`,
+  which sets the target without asking for visibility: the new surface has no
+  view yet).
+- *Pets.* A pet in shared country is carried where it stood instead of being
+  gathered to the player's heels, and a scroll is not a level change for
+  DEC-68: `collect_pets()` no longer rolls the one-in-twenty chance to leave on
+  a scroll, and the "follow you" message is not printed for one. Pets outside
+  the new window are still collected and placed near the player, under the cap
+  of four, as before.
+- *The window is known in advance.* `wild_window_for()` works out where the
+  next window will start without building it; `wild_surface()` asks it too, so
+  the two cannot disagree.
+
+**Not kept.** A monster's summon group and its own target name things in the
+old chunk and are dropped. The player's command over a monster
+(`TMD_COMMAND`) is still cleared by `on_leave_level()` on a scroll, so the
+monster's half is cleared to match. Monsters outside the new window are
+forgotten as before, and hurt uniques among them remembered (WLD-04b).
+
+**Tests.** `game/scroll`, ten tests, each walking the player to the window's
+edge and letting `prepare_next_level()` rebuild it. Falsified one mutation at
+a time: no lift (eight fail), populating everywhere (two), the pet roll on a
+scroll (one), harvesting disguises (two), the role not restored (one), no
+target or health hand-over (one), no disguise carried (one). Lifting after
+`wild_harvest()` rather than before cannot be told apart: `wild_restore()`
+frees a unique's record whether or not it can place it, and the carried one
+holds the race's count. It is lifted first anyway, so the record is never
+written. Sixty runs on random seeds pass.
+
+**Still to do.** nds-followup.md §2: measure the per-step cost on the DS, where
+a rebuild happens at every step.
+
