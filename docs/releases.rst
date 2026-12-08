@@ -106,6 +106,19 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+The earthquake's edge — 8 December 2026
+---------------------------------------
+
+- **3.149.4.** **An earthquake's edge is mapped.** A quake keeps a map of the
+  grids it strikes, and anyone standing on one looks at the grids around them
+  for somewhere to dodge to. From the very edge of the largest quake that look
+  went one grid past the end of the map, so a grid just south of the quake
+  could count as struck or not depending on what happened to be in memory, and
+  a player or monster with nowhere else to go could be crushed instead of
+  dodging. The map now reaches that far. A radius of 15 is the largest there
+  is, and the Ancient and Foul Curse rolls one now and then; some class spells
+  ask for 30 and are cut down to 15. The sanitizer build caught it on Windows.
+
 Wilderness monsters — 5 December 2026
 -------------------------------------
 

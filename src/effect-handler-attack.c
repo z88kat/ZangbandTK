@@ -1344,7 +1344,14 @@ bool effect_handler_EARTHQUAKE(effect_handler_context_t *context)
 	bool hurt = false;
 	bool display_dam = context->origin.what == SRC_PLAYER
 		&& OPT(player, show_damage);
-	bool map[32][32];
+	/*
+	 * The grids the quake strikes, with the epicentre at [16][16].  The
+	 * radius is at most 15, but the player and the monsters on struck grids
+	 * look one grid further for somewhere to dodge to, so the map reaches
+	 * 16 each way.  At 32 square it stopped at 15, and a dodge from the very
+	 * edge read past its end.
+	 */
+	bool map[33][33];
 
 	struct loc centre = origin_get_loc(context->origin);
 
@@ -1374,8 +1381,8 @@ bool effect_handler_EARTHQUAKE(effect_handler_context_t *context)
 	if (r > 15) r = 15;
 
 	/* Initialize a map of the maximal blast area */
-	for (y = 0; y < 32; y++)
-		for (x = 0; x < 32; x++)
+	for (y = 0; y < 33; y++)
+		for (x = 0; x < 33; x++)
 			map[y][x] = false;
 
 	/* Check around the epicenter */
