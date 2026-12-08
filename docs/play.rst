@@ -28,7 +28,8 @@ allows them, and ``/``, ``|`` and ``-`` move between them as they do in the
 other builds. Yes-or-no questions, numbers and text, and the menus of item
 actions and powers, come up in boxes too. Escape cancels any of them.
 
-Click a square on the map and you walk to it.
+Click on the map and you take a step that way. Hold the button down and you
+keep walking towards the pointer, and double-click a square to walk to it.
 
 Some screens are still the game's own text screens: the shops, the character
 sheet, the options, the knowledge menus and the spell lists. While one is open

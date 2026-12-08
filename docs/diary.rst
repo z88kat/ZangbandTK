@@ -31,6 +31,35 @@ rather than a preference, and it applies to content already imported, not just t
 what comes next.
 
 
+8 December 2026 — holding the button
+====================================
+
+Steven asked for the missing half of clicking to walk: holding the button down
+should keep you going. The character should walk towards the cursor, he said,
+not run, and that was the right instinct. A run stops at every doorway and for
+every monster that moves where you can see it, and in town something always
+is.
+
+The original ZAngbandTk did it in its own script, and I read that before
+writing mine. It took the click's step, waited a fifth of a second so a click
+didn't turn into two steps, and then stepped again every time the game was
+ready, towards wherever the pointer had got to. It stopped by itself for one
+thing, a step that cost more than 15 per cent of your hit points, and I kept
+that. I didn't keep two other things. It stepped as fast as the game would go,
+which on the machines of the day was a walk and on this one would be a blur,
+so mine takes ten steps a second. And it answered ``-more-`` itself, which
+sent messages by unread. Mine waits there.
+
+A test I wrote taught me something. I wanted proof that a held button doesn't
+keep walking into a wall, and I checked that the game's turn didn't move once
+the character was beside it. Then I broke the code to make sure the test
+failed, and it didn't. A step into a wall the character already knows about
+costs nothing in this game. It's refused with "There is a wall in the way!"
+and no time passes. So what holding the button against a wall really did was
+print that ten times a second. The test now watches the messages instead, and
+with the code broken it fails as it should.
+
+
 5 December 2026 — the build nobody ran
 =======================================
 

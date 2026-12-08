@@ -106,6 +106,21 @@ The new sounds and the colour-blind Neon are the game's, not only this front
 end's: they are in ``lib/customize/sound.prf`` and the tile sets, which every
 front end reads.
 
+Walking with the button held — 8 December 2026
+-----------------------------------------------
+
+- **3.150.0.** **Hold the mouse button down on the map and you keep
+  walking.** A click still takes one step towards the pointer. Keep the
+  button down and, after a moment, the character walks on towards it a step
+  at a time, ten steps a second, following the pointer as it moves, until you
+  let go. It's a walk and not a run, so it doesn't stop at every doorway or
+  for every townsperson who moves. It goes along a wall it knows about rather
+  than walking into it over and over, it waits at ``-more-`` rather than
+  skipping your messages, and the one thing it stops for by itself is a step
+  that costs more than 15 per cent of your hit points, as in the original
+  ZAngbandTk. Let go and press again to walk on. This was the half of the
+  original's first mouse rule still missing.
+
 The earthquake's edge — 8 December 2026
 ---------------------------------------
 

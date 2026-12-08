@@ -3483,7 +3483,28 @@ proc walk_pass {} {
 	} {{} {} {}}
 	check "angband_walk names the ways it takes" {
 		list [catch {angband_walk 1 1 fly} e] $e
-	} {1 {bad way "fly": must be step, run, or travel}}
+	} {1 {bad way "fly": must be step, run, travel, or hold}}
+	check "a held button over the character's own square, or the message line, waits" {
+		list [angband_walk $mx $my hold] [angband_walk 1 1 hold]
+	} {wait wait}
+	# The one thing a held walk stops for, by the hit points walk.tcl reads
+	# changed under it: a step that cost 10 per cent walks on, one that cost
+	# 20 stops and says so.  The pointer is on the message line, where a held
+	# button only waits, so nothing really walks.
+	check "a held walk stops after a step that cost more than 15 per cent of hit points" {
+		set r [expr {[walk_hp] > 0}]
+		rename walk_hp _walk_hp_was
+		foreach hp {90 80} {
+			proc walk_hp {} [list return $hp]
+			array set ::walk {held 1 hp 100 x 1 y 1}
+			walk_on
+			lappend r $::walk(held)
+			walk_release
+		}
+		rename walk_hp {}
+		rename _walk_hp_was walk_hp
+		lappend r [.pw.top.map.look cget -text]
+	} {1 1 0 {You stop: that last step hurt.}}
 
 	if {[llength $walls]} {
 		check "a double click on a wall says there is no way there" {
@@ -3543,6 +3564,198 @@ proc walk_wait {} {
 		lassign $::walk_dir dx dy
 		list [expr {$x1 - $x0}] [expr {$y1 - $y0}]
 	} [lrange $::walk_dir 0 1]
+	set ::waits 0
+	after 500 hold_pass
+}
+
+# --- holding the button down -------------------------------------------------
+
+# The points of the map pane the look command says are the character's own
+# square: the middle of its top left cell, and its size in cells, which is
+# more than one each way in a tile set bigger than the font.
+proc walk_me {} {
+	set c .pw.top.map.c
+	set cw $::angband(cellw)
+	set ch $::angband(cellh)
+	for {set y [expr {$ch / 2}]} {$y < [winfo height $c]} {incr y $ch} {
+		for {set x [expr {$cw / 2}]} {$x < [winfo width $c]} {incr x $cw} {
+			if {![string match "You are *" [angband_look $x $y]]} continue
+			set kx 1
+			while {[string match "You are *" \
+					[angband_look [expr {$x + $kx * $cw}] $y]]} {
+				incr kx
+			}
+			set ky 1
+			while {[string match "You are *" \
+					[angband_look $x [expr {$y + $ky * $ch}]]]} {
+				incr ky
+			}
+			return [list $x $y $kx $ky]
+		}
+	}
+	return {}
+}
+
+# Holding the button walks on.  Down over the far end of the longest stretch
+# of open ground straight out from the character, up to five squares, and
+# held: the character walks the stretch and stops on the pointer's square,
+# where a click would have taken one step.  Then up, and the pointer moved
+# back to where the character began: with the button up, nothing follows it.
+proc hold_pass {} {
+	set c .pw.top.map.c
+	set cw $::angband(cellw)
+	set ch $::angband(cellh)
+	set me [walk_me]
+	if {$me eq ""} {
+		say "skip holding the button: the character is not on the map"
+		after 500 death_pass
+		return
+	}
+	lassign $me mx my kx ky
+	set ::hold_back [list $mx $my]
+
+	set best 0
+	foreach {dx dy} {1 0 -1 0 0 1 0 -1} {
+		set n 0
+		while {$n < 5} {
+			set x [expr {$mx + ($n + 1) * $dx * $kx * $cw}]
+			set y [expr {$my + ($n + 1) * $dy * $ky * $ch}]
+			if {![regexp {^You (see|recall) (an? |the )?(open floor|grass|bare earth|sand|road)$} \
+					[angband_look $x $y]]} break
+			incr n
+		}
+		if {$n > $best} {
+			set best $n
+			set ::hold_dir [list $dx $dy]
+			set ::hold_at [list [expr {$mx + $n * $dx * $kx * $cw}] \
+				[expr {$my + $n * $dy * $ky * $ch}]]
+		}
+	}
+	if {$best < 3} {
+		say "skip holding the button: no three squares of open ground in a line"
+		after 500 death_pass
+		return
+	}
+	set ::hold_n $best
+	set ::hold_from [angband_player position]
+	lassign $::hold_at x y
+	event generate $c <ButtonPress-1> -x $x -y $y
+	set ::waits 0
+	hold_wait
+}
+
+proc hold_wait {} {
+	lassign $::hold_from x0 y0
+	lassign [angband_player position] x1 y1
+	lassign $::hold_dir dx dy
+	if {($x1 - $x0) * $dx + ($y1 - $y0) * $dy < $::hold_n
+			&& [incr ::waits] < 25} {
+		after 200 hold_wait
+		return
+	}
+	# Held a while longer on the square, to see that it stays there.
+	after 600 hold_release
+}
+
+proc hold_release {} {
+	set c .pw.top.map.c
+	lassign $::hold_at x y
+	event generate $c <ButtonRelease-1> -x $x -y $y
+	check "holding the button walks to the pointer's square and stops there" {
+		lassign $::hold_from x0 y0
+		lassign [angband_player position] x1 y1
+		list [expr {$x1 - $x0}] [expr {$y1 - $y0}]
+	} [lmap d $::hold_dir {expr {$d * $::hold_n}}]
+	set ::hold_after [angband_player position]
+	lassign $::hold_back x y
+	event generate $c <Motion> -x $x -y $y
+	after 800 hold_up
+}
+
+proc hold_up {} {
+	check "with the button up, the character does not follow the pointer" {
+		expr {[angband_player position] eq $::hold_after}
+	} 1
+	after 300 wall_pass
+}
+
+# Held towards a wall, the character walks up to it and waits there, where a
+# step into it would say "There is a wall in the way!" again with every step.
+# The wall is the nearest one straight out from the character with nothing but
+# open ground between, so that nothing on the way is a shop door, and the
+# button goes down over the wall itself, and stays down a second after the
+# character is beside it.
+proc wall_pass {} {
+	set c .pw.top.map.c
+	set cw $::angband(cellw)
+	set ch $::angband(cellh)
+	set me [walk_me]
+	if {$me eq ""} {
+		say "skip holding towards a wall: the character is not on the map"
+		after 500 death_pass
+		return
+	}
+	lassign $me mx my kx ky
+
+	set best 0
+	foreach {dx dy} {1 0 -1 0 0 1 0 -1} {
+		for {set n 1} {$n <= 15} {incr n} {
+			set x [expr {$mx + $n * $dx * $kx * $cw}]
+			set y [expr {$my + $n * $dy * $ky * $ch}]
+			set s [angband_look $x $y]
+			if {[regexp {^You (see|recall) (an? |the )?(open floor|grass|bare earth|sand|road)$} $s]} continue
+			if {$n >= 3 && [string match "You * wall" $s]
+					&& (!$best || $n < $best)} {
+				set best $n
+				set ::wall_dir [list $dx $dy]
+				set ::wall_at [list $x $y]
+			}
+			break
+		}
+	}
+	if {!$best} {
+		say "skip holding towards a wall: none straight out across open ground"
+		after 500 death_pass
+		return
+	}
+	set ::wall_n [expr {$best - 1}]
+	set ::wall_from [angband_player position]
+	set ::wall_said [wall_said]
+	lassign $::wall_at x y
+	event generate $c <ButtonPress-1> -x $x -y $y
+	set ::waits 0
+	wall_wait
+}
+
+# What the game has said lately of walls in the way, with its counts of how
+# many times over.
+proc wall_said {} {
+	lsearch -all -inline -regexp [angband_messages 50] \
+		{in the way!|blocking your way}
+}
+
+proc wall_went {} {
+	lassign $::wall_from x0 y0
+	lassign [angband_player position] x1 y1
+	lassign $::wall_dir dx dy
+	expr {($x1 - $x0) * $dx + ($y1 - $y0) * $dy}
+}
+
+proc wall_wait {} {
+	if {[wall_went] < $::wall_n && [incr ::waits] < 25} {
+		after 200 wall_wait
+		return
+	}
+	after 1000 wall_release
+}
+
+proc wall_release {} {
+	set c .pw.top.map.c
+	lassign $::wall_at x y
+	event generate $c <ButtonRelease-1> -x $x -y $y
+	check "held towards a wall, the character walks up to it and stops there" {
+		list [wall_went] [expr {[wall_said] eq $::wall_said}]
+	} [list $::wall_n 1]
 	after 500 death_pass
 }
 

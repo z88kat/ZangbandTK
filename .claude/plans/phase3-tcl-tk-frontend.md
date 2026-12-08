@@ -1214,10 +1214,10 @@ window, reads live, and closes without disturbing the game.
 > takes as stop; one at `-more-` (read off the main term's top line, since nothing records the
 > wait) sends a key to go on. Respects `mouse_movement`. Found on the way: two pushes inside one
 > wait sent two `\a` nudges, and the second cancelled the walk after a step;
-> `command_nudge()` now sends none while a key is already waiting. Still to do: hold to walk
-> continuously (rule 1's second half), Control-click to alter (rule 3), the targeting and
-> direction-prompt clicks (rules 7 and 8), the item popups (5, 6), the Micro Map and the
-> linked cursor.
+> `command_nudge()` now sends none while a key is already waiting. Still to do: ~~hold to walk
+> continuously (rule 1's second half)~~ done 8 December 2026, 3.150.0, DEC-179; Control-click
+> to alter (rule 3), the targeting and direction-prompt clicks (rules 7 and 8), the item
+> popups (5, 6), the Micro Map and the linked cursor.
 
 `cave`, `m_list`, `o_list`, `f_info`. The scrolling map widget and the level overview, with
 hover tooltips and the hovered-monster health bar.

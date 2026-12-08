@@ -10571,8 +10571,66 @@ static int objcmd_look(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
 }
 
 /**
- * angband_walk <x> <y> ?step|run|travel? -- the left button on the map pane,
- * the point in the pane's own pixels; lib/tcl/walk.tcl binds it.
+ * Whether the character knows a step to this square would go nowhere: a wall
+ * or rubble as the character remembers it, which do_cmd_walk_test() refuses
+ * with "There is a wall in the way!" -- ten times a second, for a button held
+ * against it.  Not a closed door, which a step opens, nor a monster in plain
+ * sight, which a step attacks or changes places with, nor a square never
+ * seen, which one step finds out about.
+ */
+static bool walk_stops(struct loc grid)
+{
+	struct monster *mon;
+
+	if (!square_in_bounds(cave, grid)) return true;
+	mon = square_monster(cave, grid);
+	if (mon && monster_is_obvious(mon)) return false;
+	if (!square_isknown(cave, grid)) return false;
+	return !square_ispassable(player->cave, grid)
+		&& !square_iscloseddoor(player->cave, grid)
+		&& !player_can_pass_walls(player, grid);
+}
+
+/**
+ * Which way a held button steps, the pointer being over the square to: dir,
+ * the way of the pointer, unless walk_stops() says that square goes nowhere.
+ * Then whichever of the two ways either side of dir brings the character
+ * nearer to the square, the nearer first, so that a wall met at an angle is
+ * walked along; and none, to wait, if neither does.  Nearer by straight-line
+ * distance, so no turn aside can lead back to where it began.  The original
+ * slid only off a diagonal, and only the one way.
+ */
+static int walk_hold_dir(int dir, struct loc to)
+{
+	/* The ways either side of each way, anticlockwise first. */
+	static const int beside[10][2] = {
+		{ 0, 0 }, { 2, 4 }, { 3, 1 }, { 6, 2 }, { 1, 7 },
+		{ 0, 0 }, { 9, 3 }, { 4, 8 }, { 7, 9 }, { 8, 6 }
+	};
+	struct loc at = player->grid;
+	int i, best = 0, gap, closest = 0;
+
+	if (dir < 1 || dir > 9 || dir == 5) return 0;
+	if (!walk_stops(loc_sum(at, ddgrid[dir]))) return dir;
+
+	gap = (to.x - at.x) * (to.x - at.x) + (to.y - at.y) * (to.y - at.y);
+	for (i = 0; i < 2; i++) {
+		int side = beside[dir][i];
+		struct loc next = loc_sum(at, ddgrid[side]);
+		int d = (to.x - next.x) * (to.x - next.x)
+			+ (to.y - next.y) * (to.y - next.y);
+
+		if (d < gap && (!best || d < closest) && !walk_stops(next)) {
+			best = side;
+			closest = d;
+		}
+	}
+	return best;
+}
+
+/**
+ * angband_walk <x> <y> ?step|run|travel|hold? -- the left button on the map
+ * pane, the point in the pane's own pixels; lib/tcl/walk.tcl binds it.
  *
  * step, the default, takes one step the way of the point, and run runs that
  * way: interface.html's first two mouse rules.  The way is map_point_dir()'s,
@@ -10593,16 +10651,29 @@ static int objcmd_look(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
  * At -more- it goes on to the next message, as the rule before that one has
  * it, so that a fight fought with clicks is not left waiting for a key.
  *
+ * hold is the button still down after the click's own step, asked again and
+ * again by walk.tcl: the second half of the first rule, "hold to walk
+ * continuously".  It is a step the way of the point, with nothing else a click
+ * does.  It sends no key, so it never stops a run or a repeated command and
+ * never passes a -more- the player has not read, and it starts nothing the
+ * game is not waiting for.  It never walks into a square the character knows
+ * will stop it, because every step into a wall says so again; see
+ * walk_hold_dir() for where it goes instead.
+ *
  * Answers with what it did -- "step 9", "run 6", "travel {x y}", "stop" or
  * "more" -- or "nowhere" when no way to the square exists, and empty when it
  * did nothing: off the map, on the character's own square, in a prompt, or
- * with the mouse_movement option off.
+ * with the mouse_movement option off.  hold answers "step 9" or "wait", and
+ * empty only when there is nothing to wait for: no character, a dead one, or
+ * the option off.
  */
 static int objcmd_walk(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
 		Tcl_Obj *const objv[])
 {
-	static const char *const hows[] = { "step", "run", "travel", NULL };
-	enum { HOW_STEP, HOW_RUN, HOW_TRAVEL };
+	static const char *const hows[] = {
+		"step", "run", "travel", "hold", NULL
+	};
+	enum { HOW_STEP, HOW_RUN, HOW_TRAVEL, HOW_HOLD };
 	int how = HOW_STEP, dir;
 	double x, y;
 	struct loc grid;
@@ -10611,7 +10682,7 @@ static int objcmd_walk(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
 	(void)dummy;
 
 	if (objc != 3 && objc != 4) {
-		Tcl_WrongNumArgs(ip, 1, objv, "x y ?step|run|travel?");
+		Tcl_WrongNumArgs(ip, 1, objv, "x y ?step|run|travel|hold?");
 		return TCL_ERROR;
 	}
 	if (Tcl_GetDoubleFromObj(ip, objv[1], &x) != TCL_OK
@@ -10623,6 +10694,22 @@ static int objcmd_walk(void *dummy, Tcl_Interp *ip, Tcl_Size objc,
 
 	if (!in_play() || player->is_dead || !OPT(player, mouse_movement))
 		return command_done(ip);
+
+	if (how == HOW_HOLD) {
+		if (!command_may_start() || !map_point_grid(x, y, &grid)
+				|| loc_eq(grid, player->grid))
+			dir = 0;
+		else
+			dir = walk_hold_dir(map_point_dir(x, y), grid);
+		if (!dir || cmdq_push(CMD_WALK) != 0) {
+			Tcl_SetObjResult(ip, Tcl_NewStringObj("wait", -1));
+			return TCL_OK;
+		}
+		cmd_set_arg_direction(cmdq_peek(), "direction", dir);
+		command_nudge();
+		Tcl_SetObjResult(ip, Tcl_ObjPrintf("step %d", dir));
+		return TCL_OK;
+	}
 
 	/*
 	 * check_for_player_interrupt() takes any key as the word to stop, and

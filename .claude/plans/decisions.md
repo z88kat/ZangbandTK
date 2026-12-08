@@ -10333,3 +10333,56 @@ and the matrix expands to the two legs. The ARM caches the leg will look for
 exist on master, filled by the 3.149.2 release rehearsal (run 47317705433).
 The first push run is the test of the leg itself.
 
+
+**DEC-179 — A held button on the map walks, and stops only for a bad hit (8
+December 2026).**
+(3.150.0. The second half of interface.html's first mouse rule, "hold to walk
+continuously", left open on 23 October.)
+
+**Why.** A click on the map took one step and holding the button did nothing
+more. The project owner asked for the hold, and that it walk towards the
+pointer and not run.
+
+**What.** `lib/tcl/walk.tcl` keeps the press's step and then, after 200 ms with
+the button down (the original's figure, longer than a click), asks
+`angband_walk <x> <y> hold` every 100 ms for a step towards wherever the
+pointer is now, until the button comes up. `hold` is a new way for
+`angband_walk`: a `CMD_WALK` the way of the pointer, pushed only when
+`command_may_start()`, and never a key, so unlike a click it neither stops a
+run or a repeat nor passes a `-more-`. Otherwise it answers `wait`, and the
+script asks again 50 ms later.
+
+- **A walk, not a run.** A run stops at every turning and for every visible
+  monster that moves, which in town is every step, and its pace is the
+  machine's. Holding the button is the player saying when to stop, so the
+  held walk doesn't stop for disturbances, and ten steps a second is slow
+  enough to steer.
+- **No walking into known walls.** `do_cmd_walk_test()` refuses a step into a
+  wall the character knows about with "There is a wall in the way!" and no
+  turn, so a hold against one would print it ten times a second.
+  `walk_hold_dir()` tries the way of the pointer, then whichever way 45 degrees
+  either side brings the character strictly nearer the pointer's square, and
+  otherwise waits. Strictly nearer, so the walk can't go in circles. Closed
+  doors, monsters in plain sight and squares never seen are not walls: a step
+  opens, attacks or finds out. The original slid only off a diagonal, and only
+  one way.
+- **One stop of its own.** As in the original, a step after which the
+  character has lost more than 15 per cent of the hit points it had stops the
+  hold, and the line under the map says *You stop: that last step hurt.* The
+  button has to come up and go down again.
+- **A click that stopped something is only that.** A press that stopped a run
+  or answered `-more-` starts no hold.
+
+**Not done.** The pace is fixed, not an option. The original had a Tracking
+Delay slider in a Mouse Settings window, with no menu item to reach it.
+
+**Tests.** Bridge checks in the walk pass: `hold` waits over the character's
+own square and over the message line; the hit-point stop, with `walk_hp`
+replaced so that one step costs 10 per cent and the next 20; a hold over the
+far end of three to five squares of open ground walks there and stops; with
+the button up the character doesn't follow the pointer; and held over the
+nearest wall straight out across open ground, the character walks up to it
+and nothing new about walls appears in the message log. Falsified one at a
+time: the old walk.tcl fails the walk (one step, not five), no release binding
+fails the button-up check, no hit-point stop fails that check, and
+`walk_stops()` always false fails the wall check.

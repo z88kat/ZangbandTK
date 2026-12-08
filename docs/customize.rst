@@ -580,9 +580,13 @@ waiting for you to answer something else, and while you run or rest.
 Click on the map and you take one step towards the click.  The map is cut into
 eight slices around you, one for each point of the compass, and a click
 anywhere in the north-east slice is a step north-east, however far out it is.
-Shift-click runs that way.  Double-click a square to walk
-there.  The first click takes its step as usual, and the game finds the rest of
-the way, through squares you haven't seen yet if it must.  The walk stops if a
+Hold the button down and you keep walking, a step at a time, towards wherever
+the pointer is, until you let go.  You go along a wall you know about rather
+than into it, wait at ``-more-`` until you've read it, and stop by yourself
+only if a step costs you more than 15 per cent of your hit points; let go and
+press again to walk on.  Shift-click runs that way.  Double-click a square to
+walk there.  The first click takes its step as usual, and the game finds the
+rest of the way, through squares you haven't seen yet if it must.  The walk stops if a
 monster comes into view or stands in the way, and a click stops it, as it stops
 a run or a rest.  When there's no way to the square, the line under the map
 reads *You know of no way there.*  A click at ``-more-`` shows the next message.  The option *Allow
